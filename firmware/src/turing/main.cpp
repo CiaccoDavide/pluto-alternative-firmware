@@ -39,7 +39,7 @@ static void midi(int v, bool on) {
 static void instrument(float dt) {
   static uint8_t lastGates = 0, moons = 0;
   static float left[2], moonLeft = 0, modEnv[2];
-  static bool lastLevel[2], play[2];
+  static bool lastLevel[2], play[2], back = false;
   static int flash = -1;
   static uint32_t flashAt = 0;
   uint32_t now = millis();
@@ -63,6 +63,7 @@ static void instrument(float dt) {
 
   static const uint8_t *KNOBS[2] = {SEQ1, SEQ2};
   static const Jack STEP[2] = {J_STEP1, J_STEP2}, LEVEL[2] = {J_LEVEL1, J_LEVEL2}, MOD[2] = {J_MOD1, J_MOD2};
+  back |= in(J_DIR2); // remembered until register 2 steps: moon pulses are over by then
   bool tick = beat.tick(dt, knob[K_CLOCK]);
   float width = knob[K_WIDTH], seconds = 1 / TuringClock::rate(knob[K_CLOCK]);
   for (int v = 0; v < 2; v++) {
@@ -72,7 +73,8 @@ static void instrument(float dt) {
     bool outside = plug(STEP[v]);
     bool go = outside ? rise >> STEP[v] & 1 : tick && (v == 0 || beat.count % 2 == 0);
     if (go) {
-      r.step(rng, knob[k[0]], locked, v == 1 && in(J_DIR2));
+      r.step(rng, knob[k[0]], locked, v == 1 && back);
+      if (v == 1) back = in(J_DIR2);
       play[v] = r.at(0); // a one plays, a zero rests
       left[v] = TuringClock::gateLength(width, seconds * (v + 1));
       if (v == 0) { moons = moonBits(r, knob[K_SPREAD], rng); moonLeft = left[0]; }

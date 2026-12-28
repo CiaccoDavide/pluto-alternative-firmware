@@ -13,6 +13,17 @@ static const uint8_t PATTERN[4][16] = {
     {86, 48, 64, 6, 90, 56, 12, 70, 78, 24, 94, 18, 82, 36, 10, 60},    // percussion: syncopated
 };
 
+// Moon pulses are over long before the next step, so a pulse stays in force for the next n steps.
+struct Hold {
+  uint32_t until = 0;
+  bool was = false;
+  bool tick(bool in, uint32_t steps, int n) {
+    if (in && !was) until = steps + n;
+    was = in;
+    return in || (int32_t)(until - steps) > 0;
+  }
+};
+
 struct BassLine { // one bit per 16th step, plus which of the four knob notes each step plays
   uint16_t on = 0x5B6D, accent = 0x1108, slide = 0x0820, octave = 0x4004;
   uint32_t notes = 0x1B04C6E4; // 2 bits per step
@@ -52,7 +63,7 @@ struct Groove {
   struct Events { uint8_t hit = 0, accent = 0; bool bar = false, bass = false; int bassStep = 0; };
 
   bool plays(int d, int s) const {
-    float den = density[d] + (fill && d != KICK ? 0.35f : 0);
+    float den = density[d] + (fill && d != KICK ? 0.5f : 0);
     bool h = den > 0.02f && den * 100 >= PATTERN[d][s];
     if (den > 0.02f && flips[d] >> s & 1) h = !h;
     return h;

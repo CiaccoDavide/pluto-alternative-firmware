@@ -58,8 +58,11 @@ static void instrument(float dt) {
   g.bassExternal = plug(J_STEP1);
   if (rise >> J_STEP2 & 1) g.pulses = g.pulses + 1;
   if (rise >> J_STEP1 & 1) g.bassPulses = g.bassPulses + 1;
-  g.fill = in(J_DIR2);
-  g.shift = in(J_SHUFFLE);
+  static Hold fill, shift, accent[2];
+  uint32_t steps = g.steps;
+  g.fill = fill.tick(in(J_DIR2), steps, 4); // a short pulse gives one beat
+  g.shift = shift.tick(in(J_SHUFFLE), steps, 4);
+  bool loud[2] = {accent[0].tick(in(J_LEVEL1), steps, 1), accent[1].tick(in(J_LEVEL2), steps, 1)};
 
   int scale = scaleNow();
   for (int i = 0; i < 4; i++) {
@@ -73,10 +76,10 @@ static void instrument(float dt) {
   techno.acid.wave = voiceSwitch(0);
   techno.kit.kit = voiceSwitch(1);
   techno.width = knob[K_WIDTH];
-  techno.bassAccent = in(J_LEVEL1);
-  techno.drumAccent = in(J_LEVEL2);
-  techno.bassLevel = plug(J_LEVEL1) && !in(J_LEVEL1) ? 0.6f : 1;
-  techno.drumLevel = plug(J_LEVEL2) && !in(J_LEVEL2) ? 0.7f : 1;
+  techno.bassAccent = loud[0];
+  techno.drumAccent = loud[1];
+  techno.bassLevel = plug(J_LEVEL1) && !loud[0] ? 0.6f : 1;
+  techno.drumLevel = plug(J_LEVEL2) && !loud[1] ? 0.7f : 1;
   techno.space.time = knob[K_TIME];
   techno.space.intensity = knob[K_INTENSITY];
   cvOut(0, 69 + 12 * log2f(techno.acid.target / 440));
