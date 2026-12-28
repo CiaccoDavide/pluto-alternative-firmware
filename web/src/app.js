@@ -67,5 +67,5 @@ $("reset").onclick = () => { load(fresh()); say("Reset.", "Knobs, switches and c
 $("forget").onclick = () => { store.del(KEY); const was = !!node; if (was) stop(); say("Memory cleared.", "Patterns saved by the simulated Pluto are gone."); if (was) start(); };
 $("share").onclick = async () => { const url = `${location.href.split("#")[0]}#${encode(state)}`; history.replaceState(null, "", url); try { await navigator.clipboard.writeText(url); say("Link copied.", "It holds the knobs, switches and cables."); } catch { say("Link ready.", "Copy it from the address bar."); } };
 $("patches").append(...patches.map((p, n) => Object.assign(document.createElement("button"), { type: "button", textContent: `${n + 1}. ${p.name}`, onclick: () => { load(fresh(p)); say(`${n + 1}. ${p.name}`, p.pads.length ? `Now use ${p.pads.map((x) => `pad ${x[1]}`).join(", then ")}. The manual explains how.` : "The manual explains what to listen for."); } })));
-flashDialog(fw, data.firmwares[fw].title, () => node && stop());
+flashDialog(fw, data.firmwares[fw].title, data.firmwares[fw].pad, () => node && stop());
 document.body.dataset.ready = "1";

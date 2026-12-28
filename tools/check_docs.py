@@ -31,5 +31,15 @@ for fw, video in re.findall(r'(\w+): \["([\w-]{11})", "\d+:\d+"\]', (root / "web
     for p in [root / "README.md", root / f"docs/manuals/{fw}.md"]:
         if not re.search(rf'video-{fw}\.jpg[^\n]*{video}|{video}[^\n]*video-{fw}\.jpg', p.read_text()):
             bad.append(f"{p.relative_to(root)}: video of {fw} missing or different")
+# the pads that start each firmware: select.h decides, panel.json (website), README picture and manuals must agree
+import json
+panel = json.loads((root / "docs/images/panel.json").read_text())["firmwares"]
+pads = {n.lower(): int(b, 2) for n, b in re.findall(r'\{\d+, "(\w+)", 0b(\d+)\}', (root / "firmware/lib/pluto/src/select.h").read_text())}
+if set(pads) != set(panel):
+    bad.append("select.h and panel.json list different firmwares")
+for fw, bits in pads.items():
+    pad = bits.bit_length()
+    if panel.get(fw, {}).get("pad") != pad or f"Hold **pad {pad}** while switching" not in (root / f"docs/manuals/{fw}.md").read_text():
+        bad.append(f"{fw}: pad {pad} in select.h, but not in panel.json or the manual")
 print("\n".join(bad) or "docs ok")
 sys.exit(bool(bad))

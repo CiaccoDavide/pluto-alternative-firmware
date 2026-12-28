@@ -2,7 +2,7 @@
 
 # Alternative firmwares for Pluto
 
-Four new personalities for the [Modern Sounds Pluto](https://www.modernsounds.co/pluto), a small patchable synthesizer. Install one over USB in about a minute, and go back to the original whenever you like.
+Four new personalities for the [Modern Sounds Pluto](https://www.modernsounds.co/pluto), a small patchable synthesizer. One file contains all four: install it over USB, hold a pad while switching on to choose, and go back to the original whenever you like.
 
 > [!WARNING]
 > **Custom firmware: use it at your own risk.** This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.
@@ -37,6 +37,18 @@ Every feature of each firmware, in chapters. Sound and picture come from the sim
 
 Each manual starts with "First sound in 60 seconds" and has five patches to try. All firmwares share the same [scales](docs/scales.md).
 
+## Choose a firmware
+
+![Hold pad 1 for Pluto+, pad 2 for Drone, pad 3 for Techno, pad 4 for Turing, or no pad for the last one used](docs/images/choose.svg)
+
+1. Turn the volume down and switch Pluto off.
+2. Hold the pad and switch Pluto on. Keep holding until the light above that pad blinks.
+3. Let go. The firmware starts after about half a second.
+
+Pluto remembers your choice, also without power: next time, just switch it on. The first start is Pluto+. Every firmware keeps its own patterns.
+
+If all four lights flicker quickly, you are holding several pads. No firmware uses a combination yet, so the last one used starts.
+
 ## Compatibility
 
 **2023 and later Pluto units, with a Teensy 4.1 inside.** Older units use a different processor and **will not work**.
@@ -49,10 +61,13 @@ Each manual starts with "First sound in 60 seconds" and has five patches to try.
 Use Chrome or Edge on a computer.
 
 1. Turn Pluto's volume down, connect it by USB and switch it on.
-2. Open the [simulator](https://ciaccodavide.github.io/pluto-alternative-firmware/) of the firmware you want and press **Install on Pluto**.
+2. Open any [simulator](https://ciaccodavide.github.io/pluto-alternative-firmware/) and press **Install on Pluto**. Each one installs the same file, with all four firmwares.
 3. Follow the two steps in the window.
+4. [Choose a firmware](#choose-a-firmware) with the pads.
 
-In other browsers, download the `.hex` file from the same window and install it with [Teensy Loader](https://www.pjrc.com/teensy/loader.html).
+The same window also offers each firmware as a separate file. Those start without choosing, and contain only that firmware.
+
+In other browsers, download the `.hex` file from the window and install it with [Teensy Loader](https://www.pjrc.com/teensy/loader.html).
 
 ### From the source code
 The scripts are tested on macOS only.
@@ -60,14 +75,14 @@ The scripts are tested on macOS only.
 You need [PlatformIO](https://platformio.org/install/cli), Python 3 and a USB cable that carries data.
 
 1. Download this project and open a terminal in its folder.
-2. Build all four firmwares:
+2. Build everything:
    ```sh
    cd firmware && pio run && cd ..
    ```
 3. Turn Pluto's volume down, connect it by USB and switch it on.
-4. Install one:
+4. Install it:
    ```sh
-   tools/flash.sh drone      # or: plus, techno, turing
+   tools/flash.sh all        # or a single one: plus, drone, techno, turing
    ```
 5. Wait for `Flashed`. Pluto restarts by itself.
 
@@ -93,6 +108,7 @@ All four firmwares have been played by hand on one real Pluto, with the [checkli
 | Drone | ✅ | ✅ | ✅ |
 | Techno | ✅ | ✅ | ✅ |
 | Turing | ✅ | ✅ | ✅ |
+| Choosing a firmware with the pads | ✅ | ✅ | ✅ |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.
 - **Automatic checks** run on the device with the output muted: processor load, audio errors, knob noise and saving.
@@ -105,13 +121,14 @@ All four firmwares have been played by hand on one real Pluto, with the [checkli
 ## Safety
 - Start with the volume low, above all with headphones. Drone is continuous and Techno is loud.
 - Read the [warning](#alternative-firmwares-for-pluto) at the top of this page before you install anything.
-- Do not touch the pads while Pluto starts: it measures them at that moment.
+- Touch the pads during start-up only to [choose a firmware](#choose-a-firmware). With a single-firmware file, do not touch them at all: Pluto measures them at that moment.
 
 ## For developers
 
 ```
 firmware/
   lib/pluto/src/     shared code: hardware, audio output, voices, effects, scales, saving
+  src/all/           all firmwares in one, chosen at start-up; includes the folders below
   src/<firmware>/    one folder per firmware; the .h files do not depend on the hardware
   test_host/         tests that run on a computer
 web/

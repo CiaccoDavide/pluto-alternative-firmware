@@ -211,6 +211,26 @@ def pads_picture(fw, rows):
     save(f"pads-{fw}", w, h, b, f"{FW[fw][0]} pad gestures")
 
 
+def choose_picture():
+    desc = {"plus": "16-step sequencing", "drone": "two chords, smooth moons", "techno": "drums and acid bass", "turing": "melodies that mutate"}
+    rows = list(FW.items())
+    w, h = 900, 66 + 84 * (len(rows) + 1)
+    b = [rect(24, 20, 6, 24, AMBER, 3), text(40, 39, "Hold while switching on", 20, TEXT, "start", 700)]
+    for r in range(len(rows) + 1):
+        y = 66 + 84 * r
+        f, (title, colour) = rows[r] if r < len(rows) else (None, ("LAST ONE USED", TEXT))
+        b.append(rect(24, y, w - 48, 74, CELL, 12, colour if f else LINE, 1.5))
+        b.append(text(44, y + 42, f"Pad {r + 1}" if f else "No pad", 15, colour, "start", 700))
+        for p in range(4):
+            x = 150 + p * 58
+            on = f and p == r
+            b.append(rect(x, y + 14, 46, 46, colour if on else "#2b3044", 11, LINE) + text(x + 23, y + 42, str(p + 1), 15, BG if on else MUTED, weight=700))
+        b.append(text(420, y + (34 if f else 42), title, 18, colour, "start", 700))
+        if f:
+            b.append(text(420, y + 56, desc[f], 14, TEXT, "start") + icon(f, 730, y + 13, 112, 48))
+    save("choose", w, h, b, "Hold pad 1 for Pluto+, pad 2 for Drone, pad 3 for Techno, pad 4 for Turing, or no pad for the last one used")
+
+
 def leds_picture(fw, rows):
     """rows: (where, list of 4 brightness 0..1, meaning)"""
     w, h = 900, 66 + 58 * len(rows)
@@ -385,7 +405,7 @@ def export():
     """panel.json: the same layout, labels and patches, for the web simulators."""
     data = {"controls": {i: {"col": c, "row": r, "kind": k, "name": n} for i, (c, r, k, n) in PANEL.items()}, "firmwares": {}}
     for f, (title, colour) in FW.items():
-        data["firmwares"][f] = {"title": title, "colour": colour, "labels": LABELS[f], "patches": [
+        data["firmwares"][f] = {"title": title, "pad": list(FW).index(f) + 1, "colour": colour, "labels": LABELS[f], "patches": [
             {"id": n, "name": h, "knobs": {i: knob_value(v) for i, v in k.items()}, "cables": [list(c[:2]) for c in cables], "pads": list(rest[0]) if rest else []}
             for n, (pf, h, k, cables, *rest) in PATCHES.items() if pf == f]}
     (OUT / "panel.json").write_text(json.dumps(data, indent=1) + "\n")
@@ -423,7 +443,7 @@ def main():
                             "f": (620, 134, "Effects", "delay or dirty reverb"), "o": (818, 134, "Audio out", "volume wheel")}, ["cd", "cb", "dk", "bl", "kf", "lf", "fo"], 276)
     flow_picture("turing", {"c": (24, 134, "Clock", "own, or STEP in"), "a": (220, 80, "Loop 1", "2 to 16 bits"), "b": (220, 188, "Loop 2", "half speed"), "v": (420, 80, "Voice 1", "+ USB MIDI ch 1"), "u": (420, 188, "Voice 2", "+ USB MIDI ch 2"),
                             "f": (620, 134, "Effects", "delay or reverb"), "o": (818, 134, "Audio out", "volume wheel")}, ["ca", "cb", "av", "bu", "vf", "uf", "fo"], 276)
-    lfo_picture(); cable_picture(); density_picture(); register_picture(); back_picture(); banner()
+    lfo_picture(); cable_picture(); density_picture(); register_picture(); back_picture(); choose_picture(); banner()
     export()
     print(len(list(OUT.glob("*.svg"))), "pictures")
 

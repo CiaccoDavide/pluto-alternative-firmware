@@ -19,8 +19,11 @@ Inspired by the [Turing Machine](https://www.musicthing.co.uk/Turing-Machine/) b
 
 ![Turing panel](../images/panel-turing.svg)
 
+## Start Turing
+Hold **pad 4** while switching Pluto on, until the light above it blinks, then let go. Next time Turing starts by itself, until you [choose another firmware](../../README.md#choose-a-firmware).
+
 ## First sound in 60 seconds
-1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and switch Pluto on. Keep your fingers off the pads while it starts.
+1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and start Turing.
 2. Set the knobs as in the picture, and **SCALE** a little right of fully left. No cables needed.
 3. Raise the volume slowly: Voice 1 plays an endless random melody, Voice 2 another at half the speed.
 4. When you hear something you like, **tap pad 1**. Both melodies are now locked and repeat.

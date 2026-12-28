@@ -17,8 +17,11 @@
 
 ![Techno panel](../images/panel-techno.svg)
 
+## Start Techno
+Hold **pad 3** while switching Pluto on, until the light above it blinks, then let go. Next time Techno starts by itself, until you [choose another firmware](../../README.md#choose-a-firmware).
+
 ## First sound in 60 seconds
-1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and switch Pluto on. Keep your fingers off the pads while it starts.
+1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and start Techno.
 2. Set the knobs as in the picture. No cables needed.
 3. Raise the volume slowly: kick on every beat, snare, offbeat hats, percussion and bass.
 4. Turn **VOICE 1** slowly to the right. The bass opens up.

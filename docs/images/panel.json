@@ -220,6 +220,7 @@
  "firmwares": {
   "plus": {
    "title": "PLUTO+",
+   "pad": 1,
    "colour": "#ff9f43",
    "labels": {
     "CLOCK": "speed",
@@ -365,6 +366,7 @@
   },
   "drone": {
    "title": "DRONE",
+   "pad": 2,
    "colour": "#7aa2ff",
    "labels": {
     "CLOCK": "LFO speed",
@@ -517,6 +519,7 @@
   },
   "techno": {
    "title": "TECHNO",
+   "pad": 3,
    "colour": "#ff5d73",
    "labels": {
     "CLOCK": "60-180 BPM",
@@ -644,6 +647,7 @@
   },
   "turing": {
    "title": "TURING",
+   "pad": 4,
    "colour": "#5ad1a0",
    "labels": {
     "CLOCK": "speed",

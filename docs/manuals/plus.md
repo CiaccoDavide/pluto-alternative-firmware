@@ -17,8 +17,11 @@
 
 ![Pluto+ panel](../images/panel-plus.svg)
 
+## Start Pluto+
+Hold **pad 1** while switching Pluto on, until the light above it blinks, then let go. Next time Pluto+ starts by itself, until you [choose another firmware](../../README.md#choose-a-firmware).
+
 ## First sound in 60 seconds
-1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and switch Pluto on. Keep your fingers off the pads while it starts.
+1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and start Pluto+.
 2. Set **CLOCK** to 11 o'clock, **SPREAD** to 2 o'clock, **WIDTH** to noon and **INTENSITY** fully left.
 3. Patch **CHARON** to **SEQ 1 STEP**. Raise the volume slowly: Voice 1 plays a sequence.
 4. Turn the four magenta knobs to choose its notes.

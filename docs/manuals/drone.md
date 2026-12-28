@@ -17,8 +17,11 @@
 
 ![Drone panel](../images/panel-drone.svg)
 
+## Start Drone
+Hold **pad 2** while switching Pluto on, until the light above it blinks, then let go. Next time Drone starts by itself, until you [choose another firmware](../../README.md#choose-a-firmware).
+
 ## First sound in 60 seconds
-1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and switch Pluto on. Keep your fingers off the pads while it starts.
+1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and start Drone.
 2. Set **SCALE** a little right of fully left (major pentatonic).
 3. Set **TIME** to 8 o'clock and **INTENSITY** to noon, for a large reverb.
 4. Raise the volume slowly. You hear eight notes: no cables needed.
