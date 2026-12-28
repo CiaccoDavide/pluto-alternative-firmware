@@ -89,7 +89,7 @@ The patch from the first section. Now make Sequence 1 longer: hold pads 1 and 2,
 ![Repeats and chance](../images/patch-plus-2.svg)
 1. Patch **CHARON** to **SEQ 1 STEP**.
 2. Hold **pad 1**, then also press **pad 2**. Keep both down.
-3. Turn the second magenta knob to 3 o'clock: step 2 repeats three times.
+3. Turn the second magenta knob to 2:30, halfway between 2 and 3 o'clock: step 2 repeats three times. The sequence lights count the repeats while you turn.
 4. Turn the fourth one to 10 o'clock: step 4 plays about two times out of three.
 5. Let go.
 

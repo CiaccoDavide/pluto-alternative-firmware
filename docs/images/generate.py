@@ -170,7 +170,7 @@ LABELS = {
 # name: (firmware, heading, knobs, cables, pads, external source)
 PATCHES = {
     "plus-1": ("plus", "Two sequences", {"CLOCK": 11, "SPREAD": 2, "WIDTH": "N"}, [("CHARON", "STEP1"), ("STYX", "STEP2")]),
-    "plus-2": ("plus", "Repeats and chance", {"CLOCK": 10, "SPREAD": 2, "A2": 3, "A4": 10}, [("CHARON", "STEP1")], ("P1", "P2")),
+    "plus-2": ("plus", "Repeats and chance", {"CLOCK": 10, "SPREAD": 2, "A2": 2.5, "A4": 10}, [("CHARON", "STEP1")], ("P1", "P2")),
     "plus-3": ("plus", "Moving timbre", {"CLOCK": 11, "SPREAD": 2, "VOICE1": 9}, [("CHARON", "STEP1"), ("STYX", "MOD1"), ("NIX", "STEP2"), ("HYDRA", "DIR")]),
     "plus-4": ("plus", "Notes and rhythm apart", {"CLOCK": 11, "SPREAD": 3}, [("CHARON", "STEP1"), ("STYX", "LEVEL1")]),
     "plus-5": ("plus", "Play two voices at once", {}, [("TOUCH", "STEP2")], ("P1",)),
