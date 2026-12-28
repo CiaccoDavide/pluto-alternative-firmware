@@ -1,0 +1,773 @@
+{
+ "controls": {
+  "CLOCK": {
+   "col": 0,
+   "row": 0,
+   "kind": "ko",
+   "name": "CLOCK"
+  },
+  "SPREAD": {
+   "col": 1,
+   "row": 0,
+   "kind": "ko",
+   "name": "SPREAD"
+  },
+  "SHUFFLE": {
+   "col": 2,
+   "row": 0,
+   "kind": "in",
+   "name": "SHUFFLE"
+  },
+  "CHARON": {
+   "col": 3,
+   "row": 0,
+   "kind": "out",
+   "name": "CHARON"
+  },
+  "STYX": {
+   "col": 4,
+   "row": 0,
+   "kind": "out",
+   "name": "STYX"
+  },
+  "NIX": {
+   "col": 5,
+   "row": 0,
+   "kind": "out",
+   "name": "NIX"
+  },
+  "KERBEROS": {
+   "col": 6,
+   "row": 0,
+   "kind": "out",
+   "name": "KERBEROS"
+  },
+  "HYDRA": {
+   "col": 7,
+   "row": 0,
+   "kind": "out",
+   "name": "HYDRA"
+  },
+  "WIDTH": {
+   "col": 8,
+   "row": 0,
+   "kind": "ko",
+   "name": "WIDTH"
+  },
+  "STEP1": {
+   "col": 0,
+   "row": 1,
+   "kind": "in",
+   "name": "SEQ 1 STEP"
+  },
+  "INVERT": {
+   "col": 1,
+   "row": 1,
+   "kind": "out",
+   "name": "STEP INVERT"
+  },
+  "THRESHOLD": {
+   "col": 2,
+   "row": 1,
+   "kind": "out",
+   "name": "THRESHOLD"
+  },
+  "TOUCH": {
+   "col": 3,
+   "row": 1,
+   "kind": "out",
+   "name": "TOUCH"
+  },
+  "LEVEL1": {
+   "col": 4,
+   "row": 1,
+   "kind": "in",
+   "name": "VOICE 1 LEVEL"
+  },
+  "STEP2": {
+   "col": 5,
+   "row": 1,
+   "kind": "in",
+   "name": "SEQ 2 STEP"
+  },
+  "DIR": {
+   "col": 6,
+   "row": 1,
+   "kind": "in",
+   "name": "DIRECTION"
+  },
+  "LEVEL2": {
+   "col": 7,
+   "row": 1,
+   "kind": "in",
+   "name": "VOICE 2 LEVEL"
+  },
+  "INTENSITY": {
+   "col": 8,
+   "row": 1,
+   "kind": "kg",
+   "name": "INTENSITY"
+  },
+  "A1": {
+   "col": 0,
+   "row": 2,
+   "kind": "km",
+   "name": "SEQ 1 \u00b7 1"
+  },
+  "A2": {
+   "col": 1,
+   "row": 2,
+   "kind": "km",
+   "name": "SEQ 1 \u00b7 2"
+  },
+  "A3": {
+   "col": 2,
+   "row": 2,
+   "kind": "km",
+   "name": "SEQ 1 \u00b7 3"
+  },
+  "A4": {
+   "col": 3,
+   "row": 2,
+   "kind": "km",
+   "name": "SEQ 1 \u00b7 4"
+  },
+  "MOD1": {
+   "col": 4,
+   "row": 2,
+   "kind": "in",
+   "name": "VOICE 1 MOD"
+  },
+  "B1": {
+   "col": 5,
+   "row": 2,
+   "kind": "kc",
+   "name": "SEQ 2 \u00b7 1"
+  },
+  "B2": {
+   "col": 6,
+   "row": 2,
+   "kind": "kc",
+   "name": "SEQ 2 \u00b7 2"
+  },
+  "MOD2": {
+   "col": 7,
+   "row": 2,
+   "kind": "in",
+   "name": "VOICE 2 MOD"
+  },
+  "TIME": {
+   "col": 8,
+   "row": 2,
+   "kind": "kg",
+   "name": "TIME"
+  },
+  "P1": {
+   "col": 0,
+   "row": 3,
+   "kind": "pad",
+   "name": "PAD 1"
+  },
+  "P2": {
+   "col": 1,
+   "row": 3,
+   "kind": "pad",
+   "name": "PAD 2"
+  },
+  "P3": {
+   "col": 2,
+   "row": 3,
+   "kind": "pad",
+   "name": "PAD 3"
+  },
+  "P4": {
+   "col": 3,
+   "row": 3,
+   "kind": "pad",
+   "name": "PAD 4"
+  },
+  "VOICE1": {
+   "col": 4,
+   "row": 3,
+   "kind": "km",
+   "name": "VOICE 1"
+  },
+  "B3": {
+   "col": 5,
+   "row": 3,
+   "kind": "kc",
+   "name": "SEQ 2 \u00b7 3"
+  },
+  "B4": {
+   "col": 6,
+   "row": 3,
+   "kind": "kc",
+   "name": "SEQ 2 \u00b7 4"
+  },
+  "VOICE2": {
+   "col": 7,
+   "row": 3,
+   "kind": "kc",
+   "name": "VOICE 2"
+  },
+  "SCALE": {
+   "col": 8,
+   "row": 3,
+   "kind": "ks",
+   "name": "SCALE"
+  }
+ },
+ "firmwares": {
+  "plus": {
+   "title": "PLUTO+",
+   "colour": "#ff9f43",
+   "labels": {
+    "CLOCK": "speed",
+    "SPREAD": "moon rhythms",
+    "WIDTH": "pulse length",
+    "SHUFFLE": "rotate moons",
+    "CHARON": "clock pulses",
+    "STYX": "clock pulses",
+    "NIX": "clock pulses",
+    "KERBEROS": "clock pulses",
+    "HYDRA": "clock pulses",
+    "STEP1": "next step",
+    "INVERT": "inverted STEP",
+    "THRESHOLD": "on for high notes",
+    "TOUCH": "on while touched",
+    "LEVEL1": "volume gate",
+    "STEP2": "next step",
+    "DIR": "reverse",
+    "LEVEL2": "volume gate",
+    "INTENSITY": "effect amount",
+    "TIME": "reverb / delay",
+    "A1": "note, step 1",
+    "A2": "note, step 2",
+    "A3": "note, step 3",
+    "A4": "note, step 4",
+    "B1": "note, step 1",
+    "B2": "note, step 2",
+    "B3": "note, step 3",
+    "B4": "note, step 4",
+    "MOD1": "timbre",
+    "MOD2": "timbre",
+    "P1": "page 1 or reverse",
+    "P2": "page 2 or reverse",
+    "P3": "page 3 or reverse",
+    "P4": "page 4 or reverse",
+    "VOICE1": "timbre (length)",
+    "VOICE2": "timbre (length)",
+    "SCALE": "scale"
+   },
+   "patches": [
+    {
+     "id": "plus-1",
+     "name": "Two sequences",
+     "knobs": {
+      "CLOCK": 0.3889,
+      "SPREAD": 0.7222,
+      "WIDTH": 0.5
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "STYX",
+       "STEP2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "plus-2",
+     "name": "Repeats and chance",
+     "knobs": {
+      "CLOCK": 0.2778,
+      "SPREAD": 0.7222,
+      "A2": 0.8333,
+      "A4": 0.2778
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ]
+     ],
+     "pads": [
+      "P1",
+      "P2"
+     ]
+    },
+    {
+     "id": "plus-3",
+     "name": "Moving timbre",
+     "knobs": {
+      "CLOCK": 0.3889,
+      "SPREAD": 0.7222,
+      "VOICE1": 0.1667
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "STYX",
+       "MOD1"
+      ],
+      [
+       "NIX",
+       "STEP2"
+      ],
+      [
+       "HYDRA",
+       "DIR"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "plus-4",
+     "name": "Notes and rhythm apart",
+     "knobs": {
+      "CLOCK": 0.3889,
+      "SPREAD": 0.8333
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "STYX",
+       "LEVEL1"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "plus-5",
+     "name": "Play two voices at once",
+     "knobs": {},
+     "cables": [
+      [
+       "TOUCH",
+       "STEP2"
+      ]
+     ],
+     "pads": [
+      "P1"
+     ]
+    }
+   ]
+  },
+  "drone": {
+   "title": "DRONE",
+   "colour": "#7aa2ff",
+   "labels": {
+    "CLOCK": "LFO speed",
+    "SPREAD": "random / apart",
+    "WIDTH": "LFO shape",
+    "SHUFFLE": "blend LFOs",
+    "CHARON": "LFO 1",
+    "STYX": "LFO 2",
+    "NIX": "LFO 3",
+    "KERBEROS": "LFO 4",
+    "HYDRA": "LFO 5",
+    "STEP1": "detune A",
+    "INVERT": "square wave",
+    "THRESHOLD": "LFO 1 above 2",
+    "TOUCH": "on while touched",
+    "LEVEL1": "volume A",
+    "STEP2": "detune B",
+    "DIR": "stereo motion",
+    "LEVEL2": "volume B",
+    "INTENSITY": "effect amount",
+    "TIME": "reverb / delay",
+    "A1": "chord A note 1",
+    "A2": "chord A note 2",
+    "A3": "chord A note 3",
+    "A4": "chord A note 4",
+    "B1": "chord B note 1",
+    "B2": "chord B note 2",
+    "B3": "chord B note 3",
+    "B4": "chord B note 4",
+    "MOD1": "timbre A",
+    "MOD2": "timbre B",
+    "P1": "tap: note 1 hold: swell",
+    "P2": "tap: note 2 hold: swell",
+    "P3": "tap: note 3 hold: swell",
+    "P4": "tap: note 4 hold: swell",
+    "VOICE1": "timbre A",
+    "VOICE2": "timbre B",
+    "SCALE": "scale"
+   },
+   "patches": [
+    {
+     "id": "drone-1",
+     "name": "Breathing timbre",
+     "knobs": {
+      "CLOCK": 0.2778,
+      "SPREAD": 0.5,
+      "WIDTH": 0.5,
+      "VOICE1": 0.5,
+      "VOICE2": 0.2778
+     },
+     "cables": [
+      [
+       "CHARON",
+       "MOD1"
+      ],
+      [
+       "NIX",
+       "MOD2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "drone-2",
+     "name": "Tides",
+     "knobs": {
+      "CLOCK": 0.1667,
+      "SPREAD": 0.6111,
+      "TIME": 0.0556,
+      "INTENSITY": 0.7222
+     },
+     "cables": [
+      [
+       "STYX",
+       "LEVEL1"
+      ],
+      [
+       "HYDRA",
+       "LEVEL2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "drone-3",
+     "name": "Slow, uncertain tuning",
+     "knobs": {
+      "CLOCK": 0.1667,
+      "SPREAD": 0.0
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "KERBEROS",
+       "STEP2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "drone-4",
+     "name": "Everything moves",
+     "knobs": {
+      "CLOCK": 0.2778,
+      "SPREAD": 0.8333,
+      "TIME": 0.8333,
+      "INTENSITY": 0.6111
+     },
+     "cables": [
+      [
+       "CHARON",
+       "MOD1"
+      ],
+      [
+       "STYX",
+       "MOD2"
+      ],
+      [
+       "NIX",
+       "DIR"
+      ],
+      [
+       "KERBEROS",
+       "STEP2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "drone-5",
+     "name": "Play the swells",
+     "knobs": {
+      "INTENSITY": 0.7222,
+      "TIME": 0.0556
+     },
+     "cables": [
+      [
+       "TOUCH",
+       "LEVEL1"
+      ]
+     ],
+     "pads": [
+      "P2"
+     ]
+    }
+   ]
+  },
+  "techno": {
+   "title": "TECHNO",
+   "colour": "#ff5d73",
+   "labels": {
+    "CLOCK": "60-180 BPM",
+    "SPREAD": "evolve / swing",
+    "WIDTH": "bass length",
+    "SHUFFLE": "shift bass",
+    "CHARON": "kick",
+    "STYX": "snare",
+    "NIX": "hats",
+    "KERBEROS": "percussion",
+    "HYDRA": "bar start",
+    "STEP1": "bass clock",
+    "INVERT": "inverted STEP",
+    "THRESHOLD": "bass gate",
+    "TOUCH": "on while touched",
+    "LEVEL1": "bass accent",
+    "STEP2": "clock in",
+    "DIR": "fill",
+    "LEVEL2": "drum accent",
+    "INTENSITY": "effect amount",
+    "TIME": "reverb / delay",
+    "A1": "bass note 1",
+    "A2": "bass note 2",
+    "A3": "bass note 3",
+    "A4": "bass note 4",
+    "B1": "kick density",
+    "B2": "snare density",
+    "B3": "hats density",
+    "B4": "percussion density",
+    "MOD1": "filter",
+    "MOD2": "drum tone",
+    "P1": "kick mute / roll",
+    "P2": "snare mute / roll",
+    "P3": "hats mute / roll",
+    "P4": "percussion mute / roll",
+    "VOICE1": "bass filter",
+    "VOICE2": "drum tone",
+    "SCALE": "scale"
+   },
+   "patches": [
+    {
+     "id": "techno-1",
+     "name": "First groove, no cables",
+     "knobs": {
+      "CLOCK": 0.5,
+      "SPREAD": 0.5,
+      "WIDTH": 0.3889,
+      "B1": 0.2778,
+      "B2": 0.1667,
+      "B3": 0.1667,
+      "B4": 0.1667,
+      "VOICE1": 0.2778,
+      "VOICE2": 0.5,
+      "TIME": 0.7222,
+      "INTENSITY": 0.2778
+     },
+     "cables": [],
+     "pads": []
+    },
+    {
+     "id": "techno-2",
+     "name": "Drums move the sound",
+     "knobs": {
+      "VOICE1": 0.1667,
+      "VOICE2": 0.2778
+     },
+     "cables": [
+      [
+       "STYX",
+       "MOD1"
+      ],
+      [
+       "KERBEROS",
+       "MOD2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "techno-3",
+     "name": "Bass follows the percussion",
+     "knobs": {
+      "B4": 0.6111
+     },
+     "cables": [
+      [
+       "KERBEROS",
+       "STEP1"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "techno-4",
+     "name": "Busy first beat, accented bass",
+     "knobs": {
+      "B1": 0.2778,
+      "B3": 0.1667
+     },
+     "cables": [
+      [
+       "HYDRA",
+       "DIR"
+      ],
+      [
+       "CHARON",
+       "LEVEL1"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "techno-5",
+     "name": "Follow other gear",
+     "knobs": {},
+     "cables": [
+      [
+       "EXT",
+       "STEP2"
+      ]
+     ],
+     "pads": []
+    }
+   ]
+  },
+  "turing": {
+   "title": "TURING",
+   "colour": "#5ad1a0",
+   "labels": {
+    "CLOCK": "speed",
+    "SPREAD": "moon logic",
+    "WIDTH": "note length",
+    "SHUFFLE": "rotate moons",
+    "CHARON": "bit 1",
+    "STYX": "bit 2",
+    "NIX": "bit 3",
+    "KERBEROS": "bit 4",
+    "HYDRA": "clock",
+    "STEP1": "clock loop 1",
+    "INVERT": "inverted clock",
+    "THRESHOLD": "loop 1 is high",
+    "TOUCH": "on while touched",
+    "LEVEL1": "volume gate",
+    "STEP2": "clock loop 2",
+    "DIR": "loop 2 backwards",
+    "LEVEL2": "volume gate",
+    "INTENSITY": "effect amount",
+    "TIME": "reverb / delay",
+    "A1": "loop 1 chance",
+    "A2": "loop 1 length",
+    "A3": "loop 1 range",
+    "A4": "loop 1 root note",
+    "B1": "loop 2 chance",
+    "B2": "loop 2 length",
+    "B3": "loop 2 range",
+    "B4": "loop 2 root note",
+    "MOD1": "timbre",
+    "MOD2": "timbre",
+    "P1": "lock both loops",
+    "P2": "write 1",
+    "P3": "write 0",
+    "P4": "change one bit",
+    "VOICE1": "timbre",
+    "VOICE2": "timbre",
+    "SCALE": "scale"
+   },
+   "patches": [
+    {
+     "id": "turing-1",
+     "name": "Catch a melody, no cables",
+     "knobs": {
+      "CLOCK": 0.2778,
+      "SPREAD": 0.5,
+      "A1": 0.5,
+      "A2": 0.3889,
+      "A3": 0.2778,
+      "A4": 0.5
+     },
+     "cables": [],
+     "pads": [
+      "P1"
+     ]
+    },
+    {
+     "id": "turing-2",
+     "name": "Loop 1 drives loop 2",
+     "knobs": {
+      "A1": 0.9444,
+      "B1": 1.0,
+      "B2": 0.1667
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "turing-3",
+     "name": "Bits shape the sound",
+     "knobs": {
+      "VOICE1": 0.1667,
+      "VOICE2": 0.1667
+     },
+     "cables": [
+      [
+       "STYX",
+       "MOD1"
+      ],
+      [
+       "NIX",
+       "MOD2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "turing-4",
+     "name": "There and back",
+     "knobs": {
+      "B1": 1.0
+     },
+     "cables": [
+      [
+       "STYX",
+       "DIR"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "turing-5",
+     "name": "Rhythm follows melody",
+     "knobs": {
+      "SPREAD": 0.7222
+     },
+     "cables": [
+      [
+       "HYDRA",
+       "STEP2"
+      ],
+      [
+       "THRESHOLD",
+       "SHUFFLE"
+      ]
+     ],
+     "pads": []
+    }
+   ]
+  }
+ }
+}

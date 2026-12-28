@@ -99,10 +99,10 @@ The timbre changes with the melody, and repeats when the melody does.
 
 Loop 2 keeps turning around, so a locked loop still never gets boring.
 
-### 5. Same speed, other logic
-![Same speed, other logic](../images/patch-turing-5.svg)
+### 5. Rhythm follows melody
+![Rhythm follows melody](../images/patch-turing-5.svg)
 
-**HYDRA** runs loop 2 at full speed. **THRESHOLD** rotates the moons when the melody is high; patch other moons to MOD jacks to hear it.
+**HYDRA** runs loop 2 at full speed. When the melody is high, **THRESHOLD** rotates the moons by one, so loop 2 takes its rhythm from KERBEROS instead.
 
 ## What is saved
 Four memories, the current loops and the lock, about 3 seconds after your last pad action. A memory holds the two loops, not the knob positions.

@@ -3,6 +3,7 @@
 
 The panel is an original schematic: it shows where things are, not what they look like.
 """
+import json
 import math
 import re
 from pathlib import Path
@@ -187,7 +188,7 @@ PATCHES = {
     "turing-2": ("turing", "Loop 1 drives loop 2", {"A1": 4, "B1": "R", "B2": 9}, [("CHARON", "STEP2")]),
     "turing-3": ("turing", "Bits shape the sound", {"VOICE1": 9, "VOICE2": 9}, [("STYX", "MOD1"), ("NIX", "MOD2")]),
     "turing-4": ("turing", "There and back", {"B1": "R"}, [("STYX", "DIR")]),
-    "turing-5": ("turing", "Same speed, other logic", {"SPREAD": 2}, [("HYDRA", "STEP2"), ("THRESHOLD", "SHUFFLE")]),
+    "turing-5": ("turing", "Rhythm follows melody", {"SPREAD": 2}, [("HYDRA", "STEP2"), ("THRESHOLD", "SHUFFLE")]),
 }
 
 
@@ -376,6 +377,20 @@ def icon(f, x, y, w, h):
     return "".join(circle(x + w / 8 * (i + .5), y + h / 2, 5.5, c if v else "#2b3044") for i, v in enumerate((1, 0, 1, 1, 0, 0, 1, 0)))
 
 
+def knob_value(v):  # knob position 0..1 for a picture's knob setting
+    return round((hour_angle(v) + 135) / 270, 4)
+
+
+def export():
+    """panel.json: the same layout, labels and patches, for the web simulators."""
+    data = {"controls": {i: {"col": c, "row": r, "kind": k, "name": n} for i, (c, r, k, n) in PANEL.items()}, "firmwares": {}}
+    for f, (title, colour) in FW.items():
+        data["firmwares"][f] = {"title": title, "colour": colour, "labels": {i: l.replace("|", " ") for i, l in LABELS[f].items()}, "patches": [
+            {"id": n, "name": h, "knobs": {i: knob_value(v) for i, v in k.items()}, "cables": [list(c[:2]) for c in cables], "pads": list(rest[0]) if rest else []}
+            for n, (pf, h, k, cables, *rest) in PATCHES.items() if pf == f]}
+    (OUT / "panel.json").write_text(json.dumps(data, indent=1) + "\n")
+
+
 def main():
     for old in OUT.glob("*.svg"):
         old.unlink()
@@ -409,6 +424,7 @@ def main():
     flow_picture("turing", {"c": (24, 134, "Clock", "own, or STEP in"), "a": (220, 80, "Loop 1", "2 to 16 bits"), "b": (220, 188, "Loop 2", "half speed"), "v": (420, 80, "Voice 1", "+ USB MIDI ch 1"), "u": (420, 188, "Voice 2", "+ USB MIDI ch 2"),
                             "f": (620, 134, "Effects", "delay or reverb"), "o": (818, 134, "Audio out", "volume wheel")}, ["ca", "cb", "av", "bu", "vf", "uf", "fo"], 276)
     lfo_picture(); cable_picture(); density_picture(); register_picture(); back_picture(); banner()
+    export()
     print(len(list(OUT.glob("*.svg"))), "pictures")
 
 

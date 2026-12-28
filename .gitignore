@@ -4,3 +4,6 @@ backups/
 .DS_Store
 __pycache__/
 .tokensave/
+web/build/
+web/dist/
+node_modules/
