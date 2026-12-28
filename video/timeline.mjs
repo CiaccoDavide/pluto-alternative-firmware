@@ -13,11 +13,19 @@ export const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 // Actions: {knob: {ID: value}, over: s} {plug: [out, in]} {unplug: in} {pad: n or [n], for: s} {sw: [voice, position]} {outside: [input, hz]}
 export async function plan(film, voice) {
   const beats = []; let t = 0;
+  for (const ch of film.chapters) for (const b of ch.beats) if (b.patch) { // exactly the patch printed in the manual, on top of the settings of the film
+    const p = panel.firmwares[film.fw].patches.find((q) => q.id === b.patch); if (!p) throw new Error("no patch " + b.patch);
+    b.setup = { ...b.setup, knobs: { ...film.base, ...b.setup?.knobs, ...p.knobs }, cables: p.cables.filter((c) => c[0] !== "EXT") };
+    b.side ??= { kind: "points", title: p.name, lines: b.lines }; b.focus ??= [...new Set([...p.cables.flat().filter((c) => c !== "EXT"), ...p.pads, ...Object.keys(p.knobs)])]; b.zoom ??= false;
+  }
   for (const [ci, ch] of film.chapters.entries()) {
     ch.at = t;
     for (const b of ch.beats) {
       const speech = b.say ? await speak(b.say, voice, 1) : null;
       const lead = b.say ? 0.25 : 0, talk = speech ? lead + speech.length / VOICE_RATE + (b.demo ? 0.35 : 0.55) : 0;
+      // a demo needs no more than 2.5 s after its last action, and 6.5 s in all
+      const end = b.play ? Math.max(...b.play.map(([at, a]) => at + (a.knob ? a.over ?? 0.8 : a.pad ? a.for ?? 0.12 : 0))) + 2.5 : 0;
+      if (b.demo && !b.full) b.demo = Math.min(b.demo, Math.max(6.5, end));
       const len = Math.ceil((talk + (b.demo ?? 0)) * FPS) / FPS;
       beats.push({ ...b, chapter: ci, at: t, lead, talk, len, speech }); t += len;
     }
@@ -31,14 +39,15 @@ export function record(tl) {
   const { fw, beats } = tl, n = Math.round(tl.length * FPS), total = n * STEP;
   const left = new Float32Array(total), right = new Float32Array(total), frames = [], failures = [], midi = [];
   wasm[fw] ??= new WebAssembly.Module(readFileSync(at(`../web/build/${fw}.wasm`)));
-  let s, st, rest = [], moves = [], log = "";
+  let s, st, rest = [], moves = [], log = "", gates = 0;
   const pull = (count, l, r, o) => { // samples from the simulator, across its blocks of 128
     for (let i = 0; i < count; i++) {
-      if (!rest.length) { const b = s.block(); rest = [b.slice(), 0]; }
+      if (!rest.length) { const b = s.block(); rest = [b.slice(), 0]; gates |= s.x.sim_jacks(); }
       const [b, k] = rest; if (l) { l[o + i] = b[k] / 32768; r[o + i] = b[128 + k] / 32768; }
       if (++rest[1] === 128) rest = [];
     }
   };
+  const rms = (a, z) => { let e = 0; for (let i = a; i < z; i++) e += left[i] ** 2 + right[i] ** 2; return Math.sqrt(e / 2 / Math.max(1, z - a)); };
   const act = (a, now) => {
     if (a.knob) for (const k in a.knob) { moves = moves.filter((m) => m.k !== k); moves.push({ k, from: st.knobs[k], to: a.knob[k], t: now, over: a.over ?? 0.8 }); }
     if (a.plug) { st.cables = st.cables.filter((c) => c.i !== a.plug[1]); st.cables.push({ o: a.plug[0], i: a.plug[1], t: now, n: st.wire++ }); }
@@ -59,6 +68,7 @@ export function record(tl) {
   for (const [bi, b] of beats.entries()) {
     const first = Math.round(b.at * FPS), count = Math.round(b.len * FPS);
     if (b.setup || !s) start(b.setup ?? {});
+    const midi0 = midi.length;
     const todo = [...(b.do ?? []).map(([t, a]) => [t, a]), ...(b.play ?? []).map(([t, a]) => [b.talk + t, a])].sort((x, y) => x[0] - y[0]);
     for (let f = first; f < first + count; f++) {
       const t = f / FPS - b.at, now = f / FPS;
@@ -66,14 +76,16 @@ export function record(tl) {
       for (const m of moves) { st.knobs[m.k] = m.from + (m.to - m.from) * ease((now - m.t) / m.over); s.knob(m.k, st.knobs[m.k]); }
       moves = moves.filter((m) => now - m.t < m.over + 0.1);
       const pads = st.hold.map((h) => h > now); pads.forEach((p, i) => s.pad(i, p)); wire(now);
-      s.text(); s.key("s"); pull(STEP, left, right, f * STEP); log = s.text() || log;
+      s.text(); s.key("s"); gates = 0; pull(STEP, left, right, f * STEP); log = s.text() || log;
       const mb = s.notes(); for (let i = 0; i + 2 < mb.length; i += 3) midi.push([now, mb[i], mb[i + 1], mb[i + 2]]);
-      frames.push({ beat: bi, t, knobs: { ...st.knobs }, cables: st.cables.slice(), sw: [...st.sw], pads, lights: Float32Array.from(s.lights()), log, jacks: s.x.sim_jacks() });
+      frames.push({ beat: bi, t, knobs: { ...st.knobs }, cables: st.cables.slice(), sw: [...st.sw], pads, lights: Float32Array.from(s.lights()), log, gates });
     }
     if (todo.length) failures.push(`beat ${bi} (${b.say?.slice(0, 40)}): ${todo.length} actions after its end`);
     if (/bad [1-9]/.test(log)) failures.push(`beat ${bi}: bad samples`);
-    if (b.check) { const d = Math.round(b.talk * FPS); const r = b.check({ all: frames.slice(first), demo: frames.slice(first + d), before: frames[first - 1], num }); if (r !== true) failures.push(`beat ${bi} "${(b.say ?? b.tip ?? "").slice(0, 60)}": ${r}`); }
+    if (b.check) { const d = Math.round(b.talk * FPS); const r = b.check({ all: frames.slice(first), demo: frames.slice(first + d), before: frames[first - 1], num, midi: midi.slice(midi0), rms: rms((first + d) * STEP, (first + count) * STEP), RMS: (a, z) => rms(Math.round((first + d + a * FPS) * STEP), Math.round((first + d + z * FPS) * STEP)) }); if (r !== true) failures.push(`beat ${bi} "${(b.say ?? b.tip ?? "").slice(0, 60)}": ${r}`); }
   }
+  // no long silence that nobody planned: a scene may start silent only if it says so
+  for (let f = 0, quietFor = 0; f < n; f++) { quietFor = rms(f * STEP, (f + 1) * STEP) < 0.0005 ? quietFor + 1 : 0; if (quietFor === 6 * FPS && !beats[frames[f].beat].silent) failures.push(`silent for 6 seconds at ${(f / FPS).toFixed(0)} s, scene ${frames[f].beat}`); }
   return { left, right, frames, failures, midi };
 }
 export const num = (frame, re) => { const m = frame.log.match(re); return m ? m.slice(1).map((x) => (isNaN(x) ? x : +x)) : null; };

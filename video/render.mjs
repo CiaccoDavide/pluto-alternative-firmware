@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Renders a film.  node render.mjs drone [--sample] [--voice af_heart] [--mode voice,text] [--still 12.5,40]
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { plan, record, RATE, FPS, STEP } from "./timeline.mjs";
-import { spectrogram } from "./spectrogram.mjs";
+import { spectrogramFast } from "./spectrogram.mjs";
 import { Film, chunks, W, H } from "./draw.mjs";
 import { VOICE_RATE } from "./voice.mjs";
 const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d), fw = args[0], sample = args.includes("--sample"), voice = opt("--voice", "af_heart");
@@ -14,6 +15,8 @@ let clock = Date.now(); const lap = (s) => { console.log(`${((Date.now() - clock
 const tl = await plan(film, voice); lap(`script and voice: ${tl.length.toFixed(1)} s of film, ${tl.beats.length} scenes`);
 const rec = record(tl); lap(`simulator: ${rec.frames.length} frames`);
 if (rec.failures.length) { console.error("SCENES THAT DO NOT DO WHAT THEY SAY:\n" + rec.failures.join("\n")); process.exit(1); }
+console.log(tl.chapters.map((c) => `${Math.floor(c.at / 60)}:${String(Math.floor(c.at % 60)).padStart(2, "0")} ${c.name}`).join(" | "));
+if (args.includes("--check")) process.exit(0);
 const mono = rec.left.map((v, i) => (v + rec.right[i]) / 2);
 
 // ---- sound: quiet under the voice, full in the demos, a short fade where a scene starts from new settings
@@ -39,13 +42,16 @@ function wav(file, l, r) {
 }
 const demoAt = (i) => { const f = rec.frames[Math.floor(i / STEP)], b = tl.beats[f.beat]; return !b.say || f.t >= b.talk; };
 const synthGain = 0.13 / loud(rec.left, rec.right, demoAt), speechAll = tl.beats.filter((b) => b.speech), speechGain = 0.13 / Math.sqrt(speechAll.reduce((e, b) => e + b.speech.reduce((a, v) => a + v * v, 0), 0) / speechAll.reduce((n, b) => n + b.speech.length, 0));
-const spec = spectrogram(mono.map((v) => v * synthGain), RATE); lap("spectrogram");
+const quiet = mono.map((v) => v * synthGain), key = createHash("sha1").update(readFileSync(new URL("spectrogram.mjs", import.meta.url))).update(new Uint8Array(quiet.buffer)).digest("hex").slice(0, 16), kept = `${out}spec-${fw}-${key}.bin`;
+if (!existsSync(kept)) writeFileSync(kept, await spectrogramFast(quiet, RATE)); // slow, so kept for the same sound
+const spec = new Uint8Array(readFileSync(kept)); lap("spectrogram");
 const name = `${fw}${sample ? "-sample" : ""}`;
 const time = (t) => new Date(Math.round(t * 1000)).toISOString().slice(11, 23).replace(".", ",");
 
 for (const mode of opt("--mode", "voice,text").split(",")) {
   const F = new Film(tl, rec, spec, mode), stills = opt("--still");
-  if (stills) { const { writeFile } = await import("node:fs/promises"); for (const s of stills.split(",")) { F.frame(Math.min(rec.frames.length - 1, Math.round(s * FPS))); await writeFile(`${out}still-${name}-${mode}-${s}.png`, F.canvas.toBuffer("image/png")); } lap("stills"); continue; }
+  if (stills) { const { writeFile } = await import("node:fs/promises"); const list = stills === "scenes" ? tl.beats.map((b) => (b.at + (b.demo ? b.talk + b.demo * 0.8 : b.talk * 0.93)).toFixed(1)) : stills.split(",");
+    for (const s of list) { F.frame(Math.min(rec.frames.length - 1, Math.round(s * FPS))); await writeFile(`${out}still-${name}-${mode}-${stills === "scenes" ? String(list.indexOf(s)).padStart(2, "0") : s}.png`, F.canvas.toBuffer("image/png")); } lap("stills"); continue; }
   const { synth, speech } = mix(mode), v = mode === "voice" ? speechGain : 0, u = synthGain * (mode === "voice" ? 1 : 1.45), L = synth[0].map((x, i) => x * u + speech[i] * v), R = synth[1].map((x, i) => x * u + speech[i] * v); // without a voice there is room for a louder synth
   const id = mode === "voice" ? `${name}-voice-${voice}` : `${name}-text`, w = `${out}${id}.wav`; wav(w, L.map((x) => x * 0.5), R.map((x) => x * 0.5));
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${W}x${H}`, "-r", FPS, "-i", "-", "-i", w, "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
@@ -53,5 +59,15 @@ for (const mode of opt("--mode", "voice,text").split(",")) {
   for (let i = 0; i < rec.frames.length; i++) if (!ff.stdin.write(Buffer.from(F.frame(i)))) await new Promise((r) => ff.stdin.once("drain", r));
   ff.stdin.end(); const code = await new Promise((r) => ff.on("close", r)); if (code) throw new Error("ffmpeg failed"); lap(`${id}.mp4`);
 }
-if (!opt("--still")) { let n = 0; writeFileSync(`${out}${name}.srt`, tl.beats.filter((b) => b.say).flatMap((b) => chunks(b).map((c) => `${++n}\n${time(b.at + c.at)} --> ${time(b.at + c.end)}\n${c.x}\n`)).join("\n")); }
+if (!opt("--still")) {
+  const talk = tl.beats.filter((b) => b.say), mark = (s, tenths) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${tenths ? (s % 60).toFixed(1).padStart(4, "0") : String(Math.floor(s % 60)).padStart(2, "0")}`;
+  let n = 0; writeFileSync(`${out}${name}.srt`, talk.flatMap((b) => chunks(b).map((c) => `${++n}\n${time(b.at + c.at)} --> ${time(b.at + c.end)}\n${c.x}\n`)).join("\n"));
+  // to record another voice: what to say, when, and the synth on its own at the same level as in the voice version
+  writeFileSync(`${out}${name}-script.md`, `# ${film.title ?? name}: script for your own recording\n\nEach line shows the start time and the seconds available. Leave the gaps silent: that is where the synth plays.\n${tl.chapters.map((c, k) => `\n## ${mark(c.at)} ${c.name}\n${talk.filter((b) => b.chapter === k).map((b) => `- **${mark(b.at + b.lead, true)}** (${(b.talk - b.lead).toFixed(1)} s): ${b.say}`).join("\n")}\n`).join("")}`);
+  const { synth } = mix("voice"); wav(`${out}${name}-synth-only.wav`, synth[0].map((x) => x * synthGain), synth[1].map((x) => x * synthGain));
+  const title = { plus: "Pluto+: 16 steps, ratchets and probability", drone: "Drone: two endless chords, five LFOs and shimmer reverb", techno: "Techno: drum machine and acid bass line", turing: "Turing: generative melodies you can lock" }[fw], site = "https://ciaccodavide.github.io/pluto-alternative-firmware/", repo = "https://github.com/CiaccoDavide/pluto-alternative-firmware";
+  tl.chapters.forEach((c) => { if (c.len < 10) throw new Error("YouTube needs chapters of 10 seconds or more: " + c.name); });
+  writeFileSync(`${out}${name}-youtube.txt`, `TITLE\n${title} | custom firmware for Modern Sounds Pluto\n\nDESCRIPTION\nAll the features of ${title.split(":")[0]}, a free and open source alternative firmware for the Modern Sounds Pluto synthesizer (2023 or later).\n\nTry it in your browser, no Pluto needed: ${site}${fw}/\nManual: ${repo}/blob/main/docs/manuals/${fw}.md\nCode: ${repo}\n\nCHAPTERS\n${tl.chapters.map((c) => `${mark(c.at)} ${c.name}`).join("\n")}\n\nWARNING\nCustom firmware: use it at your own risk. This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it. It should not brick your Pluto, because the bootloader is in a separate chip that a firmware cannot overwrite. This makes a permanent failure unlikely, not impossible. Press the program button briefly, never hold it: about 15 seconds erases the whole memory.\n\nABOUT THIS VIDEO\nThe picture and the sound come from the browser simulator, which runs the same firmware code. This is not a filmed Pluto. The voice, where there is one, is synthetic (Kokoro-82M).\n\nPluto and Modern Sounds are names of their owner, used only to say what the software is for.\n`);
+  const F = new Film(tl, rec, spec, "voice"); F.frame(Math.round(8.2 * FPS)); writeFileSync(`${out}${name}-thumbnail.png`, F.canvas.toBuffer("image/png"));
+}
 process.exit(0);

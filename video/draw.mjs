@@ -189,3 +189,52 @@ export const KIND = {
   },
 };
 export const moonValues = (f) => num(f, /moons ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)/);
+
+// ------------------------------------------------------------------ live diagrams of the three rhythmic firmwares
+import { readFileSync } from "node:fs";
+import { OUTPUTS } from "../web/src/sim.js";
+const DENSITY = readFileSync(new URL("../firmware/src/techno/groove.h", import.meta.url), "utf8").match(/PATTERN\[4\]\[16\] = \{([\s\S]*?)\};/)[1].match(/\{[\d, ]+\}/g).map((r) => r.match(/\d+/g).map(Number));
+if (DENSITY.length !== 4 || DENSITY.some((r) => r.length !== 16)) throw new Error("cannot read the drum patterns");
+const tri = (g, x, y, r, dir, fill) => { g.beginPath(); g.moveTo(x + r * dir, y); g.lineTo(x - r * dir, y - r); g.lineTo(x - r * dir, y + r); g.fillStyle = fill; g.fill(); };
+export function plusState(f) {
+  const rows = [...f.log.matchAll(/((?:\d+\/\d+ ){16})reverse (\w+)/g)].map((m) => ({ steps: m[1].trim().split(" ").map((q) => q.split("/").map(Number)).map(([n, d]) => ({ note: n / 1023, mod: d / 255 })), reverse: parseInt(m[2], 16) }));
+  const [a, b] = num(f, /steps (\d+) (\d+) notes/), [page, layer, la, lb] = num(f, /page (\d) layer (\d) lengths (\d+) (\d+)/);
+  return { page, layer, tracks: rows.map((r, i) => ({ ...r, at: i ? b : a, length: i ? lb : la })) };
+}
+export const ratchets = (m) => (m <= 0.56 ? 1 : m < 0.71 ? 2 : m < 0.85 ? 3 : 4), chance = (m) => (m >= 0.44 ? 1 : m < 0.02 ? 0 : m / 0.44);
+Object.assign(KIND, {
+  steps(S, g, x, y, w, h, i, f) { // both sequences of Pluto+: height = note, slices = ratchets, faint = probability
+    const st = plusState(f), cw = w / 16;
+    st.tracks.forEach((t, v) => { const y0 = y + v * 264, col = v ? KNOB.c : KNOB.m, hh = 158, top = y0 + 40;
+      text(g, `Sequence ${v + 1}`, x, y0 + 24, 24, col, "left", 700); text(g, `${t.length} steps`, x + w, y0 + 24, 22, C.soft, "right");
+      for (let p = 0; p < 4; p++) { const on = p === st.page - 1; rect(g, x + p * 4 * cw, top, 4 * cw - 4, hh, C.dark, 8, on ? S.colour : null, 2); text(g, `page ${p + 1}`, x + (p * 4 + 2) * cw - 2, top + hh + 24, 18, on ? S.colour : C.soft, "center", on ? 700 : 400); }
+      t.steps.forEach((s, n) => { const cx = x + n * cw + 3, bw = cw - 10, bh = 18 + s.note * (hh - 52), by = top + hh - 8 - bh, r = ratchets(s.mod), playing = n === t.at, used = n < t.length;
+        alpha(g, (used ? 1 : 0.18) * (0.22 + 0.78 * chance(s.mod)), () => { for (let k = 0; k < r; k++) rect(g, cx + k * bw / r, by, bw / r - (r > 1 ? 1.5 : 0), bh, playing ? C.text : col, r > 1 ? 1 : 4); });
+        if (t.reverse >> n & 1) { tri(g, cx + bw / 2 - 5, top + 12, 5, -1, C.amber); tri(g, cx + bw / 2 + 5, top + 12, 5, 1, C.amber); } }); });
+  },
+  gates(S, g, x, y, w, h, i, f, b) { // the outputs, last 4 seconds
+    const lanes = b.side.lanes ?? MOONS, n = 4 * FPS, rh = h / lanes.length; const stop = S.rec.frames.findLastIndex((q, k) => k < i && q.beat !== f.beat && S.tl.beats[f.beat].setup);
+    lanes.forEach((id, k) => { const bit = OUTPUTS[id] ?? -1, cy = y + rh * k, hh = Math.min(70, rh - 34), col = WIRE[k % 5]; if (bit < 0) throw new Error("no output " + id);
+      text(g, panel.controls[id].name, x, cy + 18, 18, C.soft, "left", 700); if (b.side.notes) text(g, b.side.notes[k], x + w, cy + 18, 18, C.text, "right"); rect(g, x, cy + 26, w, hh, C.dark, 8);
+      const pts = []; for (let q = Math.max(0, stop + 1, i - n + 1); q <= i; q++) { const on = S.rec.frames[q].gates >> bit & 1, py = cy + 26 + (on ? 8 : hh - 8), px = x + w - 8 - (i - q) / n * (w - 16); if (pts.length) pts.push([px, pts.at(-1)[1]]); pts.push([px, py]); }
+      if (pts.length > 1) line(g, pts, col, 3); });
+  },
+  groove(S, g, x, y, w, h, i, f) { // Techno: drum densities and the bass line
+    const den = num(f, /density ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)/), step = num(f, /step (\d+) steps/)[0], mutes = parseInt(f.log.match(/mutes (\w+)/)[1], 16), cw = w / 16;
+    ["Kick", "Snare", "Hats", "Percussion"].forEach((l, d) => { const cy = y + d * 66, mute = mutes >> d & 1; text(g, l, x, cy + 20, 20, mute ? C.soft : C.text, "left", 700); text(g, mute ? "muted" : `density ${Math.round(den[d] * 100)}%`, x + w, cy + 20, 19, mute ? C.amber : C.soft, "right");
+      for (let n = 0; n < 16; n++) { const on = den[d] > 0.02 && den[d] * 100 >= DENSITY[d][n]; alpha(g, mute ? 0.3 : 1, () => rect(g, x + n * cw, cy + 28, cw - 4, 26, on ? (n === step ? C.text : S.colour) : n === step ? "#454c66" : C.off, 4)); } });
+    const L = f.log.match(/line (\w+) (\w+) (\w+) (\w+) (\w+) previous/).slice(1).map((q) => parseInt(q, 16)), y0 = y + 282, hh = 190, inner = hh - 20;
+    text(g, "Bass line", x, y0 + 14, 22, KNOB.m, "left", 700); text(g, "tall: accent   joined: slide", x + w, y0 + 14, 18, C.soft, "right"); rect(g, x, y0 + 26, w, hh, C.dark, 8);
+    for (let n = 0; n < 16; n++) { if (!(L[0] >> n & 1)) continue; const note = (L[4] >>> (2 * n)) & 3, up = L[3] >> n & 1, acc = L[1] >> n & 1, sl = L[2] >> n & 1, lane = note + (up ? 4 : 0), by = y0 + 26 + hh - 18 - lane / 7 * (inner - 14), bh = acc ? 22 : 11; rect(g, x + n * cw + 2, by - bh / 2, sl && n < 15 ? cw + 4 : cw - 6, bh, n === step ? C.text : KNOB.m, 4); }
+  },
+  loops(S, g, x, y, w, h, i, f) { // Turing: the two shift registers, the melody, the memories
+    const m = f.log.match(/registers (\w+)\/(\d+) (\w+)\/(\d+) locked (\d) notes ([\d.]+) ([\d.]+)/), locked = m[5] === "1", used = parseInt(f.log.match(/memories used (\w+)/)[1], 16);
+    [0, 1].forEach((v) => { const bits = parseInt(m[1 + 2 * v], 16), len = +m[2 + 2 * v], cx = x + w * (0.25 + 0.5 * v), cy = y + 124, R = 78, col = v ? KNOB.c : KNOB.m; text(g, `Loop ${v + 1}`, cx, y + 20, 22, col, "center", 700);
+      for (let n = 0; n < len; n++) { const a = 2 * Math.PI * n / len - Math.PI / 2, on = bits >> n & 1; circle(g, cx + R * Math.cos(a), cy + 14 + R * Math.sin(a), Math.min(13, 200 / len), on ? col : C.off, n === 0 ? C.text : null, 3); }
+      text(g, noteName(440 * 2 ** ((+m[6 + v] - 69) / 12)), cx, cy + 20, 30, C.text, "center", 700); text(g, `${len} steps`, cx, cy + 44, 18, C.soft, "center"); });
+    rect(g, x, y + 246, w, 40, locked ? S.colour : C.dark, 20); text(g, locked ? "LOCKED" : "FREE TO CHANGE", x + w / 2, y + 273, 20, locked ? C.bg : C.soft, "center", 700);
+    const top = y + 300, hh = 140, n = 6 * FPS, stop = S.rec.frames.findLastIndex((q, k) => k < i && q.beat !== f.beat && S.tl.beats[f.beat].setup); rect(g, x, top, w, hh, C.dark, 8);
+    [KNOB.m, KNOB.c].forEach((col, v) => { const pts = []; for (let q = Math.max(0, stop + 1, i - n + 1); q <= i; q++) { const k = +S.rec.frames[q].log.match(/locked \d notes ([\d.]+) ([\d.]+)/)[1 + v], px = x + w - 8 - (i - q) / n * (w - 16), py = top + hh - 10 - (k - 24) / 84 * (hh - 20); if (pts.length) pts.push([px, pts.at(-1)[1]]); pts.push([px, py]); } if (pts.length > 1) line(g, pts, col, 3); });
+    text(g, "Memories", x, top + hh + 42, 20, C.soft, "left", 700); for (let k = 0; k < 4; k++) { const on = used >> k & 1; rect(g, x + 130 + k * 76, top + hh + 14, 64, 42, on ? S.colour : C.off, 10); text(g, String(k + 1), x + 162 + k * 76, top + hh + 43, 22, on ? C.bg : C.soft, "center", 700); }
+  },
+});

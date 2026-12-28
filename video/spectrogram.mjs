@@ -12,11 +12,11 @@ function fft(re, im) {
   }
 }
 export const rowHz = (r) => LOW * (HIGH / LOW) ** ((r + 0.5) / ROWS);
-export function spectrogram(mono, rate) { // -> Uint8Array, one column of ROWS levels (0..255, low to high) per 1/PER_SECOND s
-  const cols = Math.floor(mono.length / rate * PER_SECOND), out = new Uint8Array(cols * ROWS), sizes = [8192, 2048];
+export function spectrogram(mono, rate, from = 0, to = Math.floor(mono.length / rate * PER_SECOND)) { // -> Uint8Array, one column of ROWS levels (0..255, low to high) per 1/PER_SECOND s
+  const cols = to - from, out = new Uint8Array(cols * ROWS), sizes = [8192, 2048];
   const win = sizes.map((n) => Float64Array.from({ length: n }, (_, i) => (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)) / (n / 4)));
   for (let c = 0; c < cols; c++) {
-    const mid = Math.round((c + 0.5) / PER_SECOND * rate);
+    const mid = Math.round((from + c + 0.5) / PER_SECOND * rate);
     const mag = sizes.map((n, k) => {
       const re = new Float64Array(n), im = new Float64Array(n);
       for (let i = 0; i < n; i++) re[i] = (mono[mid - n / 2 + i] ?? 0) * win[k][i];
@@ -35,3 +35,12 @@ export function spectrogram(mono, rate) { // -> Uint8Array, one column of ROWS l
   }
   return out;
 }
+
+// The same, shared out over a few threads.
+import { Worker, isMainThread, workerData, parentPort } from "node:worker_threads";
+export async function spectrogramFast(mono, rate, threads = 4) {
+  const shared = new Float32Array(new SharedArrayBuffer(mono.length * 4)), cols = Math.floor(mono.length / rate * PER_SECOND), out = new Uint8Array(cols * ROWS); shared.set(mono);
+  await Promise.all(Array.from({ length: threads }, (_, k) => new Promise((ok, no) => { const from = Math.floor(cols * k / threads), to = Math.floor(cols * (k + 1) / threads); new Worker(new URL(import.meta.url), { workerData: { spectrum: true, shared, rate, from, to } }).on("message", (m) => { out.set(m, from * ROWS); ok(); }).on("error", no); })));
+  return out;
+}
+if (!isMainThread && workerData?.spectrum) parentPort.postMessage(spectrogram(workerData.shared, workerData.rate, workerData.from, workerData.to));

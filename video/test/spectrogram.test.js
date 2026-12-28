@@ -7,3 +7,7 @@ test("a tone appears at its own frequency, and only while it sounds", () => {
     assert.ok(Math.abs(cents) < 70, `${hz} Hz shown ${cents.toFixed(0)} cents off`); assert.ok(Math.max(...col(0.3)) === 0, "silence is dark");
   }
 });
+test("the threaded version gives exactly the same picture", async () => {
+  const { spectrogramFast } = await import("../spectrogram.mjs"), x = Float32Array.from({ length: 60000 }, (_, i) => 0.2 * Math.sin(i * i / 90000));
+  assert.deepEqual(await spectrogramFast(x, 44100, 3), spectrogram(x, 44100));
+});
