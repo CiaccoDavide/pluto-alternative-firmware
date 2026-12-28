@@ -1,6 +1,6 @@
 // Pluto Saudade: a five-voice sampler inside a failing tape machine, played over MIDI. Manual: docs/manuals/saudade.md
 #include "fastscan.h"
-#include "synth.h"
+#include "playing.h"
 #include "saudade.h"
 
 // The recordings, made by tools/make_bank.py. They stay in the program memory.
@@ -23,36 +23,6 @@ void renderAudio(float *left, float *right, int n) {
   space.render(left, right, n);
 }
 
-// ---------------------------------------------------------------- MIDI
-static const uint8_t CC_KNOB[16] = {K_CLOCK, K_SPREAD, K_WIDTH, 2, 3, 0, 1, K_VOICE1, 10, 9, 7, 8, K_VOICE2, K_INTENSITY, K_TIME, K_SCALE}; // CC 102-117, as the stock firmware sends them
-static synth::Control control[16];
-static float value(int k) { return control[k].get(knob[k]); }
-static midi::Parser cable;
-static uint32_t fromJack = 0, fromUsb = 0;
-
-static void take(const midi::Message &m) {
-  noInterrupts(); // the audio reads the voices
-  player.take(m);
-  interrupts();
-  if (player.cc >= 102 && player.cc <= 117) { int k = CC_KNOB[player.cc - 102]; control[k].set(player.ccValue / 127.0f, knob[k]); }
-  if (player.program >= 0) control[K_SCALE].set((player.program % 12 + 0.5f) / 12, knob[K_SCALE]);
-  player.cc = player.program = -1;
-}
-static void readMidi() {
-  midi::Message m;
-  while (Serial8.available()) if (cable.feed(Serial8.read(), m)) { fromJack++; take(m); }
-  while (usbMIDI.read()) {
-    m.type = usbMIDI.getType();
-    m.channel = usbMIDI.getChannel() - 1;
-    m.a = usbMIDI.getData1();
-    m.b = usbMIDI.getData2();
-    if (m.type < 0x80 || m.type >= 0xF0) continue;
-    if (m.type == midi::ON && !m.b) m.type = midi::OFF;
-    fromUsb++;
-    take(m);
-  }
-}
-
 // ---------------------------------------------------------------- instrument
 static synth::Latch latch[4];
 static synth::Steps soundStep, machineStep;
@@ -63,7 +33,7 @@ static void instrument(float dt) {
   uint32_t now = millis();
   readMods(dt);
   moons.tick(dt, value(K_CLOCK), value(K_SPREAD), value(K_WIDTH), 0);
-  readMidi();
+  readMidi(player, 12);
 
   bool step = (patched >> J_STEP1 & 1) || mods[J_STEP1].lfo;
   noInterrupts();

@@ -20,10 +20,10 @@ int main(int, char **a) {
   render("03-shapes", low, 11, [](Play &p) { p.cutoff = .75f; p.sustain = .9f; p.amount = .5f; }, [&](Play &p, float t) { p.shape = ramp(t, .5f, 9.5f); });
   render("04-detune-and-intervals", low, 11, [](Play &p) { p.cutoff = .6f; p.sustain = .8f; p.shape = .3f; p.drive = .3f; }, [&](Play &p, float t) { p.detune = .5f + .5f * ramp(t, .5f, 9); });
   render("05-two-voices-bend", duo, 16, [](Play &p) { p.cutoff = .65f; p.attack = .5f; p.release = .6f; p.shape = .05f; p.sustain = .8f; p.intensity = .35f; p.time = .7f; }, [&](Play &p, float t) { p.cross = .75f * ramp(t, 2, 12); });
-  render("06-looping-drone", one, 17, [](Play &p) { p.loop = true; p.attack = .45f; p.decay = .5f; p.sustain = .15f; p.cutoff = .35f; p.amount = .8f; p.resonance = .6f; p.shape = .55f; p.detune = .9f; p.cross = .3f; p.intensity = .45f; p.time = .75f; p.mode = BOTH; p.release = .5f; }, still);
+  render("06-looping-drone", one, 17, [](Play &p) { p.loop = true; p.attack = .45f; p.decay = .5f; p.sustain = .15f; p.cutoff = .35f; p.amount = .8f; p.resonance = .6f; p.shape = .55f; p.detune = .9f; p.cross = .3f; p.intensity = .45f; p.time = .75f; p.mode = ONE_EACH; p.release = .5f; }, still);
   render("07-delay-bends-itself", low, 20, [](Play &p) { p.cutoff = .5f; p.resonance = .4f; p.decay = .3f; p.sustain = .2f; p.shape = .3f; p.time = .55f; p.drive = .3f; }, [&](Play &p, float t) { p.intensity = .3f + .7f * ramp(t, 2, 9) - .75f * ramp(t, 16, 19); });
   std::vector<Ev> tune = {{0, 38, 1.7f, 100}, {1.8f, 45, 1.7f, 100}, {3.6f, 41, 1.7f, 100}, {5.4f, 36, 3.4f, 100}};
-  render("08-band-pass-lead", low, 11, [](Play &p) { p.mode = BAND; p.octave = 12; p.cutoff = .5f; p.resonance = .45f; p.drive = .35f; p.shape = .45f; p.detune = .56f; p.sustain = .7f; p.attack = .2f; p.release = .35f; p.intensity = .3f; p.time = .75f; }, still);
+  render("08-band-pass-lead", low, 11, [](Play &p) { p.mode = BAND_PASS; p.octave = 12; p.cutoff = .5f; p.resonance = .45f; p.drive = .35f; p.shape = .45f; p.detune = .56f; p.sustain = .7f; p.attack = .2f; p.release = .35f; p.intensity = .3f; p.time = .75f; }, still);
   auto warm = [](Play &p) { p.cutoff = .5f; p.resonance = .3f; p.shape = .3f; p.sustain = .7f; p.drive = .25f; p.intensity = .2f; p.time = .7f; p.release = .35f; p.detune = .58f; };
   render("09a-pad-1-hold", tune, 13, warm, [](Play &p, float t) { p.hold = t > 6 && t < 11.5f; });
   render("09b-pad-2-scream", tune, 10, warm, [](Play &p, float t) { p.scream = t > 1.8f && t < 5.3f; });

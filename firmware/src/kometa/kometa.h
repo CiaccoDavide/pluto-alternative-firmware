@@ -67,15 +67,15 @@ struct Filter {
   }
 };
 
-enum FilterMode { LOW, BAND, BOTH }; // BOTH: the first voice low, the second band
+enum FilterMode { LOW_PASS, BAND_PASS, ONE_EACH }; // ONE_EACH: the first voice low, the second band
 
 struct Play { // set by the control loop, 0..1 unless noted
   volatile float cutoff = 0.6f, resonance = 0.3f, amount = 0.7f, drive = 0.2f; // amount: 0.5 is none
   volatile float attack = 0, decay = 0.5f, sustain = 0.6f, release = 0.3f;
   volatile float shape = 0.25f, detune = 0.55f, cross = 0;                     // detune: 0.5 is none
   volatile float bend = 0, pressure = 0, octave = 0;                           // bend and octave in semitones
-  volatile float time = 0.5f, intensity = 0, swell = 1;
-  volatile int mode = LOW;
+  volatile float time = 0.5f, intensity = 0, swell = 1, balance = 0;             // balance: -1 first voice, 1 second
+  volatile int mode = LOW_PASS;
   volatile bool loop = false, hold = false, scream = false, attackEach = false, drop = false;
   volatile uint32_t trigs = 0; // one more: both envelopes start again
 };
@@ -114,7 +114,7 @@ struct Instrument {
   } side[2];
   Half2 half[2];
   Soft last[2];
-  float cross = 0, shape = 0.25f, amp = 1, drive = 0.2f, down = 0, calm = 1, sing = -1;
+  float cross = 0, shape = 0.25f, amp = 1, drive = 0.2f, down = 0, calm = 1, sing = -1, lean = 0;
   // delay
   int w = 0;
   float len[2] = {9000, 13000}, tone[2] = {}, block[2] = {}, feed = 0, wet = 0, bendy = 0, shake[2] = {}, dcIn[2] = {}, dcOut[2] = {};
@@ -157,6 +157,7 @@ struct Instrument {
   void part(float *left, float *right, int n) {
     assign();
     const float over = 2 * SR, sec = n / SR;
+    float balance = clamp(play.balance, -1, 1);
     bool two = keys.voice[0].gate && keys.voice[1].gate;
     float res = play.scream ? 1 : clamp(play.resonance, 0, 1), up = 1 - expf(-1.6f / (Envelope::seconds(play.attack, 0.0015f, 5) * SR));
     float fall = 1 - expf(-4 / (Envelope::seconds(play.release, 0.012f, 12) * SR)), dec = 1 - expf(-4 / (Envelope::seconds(play.decay, 0.02f, 10) * SR));
@@ -191,6 +192,7 @@ struct Instrument {
       shape += 0.002f * (shapeTo - shape);
       amp += 0.002f * (swell - amp);
       drive += 0.002f * (driveTo - drive);
+      lean += 0.002f * (balance - lean);
       float env[2], pair[2][2];
       calm += 0.002f * (tame - calm);
       for (int h = 0; h < 2; h++) {
@@ -212,11 +214,13 @@ struct Instrument {
           s.out = wave(s.ph, size < 1e-6f ? 1e-6f : size, shape, rng);
           s.lp += 0.35f * (s.out - s.lp);
           s.filter.tick(s.out * in * 0.5f, s.g, s.damp);
-          bool band = play.mode == BAND || (play.mode == BOTH && h == 1);
+          bool band = play.mode == BAND_PASS || (play.mode == ONE_EACH && h == 1);
           pair[o][h] = (band ? s.filter.band * 0.95f : s.filter.low) * env[h] * (0.35f + 0.65f * s.vel);
         }
       }
       float a = half[0](pair[0][0], pair[1][0]), b = half[1](pair[0][1], pair[1][1]);
+      a *= lean > 0 ? 1 - lean : 1;
+      b *= lean < 0 ? 1 + lean : 1;
       left[i] = (a * 0.8f + b * 0.45f) * amp * calm;
       right[i] = (a * 0.45f + b * 0.8f) * amp * calm;
     }

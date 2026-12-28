@@ -1,10 +1,10 @@
 #!/bin/bash
-# Flash Pluto over USB:  tools/flash.sh plus|drone|techno|turing|saudade|all   (build first: cd firmware && pio run)
+# Flash Pluto over USB:  tools/flash.sh plus|drone|techno|turing|saudade|kometa|all   (build first: cd firmware && pio run)
 #                        tools/flash.sh stock   official v1.5.5, from stock-firmware/pluto_v0155.hex
 cd "$(dirname "$0")/.." || exit 1
 case "$1" in
   stock) hex=stock-firmware/pluto_v0155.hex ;;
-  plus|drone|techno|turing|saudade|all) hex=${hex:-firmware/.pio/build/$1/firmware.hex} ;;
+  plus|drone|techno|turing|saudade|kometa|all) hex=${hex:-firmware/.pio/build/$1/firmware.hex} ;;
   *) sed -n '2,3p' "$0"; exit 1 ;;
 esac
 [ -f "$hex" ] || { echo "missing $hex"; exit 1; }

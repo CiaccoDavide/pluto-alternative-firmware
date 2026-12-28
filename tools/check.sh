@@ -1,6 +1,6 @@
 #!/bin/bash
 # Unattended check of a firmware on the device with the output permanently muted.
-# Usage: tools/check.sh plus|drone|techno|turing|saudade|all [status readings]   (all: starts each firmware in turn)
+# Usage: tools/check.sh plus|drone|techno|turing|saudade|kometa|all [status readings]   (all: starts each firmware in turn)
 # Leaves the MUTED build on Pluto: flash a normal one afterwards with tools/flash.sh.
 cd "$(dirname "$0")/.." || exit 1
 fw=$1; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
