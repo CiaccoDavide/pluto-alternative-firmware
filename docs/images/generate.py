@@ -15,6 +15,7 @@ BG, CELL, LINE, TEXT, MUTED, AMBER = "#151821", "#1d2130", "#343a4f", "#f2f4fa",
 KNOB = {"o": "#ff9f43", "m": "#f0509f", "c": "#3fb8e8", "g": "#3fc380", "s": "#a5adc0"}
 CABLE = ["#ffc857", "#5ad1c8", "#ff7b72", "#b794f6", "#8bd450"]
 FW = {"plus": ("PLUTO+", "#ff9f43"), "drone": ("DRONE", "#7aa2ff"), "techno": ("TECHNO", "#ff5d73"), "turing": ("TURING", "#5ad1a0")}
+SYNTHS = {"saudade": ("SAUDADE", "#c58af9", [1, 2])}  # played over MIDI: title, colour, pads that start it
 FONT = "font-family='Helvetica Neue,Helvetica,Arial,sans-serif'"
 W, H, M, TOP = 118, 112, 24, 58
 
@@ -167,6 +168,13 @@ LABELS = {
                "VOICE1": "timbre", "VOICE2": "timbre", "SCALE": "scale"},
 }
 
+LABELS["saudade"] = {
+    "CLOCK": "LFO speed", "SPREAD": "random / apart", "WIDTH": "LFO shape", "SHUFFLE": "tape sags", **{m: f"LFO {n}" for n, m in enumerate(MOONS, 1)},
+    "STEP1": "next held note", "INVERT": "no key held", "THRESHOLD": "hard note", "TOUCH": "key held", "LEVEL1": "volume swell",
+    "STEP2": "tape snag", "DIR": "left / right", "LEVEL2": "failure", "INTENSITY": "effect amount", "TIME": "reverb / delay",
+    "A1": "arrive|(attack)", "A2": "linger|(release)", "A3": "dark|(filter)", "A4": "weight|thin / heavy", "B1": "wow", "B2": "flutter", "B3": "saturate", "B4": "failure",
+    "MOD1": "darker", "MOD2": "wow", "P1": "stop|the tape", "P2": "fail", "P3": "freeze", "P4": "half speed", "VOICE1": "company|(octave)", "VOICE2": "machine|(noise)", "SCALE": "sound"}
+
 # name: (firmware, heading, knobs, cables, pads, external source)
 PATCHES = {
     "plus-1": ("plus", "Two sequences", {"CLOCK": 11, "SPREAD": 2, "WIDTH": "N"}, [("CHARON", "STEP1"), ("STYX", "STEP2")]),
@@ -188,6 +196,11 @@ PATCHES = {
     "turing-2": ("turing", "Loop 1 drives loop 2", {"A1": 4, "B1": "R", "B2": 9}, [("CHARON", "STEP2")]),
     "turing-3": ("turing", "Bits shape the sound", {"VOICE1": 9, "VOICE2": 9}, [("STYX", "MOD1"), ("NIX", "MOD2")]),
     "turing-4": ("turing", "There and back", {"B1": "R"}, [("STYX", "DIR")]),
+    "saudade-1": ("saudade", "Found in the attic", {"SCALE": 7.5, "A2": 1, "A3": 1, "B1": 1, "B2": 11, "B3": 11, "B4": 10, "VOICE1": 9, "VOICE2": 1, "TIME": 9, "INTENSITY": 11}, []),
+    "saudade-2": ("saudade", "The moon plays your chord", {"SCALE": 2, "CLOCK": 2, "A2": 1, "VOICE2": 9, "TIME": 2, "INTENSITY": "N"}, [("CHARON", "STEP1")]),
+    "saudade-3": ("saudade", "It breaks when you let go", {"SCALE": "N", "A2": 3, "B4": "L", "VOICE2": 11, "TIME": 9, "INTENSITY": 1}, [("INVERT", "LEVEL2")]),
+    "saudade-4": ("saudade", "Tides", {"SCALE": 8.5, "CLOCK": 11, "A1": 11, "A2": 3, "A3": 3, "VOICE1": 2, "TIME": 8, "INTENSITY": 2}, [("CHARON", "LEVEL1"), ("NIX", "MOD1"), ("KERBEROS", "DIR")]),
+    "saudade-5": ("saudade", "Dying batteries", {"SCALE": 4, "CLOCK": 11, "SPREAD": "L", "B1": 10, "VOICE2": 3, "TIME": 9, "INTENSITY": 11}, [("HYDRA", "SHUFFLE"), ("CHARON", "MOD2"), ("STYX", "STEP2")]),
     "turing-5": ("turing", "Rhythm follows melody", {"SPREAD": 2}, [("HYDRA", "STEP2"), ("THRESHOLD", "SHUFFLE")]),
 }
 
@@ -408,6 +421,9 @@ def export():
         data["firmwares"][f] = {"title": title, "pad": list(FW).index(f) + 1, "colour": colour, "labels": LABELS[f], "patches": [
             {"id": n, "name": h, "knobs": {i: knob_value(v) for i, v in k.items()}, "cables": [list(c[:2]) for c in cables], "pads": list(rest[0]) if rest else []}
             for n, (pf, h, k, cables, *rest) in PATCHES.items() if pf == f]}
+    data["synths"] = {f: {"title": title, "pads": pads, "colour": colour, "labels": LABELS[f], "patches": [
+        {"id": n, "name": h, "knobs": {i: knob_value(v) for i, v in k.items()}, "cables": [list(c[:2]) for c in cables], "pads": list(rest[0]) if rest else []}
+        for n, (pf, h, k, cables, *rest) in PATCHES.items() if pf == f]} for f, (title, colour, pads) in SYNTHS.items()}
     (OUT / "panel.json").write_text(json.dumps(data, indent=1) + "\n")
 
 
@@ -419,6 +435,8 @@ def main():
         w, h, b = panel(f, "What each control does", LABELS[f])
         save(f"panel-{f}", w, h, b, f"{FW[f][0]} panel: what each control does")
     for name, (f, heading, knobs, cables, *rest) in PATCHES.items():
+        if f in SYNTHS:
+            continue  # pictures come with the manual
         for a, z in cables:
             assert (a == "EXT" or PANEL[a][2] == "out") and PANEL[z][2] == "in", (name, a, z)
         w, h, b = panel(f, heading, None, knobs, cables, rest[0] if rest else (), rest[1] if len(rest) > 1 else None)

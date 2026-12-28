@@ -773,5 +773,169 @@
     }
    ]
   }
+ },
+ "synths": {
+  "saudade": {
+   "title": "SAUDADE",
+   "pads": [
+    1,
+    2
+   ],
+   "colour": "#c58af9",
+   "labels": {
+    "CLOCK": "LFO speed",
+    "SPREAD": "random / apart",
+    "WIDTH": "LFO shape",
+    "SHUFFLE": "tape sags",
+    "CHARON": "LFO 1",
+    "STYX": "LFO 2",
+    "NIX": "LFO 3",
+    "KERBEROS": "LFO 4",
+    "HYDRA": "LFO 5",
+    "STEP1": "next held note",
+    "INVERT": "no key held",
+    "THRESHOLD": "hard note",
+    "TOUCH": "key held",
+    "LEVEL1": "volume swell",
+    "STEP2": "tape snag",
+    "DIR": "left / right",
+    "LEVEL2": "failure",
+    "INTENSITY": "effect amount",
+    "TIME": "reverb / delay",
+    "A1": "arrive|(attack)",
+    "A2": "linger|(release)",
+    "A3": "dark|(filter)",
+    "A4": "weight|thin / heavy",
+    "B1": "wow",
+    "B2": "flutter",
+    "B3": "saturate",
+    "B4": "failure",
+    "MOD1": "darker",
+    "MOD2": "wow",
+    "P1": "stop|the tape",
+    "P2": "fail",
+    "P3": "freeze",
+    "P4": "half speed",
+    "VOICE1": "company|(octave)",
+    "VOICE2": "machine|(noise)",
+    "SCALE": "sound"
+   },
+   "patches": [
+    {
+     "id": "saudade-1",
+     "name": "Found in the attic",
+     "knobs": {
+      "SCALE": 0.0,
+      "A2": 0.6111,
+      "A3": 0.6111,
+      "B1": 0.6111,
+      "B2": 0.3889,
+      "B3": 0.3889,
+      "B4": 0.2778,
+      "VOICE1": 0.1667,
+      "VOICE2": 0.6111,
+      "TIME": 0.1667,
+      "INTENSITY": 0.3889
+     },
+     "cables": [],
+     "pads": []
+    },
+    {
+     "id": "saudade-2",
+     "name": "The moon plays your chord",
+     "knobs": {
+      "SCALE": 0.7222,
+      "CLOCK": 0.7222,
+      "A2": 0.6111,
+      "VOICE2": 0.1667,
+      "TIME": 0.7222,
+      "INTENSITY": 0.5
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "saudade-3",
+     "name": "It breaks when you let go",
+     "knobs": {
+      "SCALE": 0.5,
+      "A2": 0.8333,
+      "B4": 0.0,
+      "VOICE2": 0.3889,
+      "TIME": 0.1667,
+      "INTENSITY": 0.6111
+     },
+     "cables": [
+      [
+       "INVERT",
+       "LEVEL2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "saudade-4",
+     "name": "Tides",
+     "knobs": {
+      "SCALE": 0.1111,
+      "CLOCK": 0.3889,
+      "A1": 0.3889,
+      "A2": 0.8333,
+      "A3": 0.8333,
+      "VOICE1": 0.7222,
+      "TIME": 0.0556,
+      "INTENSITY": 0.7222
+     },
+     "cables": [
+      [
+       "CHARON",
+       "LEVEL1"
+      ],
+      [
+       "NIX",
+       "MOD1"
+      ],
+      [
+       "KERBEROS",
+       "DIR"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "saudade-5",
+     "name": "Dying batteries",
+     "knobs": {
+      "SCALE": 0.9444,
+      "CLOCK": 0.3889,
+      "SPREAD": 0.0,
+      "B1": 0.2778,
+      "VOICE2": 0.8333,
+      "TIME": 0.1667,
+      "INTENSITY": 0.3889
+     },
+     "cables": [
+      [
+       "HYDRA",
+       "SHUFFLE"
+      ],
+      [
+       "CHARON",
+       "MOD2"
+      ],
+      [
+       "STYX",
+       "STEP2"
+      ]
+     ],
+     "pads": []
+    }
+   ]
+  }
  }
 }

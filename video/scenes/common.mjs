@@ -19,9 +19,10 @@ export const news = (fresh, lost, sayFresh, sayLost) => ({ name: "What is new", 
   { full: "card", card: { title: "New compared with the original", lines: fresh }, say: sayFresh },
   { full: "card", card: { title: "What you give up", lines: lost }, say: sayLost } ] });
 
-export const ending = (title, recap, sayRecap, setup) => ({ name: "Install, go back, recap", beats: [
+export const ending = (title, recap, sayRecap, setup, start = []) => ({ name: "Install, go back, recap", beats: [
   { setup, full: "card", card: { title: "Install it from your browser", lines: ["Open the project page in Chrome or Edge on a computer", "Turn the volume down, connect Pluto by USB and switch it on", "Press Install on Pluto and follow the two steps", "You can play the simulator first, without a Pluto"] },
     say: "To install it, turn the volume down, and connect Pluto to a computer over USB. Open the project page in Chrome or Edge, and press Install on Pluto. You can also try the simulator there first." },
+  ...start,
   { full: "card", card: { title: "Go back whenever you like", lines: ["Install the official firmware from the Modern Sounds releases page", "The memory area with your original settings is never written", "Each firmware keeps its own patterns"] },
     say: "To go back, install the official firmware from Modern Sounds. Your original settings stay in place, and each firmware keeps its own patterns." },
   { full: "card", card: { title: `${title} in short`, lines: recap }, say: sayRecap },

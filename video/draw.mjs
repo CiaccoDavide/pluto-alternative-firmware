@@ -1,7 +1,7 @@
 // Draws one frame. Same colours, shapes and layout as docs/images/generate.py.
 import { createCanvas } from "@napi-rs/canvas";
 import { LIGHTS } from "../web/src/sim.js";
-import { FPS, ease, panel, num } from "./timeline.mjs";
+import { FPS, ease, panel, info, num } from "./timeline.mjs";
 import { ROWS, PER_SECOND, LOW, HIGH } from "./spectrogram.mjs";
 export const W = 1920, H = 1080;
 export const C = { bg: "#151821", cell: "#1d2130", line: "#343a4f", text: "#f2f4fa", soft: "#99a1b8", amber: "#ffc857", dark: "#0c0e14", off: "#2b3044" };
@@ -27,7 +27,7 @@ export function chunks(b) { return b.chunks ??= (() => { const s = b.say.match(/
 
 export class Film {
   constructor(tl, rec, spec, mode) { // mode: "voice" or "text"
-    Object.assign(this, { tl, rec, spec, mode, fw: tl.fw, colour: panel.firmwares[tl.fw].colour, title: panel.firmwares[tl.fw].title, labels: panel.firmwares[tl.fw].labels });
+    Object.assign(this, { tl, rec, spec, mode, fw: tl.fw, colour: info[tl.fw].colour, title: info[tl.fw].title, labels: info[tl.fw].labels, played: !!panel.synths[tl.fw] });
     this.canvas = createCanvas(W, H); this.g = this.canvas.getContext("2d");
     this.camera = this.cameraPath(); this.base = this.panelBase(2.4); this.sheet = this.spectrumSheet();
     this.checkLayout();
@@ -137,7 +137,7 @@ export class Film {
     else {
       this.header(i, f, b); this.drawPanel(i);
       rect(g, SIDE.x, SIDE.y, SIDE.w, SIDE.h, C.cell, 14, this.colour, 2);
-      if (b.side) { g.save(); g.beginPath(); g.roundRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h, 14); g.clip(); text(g, b.side.title, SIDE.x + 28, SIDE.y + 50, 28, this.colour, "left", 700); KIND[b.side.kind](this, g, SIDE.x + 28, SIDE.y + 80, SIDE.w - 56, SIDE.h - 108, i, f, b); g.restore(); }
+      if (b.side) { g.save(); g.beginPath(); g.roundRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h, 14); g.clip(); text(g, b.side.title, SIDE.x + 28, SIDE.y + 50, 28, this.colour, "left", 700); KIND[b.side.kind](this, g, SIDE.x + 28, SIDE.y + 80, SIDE.w - 56, SIDE.h - 108 - (this.played ? 104 : 0), i, f, b); if (this.played) keyboard(this, g, SIDE.x + 20, SIDE.y + SIDE.h - 100, SIDE.w - 40, 80, f); g.restore(); }
       this.caption(f, b);
     }
     this.drawSpectrum(i, demo);
@@ -149,16 +149,21 @@ export class Film {
 // ------------------------------------------------------------------ icons of the banner, moving
 export function icon(g, fw, x, y, w, h, t, col) {
   if (fw === "drone") for (const [k, c, sw] of [[0, col, 5], [0.35, WIRE[1], 3.5]]) line(g, Array.from({ length: 90 }, (_, n) => [x + w * n / 89, y + h / 2 - h / 2 * Math.sin(2 * Math.PI * (1.5 * n / 89 + k - t * 0.18))]), c, sw);
+  if (fw === "saudade") { // two reels, the tape between them
+    const r = Math.min(h * 0.46, w * 0.2), y0 = y + h / 2 - h * 0.04, a = x + w * 0.24, b = x + w * 0.76; line(g, [[a - r, y0], [a - r * 0.4, y + h], [b + r * 0.4, y + h], [b + r, y0]], WIRE[1], 3);
+    for (const [cx, k] of [[a, 1], [b, 1.35]]) { circle(g, cx, y0, r, C.dark, col, 5); circle(g, cx, y0, r * 0.24, col); for (let n = 0; n < 3; n++) { const q = 2 * Math.PI * (n / 3 + (t + 0.25 * Math.sin(t * 1.7)) * 0.22 * k); circle(g, cx + r * 0.62 * Math.cos(q), y0 + r * 0.62 * Math.sin(q), r * 0.17, C.off); } }
+  }
   if (fw === "plus") [.4, .7, .5, 1, .3, .8, .6, .9].forEach((v, n) => { const on = Math.floor(t * 4) % 8 === n; rect(g, x + w / 8 * n, y + h - v * h, w / 8 - w / 40, v * h, on ? C.text : col, 4); });
   if (fw === "techno") [[4, 0], [8, 4], [4, 2], [3, 1]].forEach(([m, o], r) => { for (let n = 0; n < 16; n++) rect(g, x + w / 16 * n, y + h / 4 * r, w / 16 - w / 60, h / 4 - h / 16, n % m === o ? (Math.floor(t * 8) % 16 === n ? C.text : col) : C.off, 2); });
   if (fw === "turing") { const bits = [1, 0, 1, 1, 0, 0, 1, 0], s = Math.floor(t * 2.5); for (let n = 0; n < 8; n++) circle(g, x + w / 8 * (n + .5), y + h / 2, w / 22, bits[((n - s) % 8 + 8) % 8] ? col : C.off); }
 }
 const FULL = {
   title(S, g, i, f, b) {
-    const t = f.t, a = panel.firmwares, show = (d) => ease((t - d) / 0.6);
+    const t = f.t, a = S.played ? info : panel.firmwares, show = (d) => ease((t - d) / 0.6);
     alpha(g, show(0.2), () => { text(g, S.title, 120, 310, 150, S.colour, "left", 700); text(g, b.line, 126, 395, 42, C.text); text(g, "An unofficial firmware for the Modern Sounds Pluto synthesizer", 126, 452, 28, C.soft); });
     alpha(g, show(0.5), () => icon(g, S.fw, 1200, 190, 600, 270, t, S.colour));
-    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + 428 * n, on = k === S.fw; rect(g, x, 560, 404, 200, C.cell, 16, on ? a[k].colour : C.line, on ? 4 : 1.5); text(g, a[k].title, x + 28, 612, 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, 348, 86, t, a[k].colour)); }));
+    const every = 1712 / Object.keys(a).length, wide = every - 24;
+    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + every * n, on = k === S.fw; rect(g, x, 560, wide, 200, C.cell, 16, on ? a[k].colour : C.line, on ? 4 : 1.5); text(g, a[k].title, x + 28, 612, 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, wide - 56, 86, t, a[k].colour)); }));
   },
   card(S, g, i, f, b) { // a heading and up to five lines that appear in turn
     const col = b.card.warn ? C.amber : S.colour, n = b.card.lines.length;
@@ -238,3 +243,24 @@ Object.assign(KIND, {
     text(g, "Memories", x, top + hh + 42, 20, C.soft, "left", 700); for (let k = 0; k < 4; k++) { const on = used >> k & 1; rect(g, x + 130 + k * 76, top + hh + 14, 64, 42, on ? S.colour : C.off, 10); text(g, String(k + 1), x + 162 + k * 76, top + hh + 43, 22, on ? C.bg : C.soft, "center", 700); }
   },
 });
+
+// ------------------------------------------------------------------ the synths played over MIDI
+const source = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+export const SOUNDS = [...source("../tools/bank_sources.py").matchAll(/^ {4}\("([^"]+)", "(?:hold|ring)"/gm)].map((m) => m[1]);
+export const MACHINES = [...source("../firmware/src/saudade/tape.h").match(/MACHINES\[12\] = \{([\s\S]*?)\n\};/)[1].matchAll(/\{"([^"]+)"/g)].map((m) => m[1]);
+if (SOUNDS.length !== 12 || MACHINES.length !== 12) throw new Error("cannot read the names of the sounds or machines");
+export function keyboard(S, g, x, y, w, h, f) { // C2 to B6; keys that are down in colour
+  const white = [0, 2, 4, 5, 7, 9, 11], lo = 36, octaves = 5, kw = w / (7 * octaves), down = new Set(f.keys), key = (n) => down.has(n);
+  rect(g, x - 5, y - 5, w + 10, h + 10, C.dark, 8);
+  for (let o = 0; o < octaves; o++) white.forEach((q, k) => { const n = lo + 12 * o + q; rect(g, x + (7 * o + k) * kw + 1, y, kw - 2, h, key(n) ? S.colour : "#d5d9e6", 2); });
+  for (let o = 0; o < octaves; o++) [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6]].forEach(([q, k]) => { const n = lo + 12 * o + q; rect(g, x + (7 * o + k) * kw - kw * 0.32, y, kw * 0.64, h * 0.6, key(n) ? S.colour : C.dark, 2, C.dark, 1.5); });
+}
+const level = (S, i) => { let e = 0; const n = 1470, o = i * n; for (let k = 0; k < n; k += 3) e += S.rec.left[o + k] ** 2 + S.rec.right[o + k] ** 2; return Math.sqrt(e / (2 * n / 3)); };
+KIND.tape = (S, g, x, y, w, h, i, f, b) => { // sound, machine, and 6 seconds of tape speed and level
+  const sound = num(f, /\nsound (\d+)/)[0], machine = num(f, /machine (\d+)/)[0], n = 6 * FPS, range = b.side.range ?? 1.5, stop = S.rec.frames.findLastIndex((q, k) => k < i && q.beat !== f.beat && S.tl.beats[f.beat].setup);
+  text(g, "Sound", x, y + 22, 19, C.soft); text(g, SOUNDS[sound - 1], x + w, y + 22, 24, C.text, "right", 700); text(g, "Machine", x, y + 58, 19, C.soft); text(g, MACHINES[machine - 1], x + w, y + 58, 24, C.text, "right", 700);
+  const lane = (label, note, top, hh, value, col) => { text(g, label, x, top + 18, 18, C.soft, "left", 700); text(g, note, x + w, top + 18, 18, C.soft, "right"); rect(g, x, top + 26, w, hh, C.dark, 8); const pts = []; for (let q = Math.max(0, stop + 1, i - n + 1); q <= i; q++) pts.push([x + w - 14 - (i - q) / n * (w - 22), top + 26 + hh - 7 - Math.min(1, Math.max(0, value(q))) * (hh - 14)]); if (pts.length > 1) line(g, pts, col, 3); };
+  const hh = (h - 78 - 72) / 2, semis = (q) => 12 * Math.log2(Math.max(0.05, num(S.rec.frames[q], /speed (-?[\d.]+)\n/)[0]));
+  lane("Tape speed", range > 12 ? "an octave and more" : `up to ${range} semitones`, y + 78, hh, (q) => (range > 3 ? 1 + semis(q) / range * 0.85 - 0.12 : 0.5 + semis(q) / range / 2), S.colour);
+  lane("Level", "", y + 78 + hh + 36, hh, (q) => Math.pow(level(S, q) / 0.25, 0.6), WIRE[1]);
+};

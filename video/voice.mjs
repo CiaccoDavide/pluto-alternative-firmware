@@ -5,7 +5,7 @@ const at = (p) => new URL(p, import.meta.url);
 const MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX", REVISION = "1939ad2a8e416c0acfeecc08a694d14ef25f2231";
 export const VOICE_RATE = 24000;
 // written form -> how to say it
-const SAY = [[/\bchord A\b/g, "chord eigh"], [/\bwavetable\b/g, "wave table"], [/\bXOR\b/g, "ex-or"], [/\bCHARON\b|\bCharon\b/g, "Kairon"], [/\bNIX\b|\bNix\b/g, "Nicks"], [/\bSTYX\b|\bStyx\b/g, "Sticks"], [/\bKERBEROS\b|\bKerberos\b/g, "Kerberos"], [/\bHYDRA\b/g, "Hydra"],
+const SAY = [[/\bSaudade\b/g, "Sao dahjee"], [/\bVCSL\b/g, "V C S L"], [/\bchord A\b/g, "chord eigh"], [/\bwavetable\b/g, "wave table"], [/\bXOR\b/g, "ex-or"], [/\bCHARON\b|\bCharon\b/g, "Kairon"], [/\bNIX\b|\bNix\b/g, "Nicks"], [/\bSTYX\b|\bStyx\b/g, "Sticks"], [/\bKERBEROS\b|\bKerberos\b/g, "Kerberos"], [/\bHYDRA\b/g, "Hydra"],
   [/\bLFOs\b/g, "L F Os"], [/\bLFO\b/g, "L F O"], [/\bFM\b/g, "F M"], [/\bBPM\b/g, "B P M"], [/\bUSB\b/g, "U S B"], [/\bMIDI\b/g, "middy"], [/Pluto\+/g, "Pluto Plus"], [/\b909\b/g, "nine oh nine"], [/\b808\b/g, "eight oh eight"], [/\.hex\b/g, "hex"],
   [/\bSEQ\b/g, "sequence"], [/\bMOD\b/g, "mod"], [/\bDIR\b/g, "direction"], [/\b([A-Z]{4,})\b/g, (w) => w[0] + w.slice(1).toLowerCase()]];
 export const spoken = (t) => SAY.reduce((s, [a, b]) => s.replace(a, b), t);
