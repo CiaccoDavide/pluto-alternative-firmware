@@ -1,0 +1,140 @@
+// Voices and effects. No Arduino dependency, so test_host can render them on a computer.
+#pragma once
+#include <math.h>
+#include <stdint.h>
+#include <string.h>
+
+constexpr float SR = 44117.647f; // Teensy audio library sample rate
+constexpr float TAU_F = 6.2831853f;
+
+struct Rng {
+  uint32_t s = 0x1234567;
+  uint32_t next() { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s; }
+  float uni() { return (next() >> 8) * (1.0f / 16777216.0f); }
+};
+
+inline float clamp(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
+inline float noteHz(float n) { return 440.0f * powf(2.0f, (n - 69.0f) / 12.0f); }
+
+enum VoiceMode { CLASSIC, FM, PLUCK };
+
+struct Voice {
+  // set by the control loop
+  volatile float hz = 110, timbre = 0;
+  volatile bool gate = false;
+  volatile uint32_t trigs = 0; // increment to retrigger
+  volatile int mode = CLASSIC;
+  // audio state
+  float ph = 0, mph = 0, env = 0, tim = 0, last = 0;
+  uint32_t seen = 0;
+  int cur = CLASSIC, w = 0;
+  float buf[2048] = {};
+  Rng rng;
+
+  static float blep(float t, float dt) {
+    if (t < dt) { t /= dt; return t + t - t * t - 1; }
+    if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
+    return 0;
+  }
+
+  void render(float *out, int n) {
+    float f = clamp(hz, 20, 6000), dt = f / SR;
+    if (mode != cur) { cur = mode; env = 0; memset(buf, 0, sizeof buf); }
+    bool hit = trigs != seen;
+    seen = trigs;
+    if (hit && cur == PLUCK) { // one period of noise; brighter with timbre
+      int len = (int)(SR / f) + 1;
+      float lp = 0, c = 0.15f + 0.85f * clamp(timbre, 0, 1);
+      for (int i = 0; i < len; i++) {
+        lp += c * (rng.uni() * 2 - 1 - lp);
+        buf[(w - 1 - i) & 2047] = lp * (1.3f - 0.6f * c);
+      }
+    }
+    float target = gate ? 1.0f : 0.0f;
+    float ec = gate ? 0.012f : 0.00012f; // ~2 ms attack, ~190 ms release
+    if (hit) env *= 0.5f;                // small dip so repeated notes are audible
+    float ratio = 1 + floorf(clamp(timbre, 0, 1) * 4.99f) * 0.5f;
+    for (int i = 0; i < n; i++) {
+      env += ec * (target - env);
+      tim += 0.002f * (clamp(timbre, 0, 1) - tim);
+      float s;
+      if (cur == PLUCK) {
+        float damp = 0.5f - 0.42f * tim, d = SR / f - damp;
+        int di = (int)d;
+        float fr = d - di;
+        float y = buf[(w - di) & 2047] * (1 - fr) + buf[(w - di - 1) & 2047] * fr;
+        float v = ((1 - damp) * y + damp * last) * 0.997f;
+        last = y;
+        buf[w] = v;
+        w = (w + 1) & 2047;
+        out[i] = v * 0.9f;
+        continue;
+      }
+      ph += dt;
+      if (ph >= 1) ph -= 1;
+      if (cur == FM) {
+        mph += dt * ratio;
+        if (mph >= 1) mph -= 1;
+        s = sinf(TAU_F * ph + 6.0f * tim * env * sinf(TAU_F * mph)) * 0.8f;
+      } else {
+        float sine = sinf(TAU_F * ph), tri = 1 - 4 * fabsf(ph - 0.5f);
+        float saw = (2 * ph - 1 - blep(ph, dt)) * 0.7f;
+        // tri is a quarter period away from sine; read it shifted so the blend stays in phase
+        float p2 = ph + 0.25f;
+        if (p2 >= 1) p2 -= 1;
+        tri = 1 - 4 * fabsf(p2 - 0.5f);
+        s = tim < 0.5f ? sine + (tri - sine) * tim * 2 : tri + (saw - tri) * (tim * 2 - 1);
+      }
+      out[i] = s * env * 0.8f;
+    }
+  }
+};
+
+struct Effects {
+  static constexpr int N = 52000; // about 1.18 s
+  volatile float intensity = 0, time = 0.7f;
+  float *d; // N floats supplied by the caller
+  int w = 0;
+  float len = 10000, lp = 0, mix = 0, rev = 0;
+  float c[4][1700] = {}, cl[4] = {}, ap[2][600] = {};
+  int ci[4] = {}, ai[2] = {};
+  explicit Effects(float *mem) : d(mem) {}
+
+  void render(float *io, int n) {
+    static const int CL[4] = {1116, 1277, 1422, 1617}, AL[2] = {556, 341};
+    float t = clamp(time, 0, 1), in = clamp(intensity, 0, 1);
+    float want = 600 + (N - 1000) * (t > 0.5f ? (t - 0.5f) * 2 : 0.25f);
+    float revT = clamp((0.48f - t) * 4, 0, 1), fb = in * 0.92f;
+    float rfb = 0.78f + 0.19f * in;
+    for (int i = 0; i < n; i++) {
+      len += 0.0002f * (want - len);
+      mix += 0.001f * (in - mix);
+      rev += 0.001f * (revT - rev);
+      float x = io[i];
+      float p = w - len;
+      if (p < 0) p += N;
+      int a = (int)p;
+      float fr = p - a;
+      if (a >= N) a -= N;
+      float y = d[a] * (1 - fr) + d[a + 1 >= N ? 0 : a + 1] * fr;
+      lp += 0.35f * (y - lp); // darker with each repeat
+      d[w] = tanhf(x + lp * fb);
+      if (++w >= N) w = 0;
+      float r = 0;
+      for (int k = 0; k < 4; k++) {
+        float &z = c[k][ci[k]];
+        r += z;
+        cl[k] = z * 0.7f + cl[k] * 0.3f;
+        z = x * 0.25f + cl[k] * rfb;
+        if (++ci[k] >= CL[k]) ci[k] = 0;
+      }
+      for (int k = 0; k < 2; k++) {
+        float &z = ap[k][ai[k]], v = z - 0.5f * r;
+        z = r + 0.5f * v;
+        r = v;
+        if (++ai[k] >= AL[k]) ai[k] = 0;
+      }
+      io[i] = x + mix * (y * (1 - rev) + r * 0.9f * rev);
+    }
+  }
+};

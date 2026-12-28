@@ -1,0 +1,276 @@
+{
+  "cable_detect": {
+    "pin": 16,
+    "jack_mux_channels": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7
+    ]
+  },
+  "knobs": {
+    "CLOCK": {
+      "channel": "A4",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "SPREAD": {
+      "channel": "A5",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "WIDTH": {
+      "channel": "B4",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "SEQ1 STEP 1": {
+      "channel": "A2",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "SEQ1 STEP 2": {
+      "channel": "A3",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "SEQ1 STEP 3": {
+      "channel": "A0",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "SEQ1 STEP 4": {
+      "channel": "A1",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "VOICE 1": {
+      "channel": "A6",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "SEQ2 top left": {
+      "channel": "B2",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "SEQ2 top right": {
+      "channel": "B1",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "SEQ2 bottom left": {
+      "channel": "A7",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 4
+    },
+    "SEQ2 bottom right": {
+      "channel": "B0",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 6
+    },
+    "VOICE 2": {
+      "channel": "B3",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 4
+    },
+    "INTENSITY": {
+      "channel": "B6",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 3
+    },
+    "TIME": {
+      "channel": "B7",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 2
+    },
+    "SCALE": {
+      "channel": "B5",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 2
+    },
+    "VOLUME wheel (back)": {
+      "channel": "VOL",
+      "min": 0,
+      "max": 1023,
+      "clockwise_is_high": true,
+      "next_biggest_move": 0
+    }
+  },
+  "switches": {
+    "VOICE 1 SWITCH": {
+      "pins": "15/33",
+      "bottom_state": 2,
+      "states": [
+        1,
+        2,
+        3
+      ]
+    },
+    "VOICE 2 SWITCH": {
+      "pins": "24/25",
+      "bottom_state": 3,
+      "states": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "pads": {
+    "PAD 1": {
+      "pin": 30,
+      "idle_cycles": 384,
+      "touched_cycles": 846
+    },
+    "PAD 2": {
+      "pin": 29,
+      "idle_cycles": 323,
+      "touched_cycles": 1044
+    },
+    "PAD 3": {
+      "pin": 1,
+      "idle_cycles": 345,
+      "touched_cycles": 1072
+    },
+    "PAD 4": {
+      "pin": 0,
+      "idle_cycles": 323,
+      "touched_cycles": 1005
+    }
+  },
+  "out_jacks": {
+    "CHARON": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 0
+    },
+    "STYX": {
+      "output": "shift bit 17",
+      "jack_mux_channel": 0
+    },
+    "NIX": {
+      "output": "shift bit 18",
+      "jack_mux_channel": 0,
+      "note": "inferred by elimination; STYX was patched by mistake during this step"
+    },
+    "KERBEROS": {
+      "output": "shift bit 19",
+      "jack_mux_channel": 0
+    },
+    "HYDRA": {
+      "output": "shift bit 20",
+      "jack_mux_channel": 0
+    },
+    "STEP INVERT": {
+      "output": "shift bit 21",
+      "jack_mux_channel": 0
+    },
+    "THRESHOLD": {
+      "output": "shift bit 22",
+      "jack_mux_channel": 0
+    },
+    "TOUCH": {
+      "output": "shift bit 23",
+      "jack_mux_channel": 0
+    }
+  },
+  "in_jacks": {
+    "SHUFFLE": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 0
+    },
+    "SEQ1 STEP": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 1
+    },
+    "VOICE 1 LEVEL": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 3
+    },
+    "VOICE 1 modulation (above the VOICE 1 knob)": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 2
+    },
+    "SEQ2 STEP": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 6
+    },
+    "SEQ2 DIRECTION": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 4
+    },
+    "VOICE 2 LEVEL": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 7
+    },
+    "VOICE 2 modulation (above the VOICE 2 knob)": {
+      "output": "shift bit 16",
+      "jack_mux_channel": 5
+    }
+  },
+  "leds": {
+    "pin 2": "SEQ1 1",
+    "pin 3": "SEQ1 2",
+    "pin 4": "SEQ1 3",
+    "pin 5": "SEQ1 4",
+    "pin 16": "",
+    "shift bit 0": "SCALE 1",
+    "shift bit 1": "SCALE 2",
+    "shift bit 2": "SCALE 3",
+    "shift bit 3": "TIME",
+    "shift bit 4": "KERBEROS",
+    "shift bit 5": "HYDRA",
+    "shift bit 6": "SEQ2 bottom right",
+    "shift bit 7": "SEQ2 bottom left",
+    "shift bit 8": "SEQ2 top left",
+    "shift bit 9": "SEQ2 top right",
+    "shift bit 10": "",
+    "shift bit 11": "",
+    "shift bit 12": "CHARON",
+    "shift bit 13": "STYX",
+    "shift bit 14": "NIX",
+    "shift bit 15": "",
+    "shift bit 16": "",
+    "shift bit 17": "",
+    "shift bit 18": "",
+    "shift bit 19": "",
+    "shift bit 20": "",
+    "shift bit 21": "",
+    "shift bit 22": "",
+    "shift bit 23": ""
+  }
+}
