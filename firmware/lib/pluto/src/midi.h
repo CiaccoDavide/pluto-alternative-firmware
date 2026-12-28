@@ -36,6 +36,7 @@ struct Keys {
   Voice voice[VOICES];
   uint8_t down[MAX] = {}, downVelocity[MAX] = {};
   int count = 0;
+  int voices = VOICES; // how many are used
   bool pedal = false;
   uint8_t lastVelocity = 0;
   uint32_t clock = 0;
@@ -62,10 +63,10 @@ struct Keys {
   // Same note again: same voice. Otherwise the voice released longest ago, otherwise the oldest one.
   int start(uint8_t n, uint8_t vel) {
     int best = -1;
-    for (int i = 0; i < VOICES; i++) if (voice[i].starts && voice[i].note == n) best = i;
+    for (int i = 0; i < voices; i++) if (voice[i].starts && voice[i].note == n) best = i;
     if (best < 0) {
       best = 0;
-      for (int i = 1; i < VOICES; i++) {
+      for (int i = 1; i < voices; i++) {
         const Voice &a = voice[i], &z = voice[best];
         if (a.gate != z.gate ? !a.gate : a.started < z.started) best = i;
       }
