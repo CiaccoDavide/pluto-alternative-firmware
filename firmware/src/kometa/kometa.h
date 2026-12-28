@@ -89,6 +89,14 @@ inline float detuneSemis(float k, bool intervals) {
   return (d > 0 ? 0.6f : -0.6f) * a * a / 0.4356f; // up to 60 cents
 }
 
+// The filter sings at 0.77 of its setting. Moves it to the nearest octave or fifth above the note, so a scream is in tune.
+inline float inTune(float hz, float note) {
+  static const float STEP[] = {1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64};
+  float best = note;
+  for (float k : STEP) if (fabsf(log2f(hz * 0.77f / (note * k))) < fabsf(log2f(hz * 0.77f / best))) best = note * k;
+  return best / 0.77f;
+}
+
 struct Memory { static constexpr int N = 32000; float line[2][N]; }; // 0.73 s each
 
 struct Instrument {
@@ -106,7 +114,7 @@ struct Instrument {
   } side[2];
   Half2 half[2];
   Soft last[2];
-  float cross = 0, shape = 0.25f, amp = 1, drive = 0.2f, down = 0, calm = 1;
+  float cross = 0, shape = 0.25f, amp = 1, drive = 0.2f, down = 0, calm = 1, sing = -1;
   // delay
   int w = 0;
   float len[2] = {9000, 13000}, tone[2] = {}, block[2] = {}, feed = 0, wet = 0, bendy = 0, shake[2] = {}, dcIn[2] = {}, dcOut[2] = {};
@@ -152,9 +160,12 @@ struct Instrument {
     bool two = keys.voice[0].gate && keys.voice[1].gate;
     float res = play.scream ? 1 : clamp(play.resonance, 0, 1), up = 1 - expf(-1.6f / (Envelope::seconds(play.attack, 0.0015f, 5) * SR));
     float fall = 1 - expf(-4 / (Envelope::seconds(play.release, 0.012f, 12) * SR)), dec = 1 - expf(-4 / (Envelope::seconds(play.decay, 0.02f, 10) * SR));
-    float x = clamp(play.cross + 0.4f * play.pressure + (play.attackEach ? 1 : 0), 0, 1), crossTo = x * x * 5;
+    float x = clamp(play.cross + 0.4f * play.pressure, 0, 1);
+    if (play.attackEach) x = clamp(x + 0.25f, 0.65f, 1);
+    float crossTo = x * x * 5;
     float driveTo = clamp(play.drive, 0, 1), in = 1.0f + 3.5f * driveTo * driveTo;
     float tame = 1.15f - 0.65f * clamp((res - 0.45f) / 0.45f, 0, 1); // a singing filter is much louder
+    if (play.scream) tame *= 0.5f; // and piercing
     float sustain = clamp(play.sustain, 0, 1), swell = clamp(play.swell, 0, 1), shapeTo = clamp(play.shape, 0, 1), gGoal[2], dampGoal[2], dtGoal[2];
     down += (1 - expf(-sec / 0.05f)) * ((play.drop ? -12.0f : 0.0f) - down);
     for (int h = 0; h < 2; h++) {
@@ -166,7 +177,13 @@ struct Instrument {
       dtGoal[h] = clamp(noteHz(note), 8, 9000) / over;
       // cutoff: 10 octaves on the knob, some of the pitch, the envelope both ways, velocity and pressure
       float o = clamp(play.cutoff, 0, 1) * 9.6f + (note - 48) / 12 * 0.4f + (clamp(play.amount, 0, 1) - 0.5f) * 13 * s.env.level * (0.5f + 0.5f * s.vel) + 1.5f * (s.vel - 0.7f) + 2.5f * play.pressure + 12 * s.drift;
-      gGoal[h] = 2 * sinf(3.14159265f * clamp(24 * exp2f(o), 18, 15000) / (2 * over));
+      float hz = 24 * exp2f(o);
+      if (play.scream) { // both voices sing the same octave or fifth above their note; it changes only when the knobs clearly move on
+        float own = noteHz(s.note + play.octave + play.bend + down + s.drift);
+        if (!h) { float now = log2f(hz * 0.77f / own) - 12 * s.drift; if (sing < 0 || fabsf(now - sing) > 0.45f) sing = log2f(inTune(hz * exp2f(-12 * s.drift), own) * 0.77f / own); }
+        hz = own * exp2f(sing) / 0.77f;
+      } else sing = -1;
+      gGoal[h] = 2 * sinf(3.14159265f * clamp(hz, 18, 15000) / (2 * over));
       dampGoal[h] = 1.5f * (1 - res) * (1 - res) + 0.12f - 0.5f * clamp((res - 0.7f) / 0.3f, 0, 1);
     }
     for (int i = 0; i < n; i++) {
@@ -196,7 +213,7 @@ struct Instrument {
           s.lp += 0.35f * (s.out - s.lp);
           s.filter.tick(s.out * in * 0.5f, s.g, s.damp);
           bool band = play.mode == BAND || (play.mode == BOTH && h == 1);
-          pair[o][h] = (band ? s.filter.band * 1.2f : s.filter.low) * env[h] * (0.35f + 0.65f * s.vel);
+          pair[o][h] = (band ? s.filter.band * 0.95f : s.filter.low) * env[h] * (0.35f + 0.65f * s.vel);
         }
       }
       float a = half[0](pair[0][0], pair[1][0]), b = half[1](pair[0][1], pair[1][1]);
