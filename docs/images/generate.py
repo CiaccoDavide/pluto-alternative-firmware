@@ -17,6 +17,7 @@ CABLE = ["#ffc857", "#5ad1c8", "#ff7b72", "#b794f6", "#8bd450"]
 FW = {"plus": ("PLUTO+", "#ff9f43"), "drone": ("DRONE", "#7aa2ff"), "techno": ("TECHNO", "#ff5d73"), "turing": ("TURING", "#5ad1a0")}
 SYNTHS = {"saudade": ("SAUDADE", "#c58af9", [1, 2]), "kometa": ("KOMETA", "#ff8a4c", [1, 3]),
           "marea": ("MAREA", "#4cc9d8", [1, 4]), "prisma": ("PRISMA", "#ff6ec7", [2, 3]), "velluto": ("VELLUTO", "#d9a05b", [2, 4])}  # played over MIDI: title, colour, pads that start it
+INFO = {**FW, **SYNTHS}
 FONT = "font-family='Helvetica Neue,Helvetica,Arial,sans-serif'"
 W, H, M, TOP = 118, 112, 24, 58
 
@@ -106,15 +107,15 @@ def panel(fw, heading, labels=None, knobs=None, cables=(), pads=(), ext=None, h_
     labels, knobs = labels or {}, knobs or {}
     used = {e for c in cables for e in c[:2]} | set(knobs) | set(pads)
     w, h = 2 * M + 9 * W, TOP + 4 * H + M + h_extra
-    b = [rect(M, 20, 6, 24, FW[fw][1], 3), text(M + 16, 39, FW[fw][0], 20, TEXT, "start", 700)]
-    b += [text(M + 16 + 13.5 * len(FW[fw][0]) + 14, 38, heading, 14, MUTED, "start")]
+    b = [rect(M, 20, 6, 24, INFO[fw][1], 3), text(M + 16, 39, INFO[fw][0], 20, TEXT, "start", 700)]
+    b += [text(M + 16 + 13.5 * len(INFO[fw][0]) + 14, 38, heading, 14, MUTED, "start")]
     lx = w - M - 180
     b += [circle(lx, 33, 7, "#0c0e14", TEXT, 2.5), text(lx + 13, 38, "input", 12, MUTED, "start"),
           circle(lx + 82, 33, 7, "#05060a", "#596079", 5), text(lx + 96, 38, "output", 12, MUTED, "start")]
     for i, (c, r, kind, name) in PANEL.items():
         x, y = origin(i)
         dim = bool(used) and i not in used
-        b.append(rect(x + 2, y + 2, W - 4, H - 4, CELL, 8, FW[fw][1] if used and not dim else "none", 1.2))
+        b.append(rect(x + 2, y + 2, W - 4, H - 4, CELL, 8, INFO[fw][1] if used and not dim else "none", 1.2))
         b.append(control(i, hour_angle(knobs.get(i, "N")), dim, i in pads))
         lines = labels.get(i, "").split("|") if labels.get(i) else []
         if i in knobs:
@@ -257,8 +258,10 @@ PATCHES = {
 # ------------------------------------------------------------------ small explanatory pictures
 def pads_picture(fw, rows):
     w, h = 900, 66 + 84 * len(rows)
-    b = [rect(24, 20, 6, 24, FW[fw][1], 3), text(40, 39, "Pads", 20, TEXT, "start", 700),
-         circle(560, 33, 6, AMBER), text(574, 38, "press", 13, MUTED, "start"), circle(630, 33, 6, "#5ad1c8"), text(644, 38, "then press while holding", 13, MUTED, "start")]
+    b = [rect(24, 20, 6, 24, INFO[fw][1], 3), text(40, 39, "Pads", 20, TEXT, "start", 700),
+         circle(560, 33, 6, AMBER), text(574, 38, "press", 13, MUTED, "start")]
+    if fw not in SYNTHS:
+        b += [circle(630, 33, 6, "#5ad1c8"), text(644, 38, "then press while holding", 13, MUTED, "start")]
     for r, (gesture, down, second, result) in enumerate(rows):
         y = 66 + 84 * r
         b.append(rect(24, y, w - 48, 74, CELL))
@@ -270,7 +273,7 @@ def pads_picture(fw, rows):
             b.append(text(x + 23, y + 42, str(p + 1), 15, BG if on else MUTED, weight=700))
         for n, l in enumerate(result.split("|")):
             b.append(text(556, y + (42 if "|" not in result else 33 + 18 * n), l, 14, TEXT, "start"))
-    save(f"pads-{fw}", w, h, b, f"{FW[fw][0]} pad gestures")
+    save(f"pads-{fw}", w, h, b, f"{INFO[fw][0]} pad gestures")
 
 
 def choose_picture():
@@ -296,7 +299,7 @@ def choose_picture():
 def leds_picture(fw, rows):
     """rows: (where, list of 4 brightness 0..1, meaning)"""
     w, h = 900, 66 + 58 * len(rows)
-    b = [rect(24, 20, 6, 24, FW[fw][1], 3), text(40, 39, "Lights", 20, TEXT, "start", 700)]
+    b = [rect(24, 20, 6, 24, INFO[fw][1], 3), text(40, 39, "Lights", 20, TEXT, "start", 700)]
     for r, (where, lv, meaning) in enumerate(rows):
         y = 66 + 58 * r
         b.append(rect(24, y, w - 48, 48, CELL) + text(44, y + 30, where, 14, MUTED, "start"))
@@ -306,21 +309,21 @@ def leds_picture(fw, rows):
             if v:
                 b.append(circle(x, y + 24, 9, "#ffe066", extra=f"opacity='{v}'"))
         b.append(text(500, y + 30, meaning, 14, TEXT, "start"))
-    save(f"leds-{fw}", w, h, b, f"{FW[fw][0]} light meanings")
+    save(f"leds-{fw}", w, h, b, f"{INFO[fw][0]} light meanings")
 
 
 def flow_picture(fw, boxes, arrows, h=250):
     """boxes: id: (x, y, title, subtitle)"""
     w, bw, bh = 1000, 158, 62
     b = [f"<defs><marker id='a' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='{MUTED}'/></marker></defs>",
-         rect(24, 20, 6, 24, FW[fw][1], 3), text(40, 39, "Signal flow", 20, TEXT, "start", 700)]
+         rect(24, 20, 6, 24, INFO[fw][1], 3), text(40, 39, "Signal flow", 20, TEXT, "start", 700)]
     for a, z in arrows:
         x1, y1, x2, y2 = boxes[a][0] + bw, boxes[a][1] + bh / 2, boxes[z][0], boxes[z][1] + bh / 2
         mid = (x1 + x2) / 2
         b.append(f"<path d='M{x1} {y1}C{mid} {y1} {mid} {y2} {x2 - 3} {y2}' fill='none' stroke='{MUTED}' stroke-width='2' marker-end='url(#a)'/>")
     for x, y, t, s in boxes.values():
-        b.append(rect(x, y, bw, bh, CELL, 10, FW[fw][1]) + text(x + bw / 2, y + 27, t, 14, weight=700) + text(x + bw / 2, y + 45, s, 11, MUTED))
-    save(f"flow-{fw}", w, h, b, f"{FW[fw][0]} signal flow")
+        b.append(rect(x, y, bw, bh, CELL, 10, INFO[fw][1]) + text(x + bw / 2, y + 27, t, 14, weight=700) + text(x + bw / 2, y + 45, s, 11, MUTED))
+    save(f"flow-{fw}", w, h, b, f"{INFO[fw][0]} signal flow")
 
 
 def wave(x, y, w, h, f, col, n=160, sw=3):
@@ -476,20 +479,43 @@ def export():
     (OUT / "panel.json").write_text(json.dumps(data, indent=1) + "\n")
 
 
+def synth_pictures():
+    pads = {
+        "saudade": ["The tape stops, and starts again|when you let go", "Failure at its maximum, with more wow", "The last moment repeats:|play over it", "Half speed: one octave down"],
+        "kometa": ["Notes go on after you let go", "Scream: the filter sings,|in tune with the note", "The voices attack each other", "One octave down"],
+        "marea": ["Record: your notes go into the loop|at full level", "Freeze: the loop stops fading|and takes nothing new", "The loop plays backwards", "Everything rings, like a|piano with the pedal down"],
+        "prisma": ["Full bloom: the chord opens", "Riser: nine seconds up.|Let go to drop", "Gate: HYDRA chops the sound", "Freeze the waves where they are"],
+        "velluto": ["Unison: all five voices on one note", "Glide: notes slide into each other", "Fast chorus: speeds up like a motor", "Needs service: 50 years old"],
+    }
+    for f, what in pads.items():
+        pads_picture(f, [(f"Pad {n + 1}", [n], [], w) for n, w in enumerate(what)])
+    moons, effects = ("Moons", [.2, .5, .8, 1], "Fade with their LFOs"), ("Sequence 1", [0, 1, 0, 0], "Pad effects that are on (here pad 2)")
+    leds_picture("saudade", [moons, effects, ("Sequence 2", [1, 1, 0, 0], "The first four voices that play"), ("SCALE", [1, 0, 1], "Change with the sound"), ("TIME", [1], "Reverb. Dark: delay")])
+    leds_picture("kometa", [moons, effects, ("Sequence 2, knobs 1 and 2", [1, 1, 0, 0], "Voice 1 and voice 2 sound"), ("Sequence 2, knobs 3 and 4", [0, 0, 1, 0], "Their envelopes rise (here voice 1)"),
+                            ("SCALE", [0, 1, 0], "Filter: low-pass, band-pass, one of each"), ("TIME", [1], "The delay bends itself")])
+    leds_picture("marea", [moons, effects, ("Sequence 2", [0, 0, 1, 0], "Where the loop is playing"), ("SCALE", [1, 0, 0], "Material: string, glass, metal")])
+    leds_picture("prisma", [moons, effects, ("Sequence 2", [1, 1, 0, 0], "The first four voices that sound"), ("SCALE", [1, 0, 0], "Waves: analog, voices and glass, digital"), ("TIME", [1], "The detune has become a chord")])
+    leds_picture("velluto", [moons, effects, ("Sequence 2", [1, 1, 0, 0], "The first four voices that sound"), ("SCALE", [1, 0, 0], "Five voices, unison, two notes"), ("TIME", [1], "The ring modulator is on")])
+    keys, out = (24, 134, "MIDI notes", "keyboard or computer"), (818, 134, "Audio out", "stereo")
+    flow_picture("saudade", {"k": keys, "s": (222, 134, "Sampler", "12 sounds, 5 notes"), "t": (420, 134, "Tape machine", "12 machines"), "f": (620, 134, "Space", "reverb or delay"), "o": out}, ["ks", "st", "tf", "fo"], 276)
+    flow_picture("kometa", {"k": keys, "a": (290, 80, "Voice 1", "oscillator, filter"), "b": (290, 188, "Voice 2", "oscillator, filter"), "f": (556, 134, "Two delays", "then distortion"), "o": out}, ["ka", "kb", "af", "bf", "fo"], 276)
+    flow_picture("marea", {"k": keys, "a": (222, 134, "Five voices", "and six strings that ring"), "l": (420, 134, "Loop", "up to 4 seconds"), "f": (620, 134, "Room", "any size"), "o": out}, ["ka", "al", "lf", "fo"], 276)
+    flow_picture("prisma", {"k": keys, "a": (222, 134, "Five voices", "7 oscillators each"), "l": (420, 134, "Filter", "with envelope"), "f": (620, 134, "Echoes", "from side to side"), "o": out}, ["ka", "al", "lf", "fo"], 276)
+    flow_picture("velluto", {"k": keys, "a": (222, 80, "Layer 1", "3 oscillators, ladder"), "b": (222, 188, "Layer 2", "3 oscillators, ladder"), "r": (420, 134, "Ring modulator", "off, soft, wild"), "f": (620, 134, "Ensemble", "then a room"), "o": out}, ["ka", "kb", "ar", "br", "rf", "fo"], 276)
+
+
 def main():
     for old in OUT.glob("*.svg"):
         old.unlink()
-    for f in FW:
+    for f in INFO:
         assert set(LABELS[f]) == set(PANEL), set(PANEL) ^ set(LABELS[f])
         w, h, b = panel(f, "What each control does", LABELS[f])
-        save(f"panel-{f}", w, h, b, f"{FW[f][0]} panel: what each control does")
+        save(f"panel-{f}", w, h, b, f"{INFO[f][0]} panel: what each control does")
     for name, (f, heading, knobs, cables, *rest) in PATCHES.items():
-        if f in SYNTHS:
-            continue  # pictures come with the manual
         for a, z in cables:
             assert (a == "EXT" or PANEL[a][2] == "out") and PANEL[z][2] == "in", (name, a, z)
         w, h, b = panel(f, heading, None, knobs, cables, rest[0] if rest else (), rest[1] if len(rest) > 1 else None)
-        save(f"patch-{name}", w, h, b, f"{FW[f][0]} patch: {heading}")
+        save(f"patch-{name}", w, h, b, f"{INFO[f][0]} patch: {heading}")
     pads_picture("plus", [("Tap", [1], [], "Reverse point on that step"), ("Hold 0.3 s", [1], [], "Select page 2 (steps 5 to 8)"),
                           ("Hold, add another", [1], [0], "Second layer of page 2: repeats,|chance and length"), ("Hold all four, 3 s", [0, 1, 2, 3], [], "Reset both sequences")])
     pads_picture("drone", [("Tap", [1], [], "Fade note 2 of both chords in or out"), ("Hold", [1], [], "Swell: note 2 grows louder while held")])
@@ -510,6 +536,7 @@ def main():
                             "f": (620, 134, "Effects", "delay or dirty reverb"), "o": (818, 134, "Audio out", "volume wheel")}, ["cd", "cb", "dk", "bl", "kf", "lf", "fo"], 276)
     flow_picture("turing", {"c": (24, 134, "Clock", "own, or STEP in"), "a": (220, 80, "Loop 1", "2 to 16 bits"), "b": (220, 188, "Loop 2", "half speed"), "v": (420, 80, "Voice 1", "+ USB MIDI ch 1"), "u": (420, 188, "Voice 2", "+ USB MIDI ch 2"),
                             "f": (620, 134, "Effects", "delay or reverb"), "o": (818, 134, "Audio out", "volume wheel")}, ["ca", "cb", "av", "bu", "vf", "uf", "fo"], 276)
+    synth_pictures()
     lfo_picture(); cable_picture(); density_picture(); register_picture(); back_picture(); choose_picture(); banner()
     export()
     print(len(list(OUT.glob("*.svg"))), "pictures")

@@ -60,4 +60,4 @@ Value = first pin + 2 x second pin, for both switches: top = 1, middle = 3, bott
 | 1024-1103 | Techno |
 | 1536-1607 | Turing |
 
-Each area holds two copies, written in turn, so losing power while saving keeps the older one. New firmwares start at 2048.
+Each area holds two copies, written in turn, so losing power while saving keeps the older one. New firmwares start at 2048. Saudade, Kometa, Marea, Prisma and Velluto save nothing.

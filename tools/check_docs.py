@@ -33,13 +33,14 @@ for fw, video in re.findall(r'(\w+): \["([\w-]{11})", "\d+:\d+"\]', (root / "web
             bad.append(f"{p.relative_to(root)}: video of {fw} missing or different")
 # the pads that start each firmware: select.h decides, panel.json (website), README picture and manuals must agree
 import json
-panel = json.loads((root / "docs/images/panel.json").read_text())["firmwares"]
-pads = {n.lower(): int(b, 2) for n, b in re.findall(r'\{\d+, "(\w+)", 0b(\d+)\}', (root / "firmware/lib/pluto/src/select.h").read_text())}
-if set(pads) != set(panel):
+panel = json.loads((root / "docs/images/panel.json").read_text())
+starts = {f: [d["pad"]] for f, d in panel["firmwares"].items()} | {f: d["pads"] for f, d in panel["synths"].items()}
+pads = {n.lower(): [p + 1 for p in range(4) if int(b, 2) >> p & 1] for n, b in re.findall(r'\{\d+, "(\w+)", 0b(\d+)\}', (root / "firmware/lib/pluto/src/select.h").read_text())}
+if set(pads) != set(starts):
     bad.append("select.h and panel.json list different firmwares")
-for fw, bits in pads.items():
-    pad = bits.bit_length()
-    if panel.get(fw, {}).get("pad") != pad or f"Hold **pad {pad}** while switching" not in (root / f"docs/manuals/{fw}.md").read_text():
-        bad.append(f"{fw}: pad {pad} in select.h, but not in panel.json or the manual")
+for fw, on in pads.items():
+    hold = "Hold **pad" + ("s " if len(on) > 1 else " ") + " and ".join(map(str, on)) + "** while switching"
+    if starts.get(fw) != on or hold not in (root / f"docs/manuals/{fw}.md").read_text():
+        bad.append(f"{fw}: pads {on} in select.h, but not in panel.json or the manual")
 print("\n".join(bad) or "docs ok")
 sys.exit(bool(bad))
