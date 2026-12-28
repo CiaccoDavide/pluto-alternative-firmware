@@ -41,6 +41,7 @@ struct Player {
   midi::Keys *keys;
   explicit Player(midi::Keys *k) : keys(k) {}
   float bend = 0, wheel = 0, pressure = 0, volume = 1, expression = 1; // bend in semitones
+  float touch[128] = {}, channel = 0; // aftertouch of single keys, and of the whole keyboard; `pressure` is the latest of both
   int program = -1;         // asked for since last looked at
   int cc = -1, ccValue = 0; // other controllers, one at a time
   bool stepping = false;    // keys only choose the notes; step() plays them
@@ -56,15 +57,15 @@ struct Player {
   void silence() { memset(waiting, 0, sizeof waiting); keys->panic(); stepNote = -1; }
   void take(const midi::Message &m) {
     messages++;
-    if (m.type == midi::ON) { waiting[m.a] = false; keys->on(m.a, m.b, !stepping); }
+    if (m.type == midi::ON) { waiting[m.a] = false; touch[m.a] = 0; keys->on(m.a, m.b, !stepping); }
     if (m.type == midi::OFF) {
       if (stepping && keys->pedal) waiting[m.a] = keys->isDown(m.a); // the pedal holds the chord that is stepped through
       else if (stepping) keys->lift(m.a);
       else lift(m.a);
     }
     if (m.type == midi::BEND) bend = ((m.b << 7 | m.a) - 8192) / 4096.0f;
-    if (m.type == midi::PRESSURE) pressure = m.a / 127.0f;
-    if (m.type == midi::KEY_PRESSURE) pressure = m.b / 127.0f;
+    if (m.type == midi::PRESSURE) pressure = channel = m.a / 127.0f;
+    if (m.type == midi::KEY_PRESSURE) pressure = touch[m.a] = m.b / 127.0f;
     if (m.type == midi::PROGRAM) program = m.a;
     if (m.type != midi::CONTROL) return;
     switch (m.a) {
@@ -72,7 +73,7 @@ struct Player {
       case 7: volume = m.b / 127.0f; break;
       case 11: expression = m.b / 127.0f; break;
       case 64: setPedal(m.b >= 64); break;
-      case 121: bend = wheel = pressure = 0; expression = 1; setPedal(false); break;
+      case 121: bend = wheel = pressure = channel = 0; memset(touch, 0, sizeof touch); expression = 1; setPedal(false); break;
       case 120: case 123: silence(); break;
       default: cc = m.a; ccValue = m.b;
     }

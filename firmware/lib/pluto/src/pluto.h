@@ -292,7 +292,7 @@ static void beginAudio() { // last step of setup(), once everything the audio co
 static uint32_t loops = 0;
 static void (*statusHook)() = nullptr; // the all-in-one firmware adds a line
 #ifdef MUTED
-static void (*restartHook)(int) = nullptr; // keys A-H: start another firmware
+static void (*restartHook)(int) = nullptr; // keys A-I: start another firmware
 #endif
 // s = status, t = muted self-test for 0.8 s, T = for 4 s. `extra` prints what is specific to the firmware.
 static void serialCommands(const char *name, void (*extra)()) {
@@ -304,7 +304,7 @@ static void serialCommands(const char *name, void (*extra)()) {
 #ifdef MUTED // 1-4 tap a pad, 5-8 hold it for 1.5 s, 9 presses pads 1+2, 0 presses pads 3+4
   if (c >= '1' && c <= '8') { fakePads = 1 << ((c - '1') & 3); fakeUntil = millis() + (c >= '5' ? 1500 : 100); }
   if (c == 'm') fakeMode = (fakeMode + 1) % 3;
-  if (c >= 'A' && c <= 'H' && restartHook) restartHook(c - 'A');
+  if (c >= 'A' && c <= 'I' && restartHook) restartHook(c - 'A');
   if (c == '9' || c == '0') { fakePads = c == '9' ? 3 : 12; fakeUntil = millis() + 100; }
 #endif
   if (c != 's') return;

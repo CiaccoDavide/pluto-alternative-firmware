@@ -3,6 +3,7 @@
 #pragma once
 #include "dsp.h"
 #include "midi.h"
+#include "room.h"
 
 namespace marea {
 inline float soft(float x) { return x / sqrtf(1 + x * x); }
@@ -114,7 +115,7 @@ struct Voice {
   uint32_t seen = 0;
 };
 
-struct Memory { static constexpr int LOOP = 88200; int16_t loop[2][LOOP]; int16_t room[2][8192]; float line[midi::Keys::VOICES + 6][String::N]; }; // 4 s at half the sample rate
+struct Memory { static constexpr int LOOP = 88200; int16_t loop[2][LOOP]; int16_t room[4][4096]; float line[midi::Keys::VOICES + 6][String::N]; }; // 4 s at half the sample rate
 
 struct Instrument {
   static constexpr int STEP = 32;
@@ -132,10 +133,10 @@ struct Instrument {
   uint32_t wanderIn = 0;
   float frozen = 0; // 0..1
   // the room
-  int rw = 0;
-  float roomLp[2] = {}, roomMix = 0;
+  Room<4096> space;
+  float roomMix = 0;
 
-  explicit Instrument(Memory *mem) : m(mem) {
+  explicit Instrument(Memory *mem) : m(mem), space(mem->room) {
     for (int i = 0; i < midi::Keys::VOICES + 6; i++) (i < 6 ? sister[i] : voice[i - 6].string).d = mem->line[i];
     for (int i = 0; i < midi::Keys::VOICES; i++) { voice[i].rng.s += i * 7919; voice[i].pan = 0.5f + 0.32f * (i & 1 ? 1 : -1) * ((i + 1) / 2) / 2.0f; }
   }
@@ -307,21 +308,13 @@ struct Instrument {
   // TIME and INTENSITY: a room of any size around everything.
   void room(float *left, float *right, int n) {
     float k = clamp(play.intensity, 0, 1), scale = 0.25f + 0.75f * clamp(play.time, 0, 1), fb = 0.35f + 0.6f * k;
-    static const int TAPS[2][4] = {{1117, 2371, 4153, 7681}, {1303, 2657, 4519, 7207}};
-    int t[2][4];
-    for (int c = 0; c < 2; c++) for (int j = 0; j < 4; j++) t[c][j] = (int)(TAPS[c][j] * scale);
+    static const int LENGTH[4] = {1117, 1789, 2657, 3911};
+    int length[4];
+    for (int j = 0; j < 4; j++) length[j] = (int)(LENGTH[j] * scale);
     for (int i = 0; i < n; i++) {
       roomMix += 0.001f * (k - roomMix);
       float in[2] = {left[i], right[i]}, y[2];
-      for (int c = 0; c < 2; c++) {
-        float s = 0;
-        for (int j = 0; j < 4; j++) s += m->room[(c + j) & 1][(rw - t[c][j]) & 8191] * (j == 1 || j == 2 ? -1 : 1);
-        y[c] = s * (0.5f / 26000);
-        roomLp[c] += 0.4f * (y[c] - roomLp[c]);
-      }
-      m->room[0][rw] = (int16_t)(soft(in[0] * 0.5f + roomLp[1] * fb) * 26000);
-      m->room[1][rw] = (int16_t)(soft(in[1] * 0.5f - roomLp[0] * fb) * 26000);
-      rw = (rw + 1) & 8191;
+      space.tick(in[0], in[1], length, fb, 0.45f, y[0], y[1]);
       for (int c = 0; c < 2; c++) {
         float v = in[c] * (1 - 0.3f * roomMix) + y[c] * roomMix * 1.3f, o = v - dcIn[c] + 0.9985f * dcOut[c];
         dcIn[c] = v;
