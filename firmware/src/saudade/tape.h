@@ -134,7 +134,7 @@ struct Tape {
         R[i] += add[1] * mixFreeze * 1.2f;
       }
     } else mixFreeze = 0;
-    if (!freeze) for (int i = 0; i < BLOCK; i++) {
+    if (!freeze && mixFreeze == 0) for (int i = 0; i < BLOCK; i++) { // not while the frozen sound still fades
       for (int c = 0; c < 2; c++) mem->loop[c][w] = (int16_t)(clamp(ch[c][i], -2.7f, 2.7f) * 12000);
       if (++w == FROZEN) w = 0;
     }
