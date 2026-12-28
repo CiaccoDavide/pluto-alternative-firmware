@@ -1,7 +1,7 @@
 // Draws one frame. Same colours, shapes and layout as docs/images/generate.py.
 import { createCanvas } from "@napi-rs/canvas";
 import { LIGHTS } from "../web/src/sim.js";
-import { FPS, ease, panel, info, num } from "./timeline.mjs";
+import { FPS, ease, panel, info, everything, num } from "./timeline.mjs";
 import { ROWS, PER_SECOND, LOW, HIGH } from "./spectrogram.mjs";
 export const W = 1920, H = 1080;
 export const C = { bg: "#151821", cell: "#1d2130", line: "#343a4f", text: "#f2f4fa", soft: "#99a1b8", amber: "#ffc857", dark: "#0c0e14", off: "#2b3044" };
@@ -27,10 +27,15 @@ export function chunks(b) { return b.chunks ??= (() => { const s = b.say.match(/
 
 export class Film {
   constructor(tl, rec, spec, mode) { // mode: "voice" or "text"
-    Object.assign(this, { tl, rec, spec, mode, fw: tl.fw, colour: info[tl.fw].colour, title: info[tl.fw].title, labels: info[tl.fw].labels, played: !!panel.synths[tl.fw] });
+    Object.assign(this, { tl, rec, spec, mode, bases: {} });
     this.canvas = createCanvas(W, H); this.g = this.canvas.getContext("2d");
-    this.camera = this.cameraPath(); this.base = this.panelBase(2.4); this.sheet = this.spectrumSheet();
+    this.camera = this.cameraPath(); this.use(tl.fw); this.sheet = this.spectrumSheet();
     this.checkLayout();
+  }
+  fwAt(i) { const f = this.rec.frames[Math.min(i, this.rec.frames.length - 1)], b = this.tl.beats[f.beat]; return b.live ? (everything[f.runs] ? f.runs : this.tl.fw) : b.fw ?? this.tl.fw; }
+  use(fw) { // the firmware in the picture
+    if (fw === this.fw) return;
+    Object.assign(this, { fw, colour: info[fw].colour, title: info[fw].title, labels: info[fw].labels, played: !!panel.synths[fw] }); this.base = this.bases[fw] ??= this.panelBase(2.4);
   }
   // ---------------------------------------------------------------- camera: glide towards the controls in focus
   cameraPath() {
@@ -81,6 +86,10 @@ export class Film {
     if (cam.dim > 0.01) for (const id in panel.controls) if (!(b.focus ?? []).includes(id)) { const { x, y } = cell(id); alpha(g, cam.dim * 0.62, () => rect(g, x + 1, y + 1, CW - 2, CH - 2, "#11141c", 8)); }
     if (cam.dim > 0.01) for (const id of b.focus ?? []) { const { x, y } = cell(id); alpha(g, cam.dim, () => rect(g, x + 2, y + 2, CW - 4, CH - 4, null, 8, this.colour, 2)); }
     for (const c of f.cables) this.cable(c, i / FPS);
+    if (b.side?.kind === "choose") { // is Pluto on?
+      if (!f.on) alpha(g, 0.55, () => rect(g, 0, 0, PW, PH, "#0a0b10", 14));
+      rect(g, PW / 2 - 62, 16, 124, 32, f.on ? "#5ad1a0" : C.off, 16); text(g, f.on ? "ON" : "SWITCHED OFF", PW / 2, 37, f.on ? 16 : 13, f.on ? C.bg : C.text, "center", 700);
+    }
     g.restore(); rect(g, VIEW.x, VIEW.y, VIEW.w, VIEW.h, null, 14, C.line, 1.5);
   }
   cable({ o, i, t, n }, now) {
@@ -94,14 +103,14 @@ export class Film {
   }
   // ---------------------------------------------------------------- spectrogram
   spectrumSheet() { // the whole film as tiles of up to 4096 columns
-    const cols = this.spec.length / ROWS, tiles = [], rgb = [1, 3, 5].map((k) => parseInt(this.colour.slice(k, k + 2), 16));
+    const cols = this.spec.length / ROWS, tiles = [], colours = {}, of = (c) => (colours[c] ??= [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
     for (let c0 = 0; c0 < cols; c0 += 4096) {
       const w = Math.min(4096, cols - c0), c = createCanvas(w, ROWS), g = c.getContext("2d"), im = g.createImageData(w, ROWS);
-      for (let x = 0; x < w; x++) for (let r = 0; r < ROWS; r++) {
+      for (let x = 0; x < w; x++) { const rgb = of(info[this.fwAt(Math.floor((c0 + x) / PER_SECOND * FPS))].colour); for (let r = 0; r < ROWS; r++) {
         const v = this.spec[(c0 + x) * ROWS + r] / 255, o = 4 * ((ROWS - 1 - r) * w + x), a = Math.min(1, v * 1.5), z = Math.max(0, (v - 0.62) / 0.38); // dark -> colour -> white
         for (let k = 0; k < 3; k++) im.data[o + k] = [12, 14, 20][k] * (1 - a) + (rgb[k] * (1 - z) + 255 * z) * a;
         im.data[o + 3] = 255;
-      }
+      } }
       g.putImageData(im, 0, 0); tiles.push(c);
     }
     return tiles;
@@ -132,12 +141,12 @@ export class Film {
   // ---------------------------------------------------------------- one frame
   frame(i) {
     const g = this.g, f = this.rec.frames[i], b = this.tl.beats[f.beat], demo = b.demo && f.t >= b.talk ? ease(Math.min((f.t - b.talk) / 0.3, (b.len - f.t) / 0.2)) : 0;
-    g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    this.use(this.fwAt(i)); g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
     if (b.full) { FULL[b.full](this, g, i, f, b); if (b.full !== "title") this.header(i, f, b); this.caption(f, b); }
     else {
       this.header(i, f, b); this.drawPanel(i);
       rect(g, SIDE.x, SIDE.y, SIDE.w, SIDE.h, C.cell, 14, this.colour, 2);
-      if (b.side) { g.save(); g.beginPath(); g.roundRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h, 14); g.clip(); text(g, b.side.title, SIDE.x + 28, SIDE.y + 50, 28, this.colour, "left", 700); KIND[b.side.kind](this, g, SIDE.x + 28, SIDE.y + 80, SIDE.w - 56, SIDE.h - 108 - (this.played ? 104 : 0), i, f, b); if (this.played) keyboard(this, g, SIDE.x + 20, SIDE.y + SIDE.h - 100, SIDE.w - 40, 80, f); g.restore(); }
+      if (b.side) { const keys = this.played && b.side.kind !== "choose"; g.save(); g.beginPath(); g.roundRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h, 14); g.clip(); text(g, b.side.title, SIDE.x + 28, SIDE.y + 50, 28, this.colour, "left", 700); KIND[b.side.kind](this, g, SIDE.x + 28, SIDE.y + 80, SIDE.w - 56, SIDE.h - 108 - (keys ? 104 : 0), i, f, b); if (keys) keyboard(this, g, SIDE.x + 20, SIDE.y + SIDE.h - 100, SIDE.w - 40, 80, f); g.restore(); }
       this.caption(f, b);
     }
     this.drawSpectrum(i, demo);
@@ -147,7 +156,12 @@ export class Film {
 }
 
 // ------------------------------------------------------------------ icons of the banner, moving
+export const padsOf = (fw) => everything[fw].pads ?? [everything[fw].pad];
 export function icon(g, fw, x, y, w, h, t, col) {
+  if (fw === "overview") { // the four pads, choosing one firmware after the other
+    const list = Object.keys(everything), k = list[Math.floor(t / 1.1) % list.length], on = t % 1.1 < 0.85, q = Math.min(w / 4.4, h * 0.6);
+    for (let n = 0; n < 4; n++) { const lit = on && padsOf(k).includes(n + 1); rect(g, x + n * q * 1.12, y + (h - q) / 2, q, q, lit ? everything[k].colour : C.off, q * 0.2, C.line, 2); text(g, String(n + 1), x + n * q * 1.12 + q / 2, y + h / 2 + q * 0.13, q * 0.36, lit ? C.bg : C.soft, "center", 700); }
+  }
   if (fw === "drone") for (const [k, c, sw] of [[0, col, 5], [0.35, WIRE[1], 3.5]]) line(g, Array.from({ length: 90 }, (_, n) => [x + w * n / 89, y + h / 2 - h / 2 * Math.sin(2 * Math.PI * (1.5 * n / 89 + k - t * 0.18))]), c, sw);
   if (fw === "saudade") { // two reels, the tape between them
     const r = Math.min(h * 0.46, w * 0.2), y0 = y + h / 2 - h * 0.04, a = x + w * 0.24, b = x + w * 0.76; line(g, [[a - r, y0], [a - r * 0.4, y + h], [b + r * 0.4, y + h], [b + r, y0]], WIRE[1], 3);
@@ -173,11 +187,11 @@ export function icon(g, fw, x, y, w, h, t, col) {
 }
 const FULL = {
   title(S, g, i, f, b) {
-    const t = f.t, a = S.played ? info : panel.firmwares, show = (d) => ease((t - d) / 0.6);
-    alpha(g, show(0.2), () => { text(g, S.title, 120, 310, 150, S.colour, "left", 700); text(g, b.line, 126, 395, 42, C.text); text(g, "An unofficial firmware for the Modern Sounds Pluto synthesizer", 126, 452, 28, C.soft); });
+    const t = f.t, whole = S.fw === "overview", a = S.played || whole ? everything : panel.firmwares, show = (d) => ease((t - d) / 0.6);
+    alpha(g, show(0.2), () => { text(g, S.title, 120, 310, 150, S.colour, "left", 700); text(g, b.line, 126, 395, 42, C.text); text(g, whole ? "Unofficial firmwares for the Modern Sounds Pluto synthesizer" : "An unofficial firmware for the Modern Sounds Pluto synthesizer", 126, 452, 28, C.soft); });
     alpha(g, show(0.5), () => icon(g, S.fw, 1200, 190, 600, 270, t, S.colour));
     const every = 1712 / Object.keys(a).length, wide = every - 24;
-    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + every * n, on = k === S.fw; rect(g, x, 560, wide, 200, C.cell, 16, on ? a[k].colour : C.line, on ? 4 : 1.5); text(g, a[k].title, x + 28, 612, every < 200 ? 25 : 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, wide - 56, 86, t, a[k].colour)); }));
+    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + every * n, on = whole || k === S.fw; rect(g, x, 560, wide, 200, C.cell, 16, on ? a[k].colour : C.line, on && !whole ? 4 : 1.5); text(g, a[k].title, x + 28, 612, every < 200 ? 25 : 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, wide - 56, 86, t, a[k].colour)); }));
   },
   card(S, g, i, f, b) { // a heading and up to five lines that appear in turn
     const col = b.card.warn ? C.amber : S.colour, n = b.card.lines.length;
@@ -206,6 +220,13 @@ export const KIND = {
       if (k !== 1) line(g, Array.from({ length: 100 }, (_, n) => [x + 8 + (w - 16) * n / 99, cy + 46 + (hh - 20) * (1 - wave(n / 99))]), col, 4);
       else { let e = 0; const pts = []; const N = 72; for (let n = 0; n < N; n++) { e += 0.1 + 0.8 * wave(n / N); const on = e >= 1; if (on) e -= 1; const py = cy + (on ? 50 : 36 + hh - 14), x0 = x + 8 + (w - 16) * n / N; pts.push([x0, py], [x0 + (w - 16) / N, py]); } line(g, pts, col, 2.2); } });
   },
+};
+KIND.choose = (S, g, x, y, w, h, i, f, b) => { // which pads start which firmware; the row that is held or runs lights up
+  const list = Object.keys(everything), rh = h / list.length, held = f.pads.flatMap((p, k) => (p ? [k + 1] : [])).join();
+  list.forEach((k, n) => { const now = f.runs === "select" ? padsOf(k).join() === held : f.runs === k, cy = y + n * rh, { title, colour } = everything[k], q = 34;
+    if (now) rect(g, x - 12, cy, w + 24, rh - 6, tint(colour, 0.28), 12, colour, 2);
+    for (let p = 0; p < 4; p++) { const lit = padsOf(k).includes(p + 1); rect(g, x + p * (q + 6), cy + (rh - 6 - q) / 2, q, q, lit ? colour : C.off, 7); text(g, String(p + 1), x + p * (q + 6) + q / 2, cy + (rh - 6) / 2 + 7, 18, lit ? C.bg : C.soft, "center", 700); }
+    text(g, title, x + 184, cy + (rh - 6) / 2 + 9, 26, now ? colour : C.text, "left", 700); });
 };
 export const moonValues = (f) => num(f, /moons ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)/);
 

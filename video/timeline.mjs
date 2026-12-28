@@ -5,7 +5,9 @@ import { speak, quiet, VOICE_RATE } from "./voice.mjs";
 export const RATE = 44100, FPS = 30, STEP = RATE / FPS;
 const at = (p) => new URL(p, import.meta.url);
 export const panel = JSON.parse(readFileSync(at("../docs/images/panel.json")));
-export const info = { ...panel.firmwares, ...panel.synths };
+export const everything = { ...panel.firmwares, ...panel.synths }; // the nine firmwares
+const blank = Object.fromEntries(Object.keys(panel.controls).map((k) => [k, ""]));
+export const info = { ...everything, overview: { title: "NINE IN ONE", colour: "#ffc857", labels: blank, patches: [] } }; // a Pluto before a firmware is chosen
 const wasm = {};
 export const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 
@@ -13,12 +15,14 @@ export const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 //         demo: seconds, play: [[time after the speech, action]], check(state) }
 // Played over MIDI: a song is {len, notes: [[time, note, seconds, velocity], ...]} and repeats; set it in film.song, setup.song or beat.song (null = nobody plays)
 // Actions: {keys: [notes], for: s, vel} {midi: [status, a, b]} {song}
+// In a film about several firmwares a beat names its own: {fw, base}. With setup.off Pluto is off; {power: {hold: [pads], for: s}} switches on the
+// all-in-one firmware with those pads held, {off: true} switches it off. It keeps its memory during a beat. `live`: the picture follows what runs.
 // Actions: {knob: {ID: value}, over: s} {plug: [out, in]} {unplug: in} {pad: n or [n], for: s} {sw: [voice, position]} {outside: [input, hz]}
 export async function plan(film, voice) {
   const beats = []; let t = 0;
   for (const ch of film.chapters) for (const b of ch.beats) if (b.patch) { // exactly the patch printed in the manual, on top of the settings of the film
-    const p = info[film.fw].patches.find((q) => q.id === b.patch); if (!p) throw new Error("no patch " + b.patch);
-    b.setup = { ...b.setup, knobs: { ...film.base, ...b.setup?.knobs, ...p.knobs }, cables: p.cables.filter((c) => c[0] !== "EXT") };
+    const p = info[b.fw ?? film.fw].patches.find((q) => q.id === b.patch); if (!p) throw new Error("no patch " + b.patch);
+    b.setup = { ...b.setup, knobs: { ...(b.base ?? film.base), ...b.setup?.knobs, ...p.knobs }, cables: p.cables.filter((c) => c[0] !== "EXT") };
     b.side ??= { kind: "points", title: p.name, lines: b.lines }; b.focus ??= [...new Set([...p.cables.flat().filter((c) => c !== "EXT"), ...p.pads, ...Object.keys(p.knobs)])]; b.zoom ??= false;
   }
   for (const [ci, ch] of film.chapters.entries()) {
@@ -39,11 +43,12 @@ export async function plan(film, voice) {
 }
 
 export function record(tl) {
-  const { fw, beats } = tl, n = Math.round(tl.length * FPS), total = n * STEP;
+  const { beats } = tl, n = Math.round(tl.length * FPS), total = n * STEP;
   const left = new Float32Array(total), right = new Float32Array(total), frames = [], failures = [], midi = [];
-  wasm[fw] ??= new WebAssembly.Module(readFileSync(at(`../web/build/${fw}.wasm`)));
-  let s, st, rest = [], moves = [], log = "", gates = 0;
+  const load = (fw) => (wasm[fw] ??= new WebAssembly.Module(readFileSync(at(`../web/build/${fw}.wasm`))));
+  let s, st, rest = [], moves = [], log = "", gates = 0, memory, here = 0;
   const pull = (count, l, r, o) => { // samples from the simulator, across its blocks of 128
+    if (!s) return; // off
     for (let i = 0; i < count; i++) {
       if (!rest.length) { const b = s.block(); rest = [b.slice(), 0]; gates |= s.x.sim_jacks(); }
       const [b, k] = rest; if (l) { l[o + i] = b[k] / 32768; r[o + i] = b[128 + k] / 32768; }
@@ -60,6 +65,13 @@ export function record(tl) {
     if (a.keys) for (const n of a.keys) press(n, a.for ?? 1, a.vel ?? 90, now);
     if (a.midi) s.midi(...a.midi);
     if (a.song !== undefined) setSong(a.song, now);
+    if (a.off) { memory = s.eeprom().slice(); s = null; log = ""; st.held.clear(); st.song = null; const z = here * STEP; for (let i = 1; i <= 1323 && i <= z; i++) { left[z - i] *= (i - 1) / 1323; right[z - i] *= (i - 1) / 1323; } } // no click
+    if (a.power) {
+      s = new Sim(load("all")); rest = []; log = ""; if (memory) s.eeprom().set(memory);
+      for (const p of a.power.hold ?? []) st.hold[p - 1] = now + (a.power.for ?? 1.1);
+      for (const k in KNOBS) s.knob(k, st.knobs[k]);
+      st.sw.forEach((v, i) => s.switch(i, v)); wire(now); st.hold.forEach((h, i) => s.pad(i, h > now)); s.start(a.power.seed ?? 7);
+    }
     if (a.outside) { if (a.outside[1]) s.outside.set(...a.outside); else s.outside.delete(a.outside[0]); }
   };
   const off = (n) => { s.midi(0x80, n); st.held.delete(n); };
@@ -71,31 +83,32 @@ export function record(tl) {
     const { len, notes } = st.song, a = st.songTo, b = now - st.songAt; st.songTo = b;
     for (const [t, n, d, v = 80] of notes) if (Math.floor((b - t) / len) > Math.floor((a - t) / len) && b >= t) press(n, d, v, now);
   };
-  const wire = (now) => s.cables(st.cables.filter((c) => c.o !== "EXT" && now - c.t >= 0.6).map((c) => [c.o, c.i]));
-  const start = ({ knobs = {}, cables = [], switches = tl.switches ?? [0, 0], seed = 7, before = 1.5, eeprom, volume = 0.8 }) => {
-    const old = s?.eeprom().slice(); s = new Sim(wasm[fw]); rest = []; moves = [];
-    if (eeprom === "keep" && old) s.eeprom().set(old);
+  const wire = (now) => s?.cables(st.cables.filter((c) => c.o !== "EXT" && now - c.t >= 0.6).map((c) => [c.o, c.i]));
+  const start = ({ off: dark, knobs = {}, cables = [], switches = tl.switches ?? [0, 0], seed = 7, before = 1.5, eeprom, volume = 0.8 }, fw) => {
+    const old = s?.eeprom().slice(); s = dark ? null : new Sim(load(fw)); rest = []; moves = [];
+    if (s && eeprom === "keep" && old) s.eeprom().set(old);
     st = { knobs: Object.fromEntries(Object.keys(KNOBS).map((k) => [k, k === "VOLUME" ? volume : knobs[k] ?? 0.5])), cables: cables.map(([o, i], n) => ({ o, i, t: -9, n })), wire: cables.length, sw: [...switches], hold: [0, 0, 0, 0], held: new Map(), song: null, songAt: 0, songTo: 0 };
+    if (dark) { memory = undefined; log = ""; return; }
     for (const k in KNOBS) s.knob(k, st.knobs[k]);
     switches.forEach((v, i) => s.switch(i, v)); wire(0); s.start(seed);
     pull(Math.round(before * RATE)); s.lights(); s.text(); s.notes(); // audible state is reached before the scene starts
   };
   for (const [bi, b] of beats.entries()) {
     const first = Math.round(b.at * FPS), count = Math.round(b.len * FPS);
-    if (b.setup || !s) { start(b.setup ?? {}); if (tl.song) setSong(b.setup?.song === undefined ? tl.song : b.setup.song, first / FPS); }
+    if (b.setup || !s) { start(b.setup ?? {}, b.setup?.sound ?? b.fw ?? tl.fw); if (tl.song) setSong(b.setup?.song === undefined ? tl.song : b.setup.song, first / FPS); }
     if (b.song !== undefined) setSong(b.song, first / FPS);
     const midi0 = midi.length;
     const todo = [...(b.do ?? []).map(([t, a]) => [t, a]), ...(b.play ?? []).map(([t, a]) => [b.talk + t, a])].sort((x, y) => x[0] - y[0]);
     for (let f = first; f < first + count; f++) {
       const t = f / FPS - b.at, now = f / FPS;
-      while (todo.length && todo[0][0] <= t + 1e-6) act(todo.shift()[1], now);
+      here = f; while (todo.length && todo[0][0] <= t + 1e-6) act(todo.shift()[1], now);
       if (tl.song) sing(now);
-      for (const m of moves) { st.knobs[m.k] = m.from + (m.to - m.from) * ease((now - m.t) / m.over); s.knob(m.k, st.knobs[m.k]); }
+      for (const m of moves) { st.knobs[m.k] = m.from + (m.to - m.from) * ease((now - m.t) / m.over); s?.knob(m.k, st.knobs[m.k]); }
       moves = moves.filter((m) => now - m.t < m.over + 0.1);
-      const pads = st.hold.map((h) => h > now); pads.forEach((p, i) => s.pad(i, p)); wire(now);
-      s.text(); s.key("s"); gates = 0; pull(STEP, left, right, f * STEP); log = s.text() || log;
-      const mb = s.notes(); for (let i = 0; i + 2 < mb.length; i += 3) midi.push([now, mb[i], mb[i + 1], mb[i + 2]]);
-      frames.push({ beat: bi, t, knobs: { ...st.knobs }, cables: st.cables.slice(), sw: [...st.sw], pads, lights: Float32Array.from(s.lights()), log, gates, keys: [...st.held.keys()] });
+      const pads = st.hold.map((h) => h > now); pads.forEach((p, i) => s?.pad(i, p)); if (s) wire(now);
+      if (s) { s.text(); s.key("s"); } gates = 0; pull(STEP, left, right, f * STEP); log = s?.text() || log;
+      const mb = s?.notes() ?? []; for (let i = 0; i + 2 < mb.length; i += 3) midi.push([now, mb[i], mb[i + 1], mb[i + 2]]);
+      frames.push({ beat: bi, t, knobs: { ...st.knobs }, cables: st.cables.slice(), sw: [...st.sw], pads, lights: s ? Float32Array.from(s.lights()) : new Float32Array(28), on: !!s, runs: s && log.match(/^(\w+) gates/m)?.[1].toLowerCase(), log, gates, keys: [...st.held.keys()] });
     }
     if (todo.length) failures.push(`beat ${bi} (${b.say?.slice(0, 40)}): ${todo.length} actions after its end`);
     if (/bad [1-9]/.test(log)) failures.push(`beat ${bi}: bad samples`);
