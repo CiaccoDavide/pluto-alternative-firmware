@@ -16,6 +16,7 @@ const ABOUT = {
   marea: ["Strings, glass and metal, washed into a fading loop.", "Strings and a fading loop"],
   prisma: ["Seven oscillators that bloom from one key into a chord.", "Supersaw that blooms"],
   velluto: ["A vintage polysynth that ages.", "Vintage polysynth"],
+  orbita: ["144 pure tones that orbit the notes you hold, and remember your favourites.", "Sound with gravity"],
 };
 const VIDEO = { plus: ["Dui_tymRA_c", "10:40"], drone: ["2Y9rk46js5k", "9:31"], techno: ["dHySIKq7m5o", "10:43"], turing: ["Y7BELk4QGOI", "10:50"] }; // only linked: an embedded player would bring trackers
 const all = { ...data.firmwares, ...data.synths }, list = Object.keys(all), pads = (f) => (all[f].pads ?? [all[f].pad]).join(" and "), hold = (f) => `pad${all[f].pads ? "s" : ""} ${pads(f)}`;
@@ -38,8 +39,8 @@ const cards = (some) => `<div class="cards">${some.map((f) => `<section class="c
 const home = `<img class="banner" src="banner.svg" alt="Alternative firmwares for Pluto" width="1200" height="410">
 <h1>Play them here, then put one on your Pluto</h1>
 <p>Each simulator runs the same firmware code as the synthesizer, in your browser. Turn knobs, patch cables, press pads, play the keys.</p>
-<p><b>One install contains all nine.</b> Hold one or two pads while switching Pluto on to choose. Without a pad, the last one used starts.</p>
-<img class="choose" src="choose.svg" alt="${list.map((f) => `${hold(f)}: ${all[f].title}`).join(", ")}" width="900" height="650">
+<p><b>One install contains all ten.</b> Hold one or two pads while switching Pluto on to choose. Without a pad, the last one used starts.</p>
+<img class="choose" src="choose.svg" alt="${list.map((f) => `${hold(f)}: ${all[f].title}`).join(", ")}" width="900" height="708">
 ${warning}
 <h2>One pad: they play by themselves</h2><p>Sequencers and drones, for knobs, pads and patch cables. No keyboard needed.</p>
 ${cards(Object.keys(data.firmwares))}
@@ -49,7 +50,7 @@ ${cards(Object.keys(data.synths))}
 <h2>How close is the simulator?</h2><p>The sound, sequencing, cables, lights and memory are the real code. Pad feel and headphone sound depend on the hardware, so they can differ.</p>`;
 const app = (f) => { const { title } = all[f], synth = f in data.synths; return `<h1>${title}</h1><p class="soft">${ABOUT[f][0]} <a href="${REPO}/blob/main/docs/manuals/${f}.md">Read the manual</a>${VIDEO[f] ? ` · ${watch(f, "Watch the video")}` : ""}</p>
 ${warning}
-<div class="row"><button id="power" class="main" type="button" aria-pressed="false">Switch on</button><label>Volume <input id="volume" type="range" min="0" max="100" value="45"></label><label>Outside clock <input id="clock" type="range" min="1" max="20" step="0.5" value="8"></label><button id="share" type="button">Share</button><button id="reset" type="button">Reset panel</button>${synth ? "" : `<button id="forget" type="button">Clear memory</button>`}<button id="install" type="button">Install on Pluto (beta)</button></div>
+<div class="row"><button id="power" class="main" type="button" aria-pressed="false">Switch on</button><label>Volume <input id="volume" type="range" min="0" max="100" value="45"></label><label>Outside clock <input id="clock" type="range" min="1" max="20" step="0.5" value="8"></label><button id="share" type="button">Share</button><button id="reset" type="button">Reset panel</button>${synth && f !== "orbita" ? "" : `<button id="forget" type="button">Clear memory</button>`}<button id="install" type="button">Install on Pluto (beta)</button></div>
 <div id="info" role="status"><b>Ready.</b> Press Switch on. Start with a low volume.</div>
 <div class="scroll" id="panel"></div>
 ${synth ? `<div id="keys" role="group" aria-label="Keyboard, three octaves. On a computer, play with the keys A to L"></div>
@@ -60,12 +61,12 @@ ${VIDEO[f] ? `<h2>Watch all features</h2><a class="video" href="https://youtu.be
 <dialog id="flash" aria-labelledby="flash-title"><h2 id="flash-title">Install on Pluto</h2>
 <p class="note"><b>Custom firmware, at your own risk.</b> A personal hobby project, not supported by Modern Sounds, without warranty or responsibility for damage. It is a beta: tested by simulation and on one Pluto${synth ? `. ${title} has not been played by hand yet` : ", and played by hand"}. If an install fails, press the program button briefly and try again: the installer in Pluto is in a separate chip, which a firmware cannot overwrite.</p>
 <ul><li>Only for Pluto units from <b>2023 or later</b>. Older ones have a different processor.</li><li>Turn the volume <b>down</b> before you start.</li><li><b>Press the program button briefly, never hold it.</b> Holding it for about 15 seconds can erase the whole memory.</li><li>Your original Pluto settings are kept.</li></ul>
-<p><b id="what">Loading…</b></p><p id="how">Contains all nine firmwares. <b>To play ${title}: hold ${hold(f)} while switching Pluto on</b>, until the light${synth ? "s above them blink" : " above it blinks"}. Next time it starts by itself.</p>
+<p><b id="what">Loading…</b></p><p id="how">Contains all ten firmwares. <b>To play ${title}: hold ${hold(f)} while switching Pluto on</b>, until the light${synth ? "s above them blink" : " above it blinks"}. Next time it starts by itself.</p>
 <div class="only-can"><p><label><input id="own" type="checkbox"> My Pluto is from 2023 or later, connected by USB and switched on</label></p>
 <ol><li><button id="mode" type="button" disabled>Start install mode</button><br><span class="soft">Choose Pluto (USB Serial) in the list. Not there? Press the program button briefly.</span></li><li><button id="connect" type="button" class="main" disabled>Choose Pluto and install</button><br><span class="soft">Choose the device in the list: there should be only one. Do not unplug Pluto until it is done.</span></li></ol></div>
 <p class="only-cannot note">This browser cannot install firmware. Use Chrome or Edge on a computer, or download the file and use <a href="https://www.pjrc.com/teensy/loader.html">Teensy Loader</a>.</p>
 <progress id="bar" max="1" value="0" hidden></progress><p id="flash-status" role="status"></p>
-<details><summary>Download, or go back to the original firmware</summary><p><a id="download" download>Download all nine in one .hex file</a><br><span class="soft">SHA-256: <code id="sum"></code></span></p><p><a id="download-one" download>Download only ${title}</a>, without choosing at start-up<br><span class="soft">SHA-256: <code id="sum-one"></code></span></p><p>To go back, download the official firmware from <a href="${STOCK}">Modern Sounds</a>, unzip it, choose the <code>.hex</code> file here, then follow the same two steps.</p><p><input id="other" type="file" accept=".hex" aria-label="Choose a .hex file"> <button id="use-own" type="button">Use the Pluto firmwares instead</button></p></details>
+<details><summary>Download, or go back to the original firmware</summary><p><a id="download" download>Download all ten in one .hex file</a><br><span class="soft">SHA-256: <code id="sum"></code></span></p><p><a id="download-one" download>Download only ${title}</a>, without choosing at start-up<br><span class="soft">SHA-256: <code id="sum-one"></code></span></p><p>To go back, download the official firmware from <a href="${STOCK}">Modern Sounds</a>, unzip it, choose the <code>.hex</code> file here, then follow the same two steps.</p><p><input id="other" type="file" accept=".hex" aria-label="Choose a .hex file"> <button id="use-own" type="button">Use the Pluto firmwares instead</button></p></details>
 <div class="row"><button id="close" type="button">Close</button></div></dialog>`; };
 
 rmSync(at(D), { recursive: true, force: true });
@@ -76,7 +77,7 @@ for (const f of ["banner.svg", "choose.svg", "panel.json", ...list.map((f) => `p
 cpSync(at("NOTICES.txt"), at(D + "notices.txt"));
 writeFileSync(at(D + "icon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#151821"/><circle cx="16" cy="16" r="9" fill="#0c0e14" stroke="#ff9f43" stroke-width="4"/><path d="M16 14V9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`);
 writeFileSync(at(D + ".nojekyll"), "");
-writeFileSync(at(D + "index.html"), page("./", "Pluto firmwares: try them in your browser", "Browser simulators for nine alternative firmwares for the Modern Sounds Pluto synthesizer.", "#ffc857", home));
+writeFileSync(at(D + "index.html"), page("./", "Pluto firmwares: try them in your browser", "Browser simulators for ten alternative firmwares for the Modern Sounds Pluto synthesizer.", "#ffc857", home));
 const manifest = {};
 for (const f of list) {
   mkdirSync(at(D + f));

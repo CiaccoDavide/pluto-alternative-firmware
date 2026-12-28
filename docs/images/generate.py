@@ -16,7 +16,7 @@ KNOB = {"o": "#ff9f43", "m": "#f0509f", "c": "#3fb8e8", "g": "#3fc380", "s": "#a
 CABLE = ["#ffc857", "#5ad1c8", "#ff7b72", "#b794f6", "#8bd450"]
 FW = {"plus": ("PLUTO+", "#ff9f43"), "drone": ("DRONE", "#7aa2ff"), "techno": ("TECHNO", "#ff5d73"), "turing": ("TURING", "#5ad1a0")}
 SYNTHS = {"saudade": ("SAUDADE", "#c58af9", [1, 2]), "kometa": ("KOMETA", "#ff8a4c", [1, 3]),
-          "marea": ("MAREA", "#4cc9d8", [1, 4]), "prisma": ("PRISMA", "#ff6ec7", [2, 3]), "velluto": ("VELLUTO", "#d9a05b", [2, 4])}  # played over MIDI: title, colour, pads that start it
+          "marea": ("MAREA", "#4cc9d8", [1, 4]), "prisma": ("PRISMA", "#ff6ec7", [2, 3]), "velluto": ("VELLUTO", "#d9a05b", [2, 4]), "orbita": ("ORBITA", "#b4dc5a", [3, 4])}  # played over MIDI: title, colour, pads that start it
 INFO = {**FW, **SYNTHS}
 FONT = "font-family='Helvetica Neue,Helvetica,Arial,sans-serif'"
 W, H, M, TOP = 118, 112, 24, 58
@@ -205,6 +205,13 @@ LABELS["velluto"] = {
     "A1": "cutoff", "A2": "resonance", "A3": "envelope|amount", "A4": "layer|balance", "B1": "attack", "B2": "decay", "B3": "sustain", "B4": "release",
     "MOD1": "cutoff", "MOD2": "wave", "P1": "unison", "P2": "glide", "P3": "fast|chorus", "P4": "needs|service", "VOICE1": "wave|(voices)", "VOICE2": "detune|(ring mod)", "SCALE": "age"}
 
+LABELS["orbita"] = {
+    "CLOCK": "moon speed", "SPREAD": "random / orbits", "WIDTH": "LFO shape", **{m: f"LFO {n}" for n, m in enumerate(MOONS, 1)},
+    "STEP1": "next held note", "INVERT": "no key held", "THRESHOLD": "hard note", "TOUCH": "key held", "LEVEL1": "volume",
+    "SHUFFLE": "tides", "STEP2": "collision", "DIR": "left / right", "LEVEL2": "pull", "INTENSITY": "room amount", "TIME": "room size",
+    "A1": "pull", "A2": "orbit", "A3": "light", "A4": "hollow", "B1": "swell", "B2": "escape", "B3": "cloud", "B4": "memory",
+    "MOD1": "light", "MOD2": "orbit", "P1": "big|bang", "P2": "black|hole", "P3": "weightless", "P4": "slow|time", "VOICE1": "matter|(orbits)", "VOICE2": "tides|(sharing)", "SCALE": "tuning"}
+
 # name: (firmware, heading, knobs, cables, pads, external source)
 PATCHES = {
     "plus-1": ("plus", "Two sequences", {"CLOCK": 11, "SPREAD": 2, "WIDTH": "N"}, [("CHARON", "STEP1"), ("STYX", "STEP2")]),
@@ -251,6 +258,11 @@ PATCHES = {
     "velluto-3": ("velluto", "Round bass", {"A1": 9, "A2": 11, "A3": 3, "A4": 10, "B1": "L", "B2": 11, "B3": 9, "B4": 8, "VOICE1": 11, "VOICE2": 1, "SCALE": 10, "TIME": 8, "INTENSITY": "L"}, [], ("P1",)),
     "velluto-4": ("velluto", "The moon plays your chord", {"A1": 11, "A2": 11, "A3": 2, "B1": "L", "B2": 11, "B3": 9, "B4": 11, "VOICE1": "N", "SCALE": 11, "CLOCK": 2, "TIME": 2, "INTENSITY": 1}, [("CHARON", "STEP1"), ("STYX", "DIR")]),
     "velluto-5": ("velluto", "Bells in an old tower", {"A1": 1, "A3": 1, "B1": "L", "B2": 1, "B3": 8, "B4": 2, "VOICE1": 9, "SCALE": 2, "CLOCK": 11, "TIME": 4, "INTENSITY": 10}, [("HYDRA", "LEVEL2")]),
+    "orbita-1": ("orbita", "Chords that fly", {"A1": 11, "A2": 10, "A3": "N", "A4": "N", "B1": 8, "B2": 10, "B3": 10, "B4": 9, "VOICE1": 3, "VOICE2": "L", "SCALE": "L", "TIME": 1, "INTENSITY": 10}, []),
+    "orbita-2": ("orbita", "Five moons, one ocean", {"A1": 1, "A2": 11, "A3": 1, "B1": 11, "B2": 1, "B3": 2, "VOICE1": "R", "VOICE2": 2, "CLOCK": 1, "SPREAD": "N", "TIME": 3, "INTENSITY": 1}, [("HYDRA", "MOD1")]),
+    "orbita-3": ("orbita", "One moon draws a melody", {"A1": 9, "A2": 9, "A3": "N", "B2": 9, "B3": 9, "VOICE1": 2, "CLOCK": 2, "TIME": 2, "INTENSITY": 11}, [("CHARON", "STEP1"), ("STYX", "DIR")]),
+    "orbita-4": ("orbita", "Bells collide", {"A1": 8, "A2": 11, "A3": 1, "A4": 3, "B1": "L", "B2": 1, "B3": 1, "VOICE1": 1, "SCALE": 3, "CLOCK": 1, "TIME": 3, "INTENSITY": "N"}, [("NIX", "STEP2")]),
+    "orbita-5": ("orbita", "What it remembers", {"A1": 1, "A2": 11, "A3": 11, "B1": 11, "B2": 11, "B3": 4, "B4": "R", "VOICE1": 3, "SCALE": "N", "TIME": 3, "INTENSITY": 1}, [("TOUCH", "SHUFFLE")]),
     "turing-5": ("turing", "Rhythm follows melody", {"SPREAD": 2}, [("HYDRA", "STEP2"), ("THRESHOLD", "SHUFFLE")]),
 }
 
@@ -277,7 +289,7 @@ def pads_picture(fw, rows):
 
 
 ABOUT = {"plus": "16-step sequencing", "drone": "two chords, smooth moons", "techno": "drums and acid bass", "turing": "melodies that mutate",
-         "saudade": "broken tape machine", "kometa": "two voices that fight", "marea": "strings, fading loop", "prisma": "supersaw that blooms", "velluto": "vintage polysynth"}
+         "saudade": "broken tape machine", "kometa": "two voices that fight", "marea": "strings, fading loop", "prisma": "supersaw that blooms", "velluto": "vintage polysynth", "orbita": "sound with gravity"}
 
 
 def start_pads(f):
@@ -448,13 +460,13 @@ def back_picture():
 
 def banner():
     w, h = 1200, 410
-    b = [text(60, 84, "Alternative firmwares for Pluto", 42, TEXT, "start", 700), text(60, 120, "Nine new instruments for the Modern Sounds Pluto synthesizer. Unofficial, open source.", 18, MUTED, "start")]
+    b = [text(60, 84, "Alternative firmwares for Pluto", 42, TEXT, "start", 700), text(60, 120, "Ten new instruments for the Modern Sounds Pluto synthesizer. Unofficial, open source.", 18, MUTED, "start")]
     for row, (group, y) in enumerate(((FW, 150), (SYNTHS, 272))):
         cw = (1080 - 16 * (len(group) - 1)) / len(group)
         for k, f in enumerate(group):
             x, c = round(60 + (cw + 16) * k, 1), INFO[f][1]
-            b.append(rect(x, y, round(cw, 1), 106, CELL, 12, c, 1.5) + text(x + 16, y + 31, INFO[f][0], 17, c, "start", 700) + text(x + 16, y + 90, ABOUT[f], 14, TEXT, "start"))
-            b.append(icon(f, round(x + cw - 100, 1), y + 14, 84, 44))
+            b.append(rect(x, y, round(cw, 1), 106, CELL, 12, c, 1.5) + text(x + 16, y + 31, INFO[f][0], 17, c, "start", 700) + text(x + 16, y + 90, ABOUT[f], 14 if len(group) < 5 else 13, TEXT, "start"))
+            b.append(icon(f, round(x + cw - 100, 1), y + 14, 84, 44) if len(group) < 5 else icon(f, round(x + cw - 64, 1), y + 38, 52, 32))
     save("banner", w, h, b, "Alternative firmwares for Pluto: " + ", ".join(v[0].capitalize() for v in INFO.values()))
 
 
@@ -480,6 +492,10 @@ def icon(f, x, y, w, h):
             cx, cy, r, q = x + w * (n % 3 + .5) / 3, y + h * (.24 if n < 3 else .76), h * .19, -1.57 + (.5, .7, .45, -.6, -.3, -.55)[n]
             out += circle(round(cx, 1), round(cy, 1), round(r, 1), BG, c if n < 3 else CABLE[0], 2.5) + f"<path d='M{cx:.1f} {cy:.1f}L{cx + r * .8 * math.cos(q):.1f} {cy + r * .8 * math.sin(q):.1f}' stroke='{TEXT}' stroke-width='2'/>"
         return out
+    if f == "orbita":  # a planet, two orbits and their tones
+        cx, cy = x + w / 2, y + h / 2
+        out = "".join(f"<ellipse cx='{cx:.1f}' cy='{cy:.1f}' rx='{w * a:.1f}' ry='{h * b:.1f}' transform='rotate({q} {cx:.1f} {cy:.1f})' fill='none' stroke='{col}' stroke-width='2'/>" for a, b, q, col in ((.46, .2, -14, MUTED), (.3, .34, 12, CABLE[0])))
+        return out + circle(round(cx, 1), round(cy, 1), round(h * .16, 1), c) + "".join(circle(round(cx + w * a, 1), round(cy + h * b, 1), 2.6, TEXT) for a, b in ((-.42, .2), (.38, -.27), (.13, .33), (-.2, -.26)))
     if f == "drone":
         return wave(x, y, w, h, lambda t: lfo_shape(1.5 * t % 1, 0.5), c) + wave(x, y, w, h, lambda t: lfo_shape((1.5 * t + 0.35) % 1, 0.5), CABLE[1], sw=2)
     if f == "plus":
@@ -513,6 +529,7 @@ def synth_pictures():
         "marea": ["Record: your notes go into the loop|at full level", "Freeze: the loop stops fading|and takes nothing new", "The loop plays backwards", "Everything rings, like a|piano with the pedal down"],
         "prisma": ["Full bloom: the chord opens", "Riser: nine seconds up.|Let go to drop", "Gate: HYDRA chops the sound", "Freeze the waves where they are"],
         "velluto": ["Unison: all five voices on one note", "Glide: notes slide into each other", "Fast chorus: speeds up like a motor", "Needs service: 50 years old"],
+        "orbita": ["Big Bang: all tones fly apart.|Let go, and they come back", "Black hole: everything falls|into the lowest note", "Weightless: no gravity,|the tones drift on", "Slow time: the orbits|at one eighth of their speed"],
     }
     for f, what in pads.items():
         pads_picture(f, [(f"Pad {n + 1}", [n], [], w) for n, w in enumerate(what)])
@@ -523,12 +540,14 @@ def synth_pictures():
     leds_picture("marea", [moons, effects, ("Sequence 2", [0, 0, 1, 0], "Where the loop is playing"), ("SCALE", [1, 0, 0], "Material: string, glass, metal")])
     leds_picture("prisma", [moons, effects, ("Sequence 2", [1, 1, 0, 0], "The first four voices that sound"), ("SCALE", [1, 0, 0], "Waves: analog, voices and glass, digital"), ("TIME", [1], "The detune has become a chord")])
     leds_picture("velluto", [moons, effects, ("Sequence 2", [1, 1, 0, 0], "The first four voices that sound"), ("SCALE", [1, 0, 0], "Five voices, unison, two notes"), ("TIME", [1], "The ring modulator is on")])
+    leds_picture("orbita", [moons, effects, ("Sequence 2", [1, 1, 0, 0], "The first four planets: notes that you hold"), ("SCALE", [1, 0, 0], "Orbits: round, elliptic, chaotic"), ("TIME", [1], "Free tones sound: the cloud")])
     keys, out = (24, 134, "MIDI notes", "keyboard or computer"), (818, 134, "Audio out", "stereo")
     flow_picture("saudade", {"k": keys, "s": (222, 134, "Sampler", "12 sounds, 5 notes"), "t": (420, 134, "Tape machine", "12 machines"), "f": (620, 134, "Space", "reverb or delay"), "o": out}, ["ks", "st", "tf", "fo"], 276)
     flow_picture("kometa", {"k": keys, "a": (290, 80, "Voice 1", "oscillator, filter"), "b": (290, 188, "Voice 2", "oscillator, filter"), "f": (556, 134, "Two delays", "then distortion"), "o": out}, ["ka", "kb", "af", "bf", "fo"], 276)
     flow_picture("marea", {"k": keys, "a": (222, 134, "Five voices", "and six strings that ring"), "l": (420, 134, "Loop", "up to 4 seconds"), "f": (620, 134, "Room", "any size"), "o": out}, ["ka", "al", "lf", "fo"], 276)
     flow_picture("prisma", {"k": keys, "a": (222, 134, "Five voices", "7 oscillators each"), "l": (420, 134, "Filter", "with envelope"), "f": (620, 134, "Echoes", "from side to side"), "o": out}, ["ka", "al", "lf", "fo"], 276)
     flow_picture("velluto", {"k": keys, "a": (222, 80, "Layer 1", "3 oscillators, ladder"), "b": (222, 188, "Layer 2", "3 oscillators, ladder"), "r": (420, 134, "Ring modulator", "off, soft, wild"), "f": (620, 134, "Ensemble", "then a room"), "o": out}, ["ka", "kb", "ar", "br", "rf", "fo"], 276)
+    flow_picture("orbita", {"k": keys, "a": (222, 80, "Planets", "up to 5 held notes"), "b": (222, 188, "Memory", "your favourite notes"), "r": (420, 134, "Swarm", "144 pure tones"), "f": (620, 134, "Room", "any size"), "o": out}, ["ka", "kb", "ar", "br", "rf", "fo"], 276)
 
 
 def main():

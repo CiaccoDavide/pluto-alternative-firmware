@@ -2,7 +2,7 @@
 
 # Alternative firmwares for Pluto
 
-Nine new instruments for the [Modern Sounds Pluto](https://www.modernsounds.co/pluto), a small patchable synthesizer: four that play by themselves, and five synths that you play over MIDI. One file contains them all: install it over USB, hold one or two pads while switching on to choose, and go back to the original whenever you like.
+Ten new instruments for the [Modern Sounds Pluto](https://www.modernsounds.co/pluto), a small patchable synthesizer: four that play by themselves, and six synths that you play over MIDI. One file contains them all: install it over USB, hold one or two pads while switching on to choose, and go back to the original whenever you like.
 
 > [!WARNING]
 > **Custom firmware: use it at your own risk.** This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.
@@ -39,7 +39,7 @@ One pad starts a firmware that plays by itself. Two pads start a synth that you 
 | <img src="docs/images/panel-turing.svg" width="260" alt="Turing panel"> | **[Turing](docs/manuals/turing.md)** | Two random melodies that change slowly, or lock into a loop. Sends USB MIDI | No | 4 |
 
 ### Two pads: synths that you play
-Play them from a keyboard or a computer, over MIDI. The moons and cables add movement, and the pads are performance effects. They are inspired by real instruments: each manual says which.
+Play them from a keyboard or a computer, over MIDI. The moons and cables add movement, and the pads are performance effects. Five are inspired by real instruments: each manual says which. Orbita is a new idea.
 
 | | Firmware | What it is | Pads |
 |---|---|---|---|
@@ -48,12 +48,13 @@ Play them from a keyboard or a computer, over MIDI. The moons and cables add mov
 | <img src="docs/images/panel-marea.svg" width="260" alt="Marea panel"> | **[Marea](docs/manuals/marea.md)** | Strings, glass and metal, washed into a fading loop | 1 and 4 |
 | <img src="docs/images/panel-prisma.svg" width="260" alt="Prisma panel"> | **[Prisma](docs/manuals/prisma.md)** | Seven oscillators that bloom from one key into a chord | 2 and 3 |
 | <img src="docs/images/panel-velluto.svg" width="260" alt="Velluto panel"> | **[Velluto](docs/manuals/velluto.md)** | A vintage polysynth that ages | 2 and 4 |
+| <img src="docs/images/panel-orbita.svg" width="260" alt="Orbita panel"> | **[Orbita](docs/manuals/orbita.md)** | 144 pure tones that orbit the notes you hold, and remember your favourites | 3 and 4 |
 
 Each manual starts with "First sound in 60 seconds" and has five patches to try. All firmwares share the same [scales](docs/scales.md).
 
 ## Choose a firmware
 
-![Hold while switching on: pad 1 for Pluto+, pad 2 for Drone, pad 3 for Techno, pad 4 for Turing, pads 1 and 2 for Saudade, pads 1 and 3 for Kometa, pads 1 and 4 for Marea, pads 2 and 3 for Prisma, pads 2 and 4 for Velluto, or no pad for the last one used](docs/images/choose.svg)
+![Hold while switching on: pad 1 for Pluto+, pad 2 for Drone, pad 3 for Techno, pad 4 for Turing, pads 1 and 2 for Saudade, pads 1 and 3 for Kometa, pads 1 and 4 for Marea, pads 2 and 3 for Prisma, pads 2 and 4 for Velluto, pads 3 and 4 for Orbita, or no pad for the last one used](docs/images/choose.svg)
 
 1. Turn the volume down and switch Pluto off.
 2. Hold the pad, or both pads, and switch Pluto on. Keep holding until the lights above them blink.
@@ -75,7 +76,7 @@ If all four lights flicker quickly, no firmware uses those pads. Let go, and the
 Use Chrome or Edge on a computer.
 
 1. Turn Pluto's volume down, connect it by USB and switch it on.
-2. Open any [simulator](https://ciaccodavide.github.io/pluto-alternative-firmware/) and press **Install on Pluto**. Each one installs the same file, with all nine firmwares.
+2. Open any [simulator](https://ciaccodavide.github.io/pluto-alternative-firmware/) and press **Install on Pluto**. Each one installs the same file, with all ten firmwares.
 3. Follow the two steps in the window.
 4. [Choose a firmware](#choose-a-firmware) with the pads.
 
@@ -96,7 +97,7 @@ You need [PlatformIO](https://platformio.org/install/cli), Python 3 and a USB ca
 3. Turn Pluto's volume down, connect it by USB and switch it on.
 4. Install it:
    ```sh
-   tools/flash.sh all        # or a single one: plus, drone, techno, turing, saudade, kometa, marea, prisma, velluto
+   tools/flash.sh all        # or a single one: plus, drone, techno, turing, saudade, kometa, marea, prisma, velluto, orbita
    ```
 5. Wait for `Flashed`. Pluto restarts by itself.
 
@@ -109,11 +110,11 @@ If the script asks for it, press the **program button** briefly.
 2. Put `pluto_v0155.hex` in a folder named `stock-firmware` inside this project.
 3. Run `tools/flash.sh stock`.
 
-Your original settings stay in place: these firmwares never write to the memory area where the stock firmware keeps them. Each firmware that saves patterns also has its own area, so switching between them keeps them.
+Your original settings stay in place: these firmwares never write to the memory area where the stock firmware keeps them. Each firmware that saves something also has its own area, so switching between them keeps them.
 
 ## Status
 
-Everything here is beta. The first four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). **The five synths are new and have not been played by hand yet.**
+Everything here is beta. The first four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). **The six synths are new and have not been played by hand yet.**
 
 | | Simulated tests | Automatic check on a real Pluto | Played by hand |
 |---|---|---|---|
@@ -123,7 +124,7 @@ Everything here is beta. The first four firmwares have been played by hand on on
 | Techno | ✅ | ✅ | ✅ |
 | Turing | ✅ | ✅ | ✅ |
 | Choosing a firmware with one pad | ✅ | ✅ | ✅ |
-| Saudade, Kometa, Marea, Prisma, Velluto | ✅ | ✅ | not yet |
+| Saudade, Kometa, Marea, Prisma, Velluto, Orbita | ✅ | ✅ | not yet |
 | MIDI IN jack | ✅ | not yet | not yet |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.

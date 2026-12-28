@@ -1603,6 +1603,175 @@
      "pads": []
     }
    ]
+  },
+  "orbita": {
+   "title": "ORBITA",
+   "pads": [
+    3,
+    4
+   ],
+   "colour": "#b4dc5a",
+   "labels": {
+    "CLOCK": "moon speed",
+    "SPREAD": "random / orbits",
+    "WIDTH": "LFO shape",
+    "CHARON": "LFO 1",
+    "STYX": "LFO 2",
+    "NIX": "LFO 3",
+    "KERBEROS": "LFO 4",
+    "HYDRA": "LFO 5",
+    "STEP1": "next held note",
+    "INVERT": "no key held",
+    "THRESHOLD": "hard note",
+    "TOUCH": "key held",
+    "LEVEL1": "volume",
+    "SHUFFLE": "tides",
+    "STEP2": "collision",
+    "DIR": "left / right",
+    "LEVEL2": "pull",
+    "INTENSITY": "room amount",
+    "TIME": "room size",
+    "A1": "pull",
+    "A2": "orbit",
+    "A3": "light",
+    "A4": "hollow",
+    "B1": "swell",
+    "B2": "escape",
+    "B3": "cloud",
+    "B4": "memory",
+    "MOD1": "light",
+    "MOD2": "orbit",
+    "P1": "big|bang",
+    "P2": "black|hole",
+    "P3": "weightless",
+    "P4": "slow|time",
+    "VOICE1": "matter|(orbits)",
+    "VOICE2": "tides|(sharing)",
+    "SCALE": "tuning"
+   },
+   "patches": [
+    {
+     "id": "orbita-1",
+     "name": "Chords that fly",
+     "knobs": {
+      "A1": 0.3889,
+      "A2": 0.2778,
+      "A3": 0.5,
+      "A4": 0.5,
+      "B1": 0.0556,
+      "B2": 0.2778,
+      "B3": 0.2778,
+      "B4": 0.1667,
+      "VOICE1": 0.8333,
+      "VOICE2": 0.0,
+      "SCALE": 0.0,
+      "TIME": 0.6111,
+      "INTENSITY": 0.2778
+     },
+     "cables": [],
+     "pads": []
+    },
+    {
+     "id": "orbita-2",
+     "name": "Five moons, one ocean",
+     "knobs": {
+      "A1": 0.6111,
+      "A2": 0.3889,
+      "A3": 0.6111,
+      "B1": 0.3889,
+      "B2": 0.6111,
+      "B3": 0.7222,
+      "VOICE1": 1.0,
+      "VOICE2": 0.7222,
+      "CLOCK": 0.6111,
+      "SPREAD": 0.5,
+      "TIME": 0.8333,
+      "INTENSITY": 0.6111
+     },
+     "cables": [
+      [
+       "HYDRA",
+       "MOD1"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "orbita-3",
+     "name": "One moon draws a melody",
+     "knobs": {
+      "A1": 0.1667,
+      "A2": 0.1667,
+      "A3": 0.5,
+      "B2": 0.1667,
+      "B3": 0.1667,
+      "VOICE1": 0.7222,
+      "CLOCK": 0.7222,
+      "TIME": 0.7222,
+      "INTENSITY": 0.3889
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "STYX",
+       "DIR"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "orbita-4",
+     "name": "Bells collide",
+     "knobs": {
+      "A1": 0.0556,
+      "A2": 0.3889,
+      "A3": 0.6111,
+      "A4": 0.8333,
+      "B1": 0.0,
+      "B2": 0.6111,
+      "B3": 0.6111,
+      "VOICE1": 0.6111,
+      "SCALE": 0.8333,
+      "CLOCK": 0.6111,
+      "TIME": 0.8333,
+      "INTENSITY": 0.5
+     },
+     "cables": [
+      [
+       "NIX",
+       "STEP2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "orbita-5",
+     "name": "What it remembers",
+     "knobs": {
+      "A1": 0.6111,
+      "A2": 0.3889,
+      "A3": 0.3889,
+      "B1": 0.3889,
+      "B2": 0.3889,
+      "B3": 0.9444,
+      "B4": 1.0,
+      "VOICE1": 0.8333,
+      "SCALE": 0.5,
+      "TIME": 0.8333,
+      "INTENSITY": 0.6111
+     },
+     "cables": [
+      [
+       "TOUCH",
+       "SHUFFLE"
+      ]
+     ],
+     "pads": []
+    }
+   ]
   }
  }
 }

@@ -7,7 +7,7 @@ const SWITCHES = { VOICE1: 0, VOICE2: 1 };
 export const SOUNDS = { plus: [["classic", "FM", "pluck"], ["classic", "FM", "pluck"]], drone: [["warm", "FM", "choir"], ["warm", "FM", "choir"]], techno: [["saw", "square", "distorted sub"], ["909 kit", "808 kit", "industrial kit"]], turing: [["classic", "FM", "pluck"], ["classic", "FM", "pluck"]],
   saudade: [["octave up", "as played", "octave down"], ["heavy tape noise", "mild tape noise", "no tape noise"]], kometa: [["low-pass", "band-pass", "one of each"], ["envelope once", "envelope loops", "HYDRA restarts the envelope"]],
   marea: [["string", "glass", "metal"], ["loop forwards", "loop backwards", "loop at half speed"]], prisma: [["analog waves", "voices and glass", "digital waves"], ["low-pass", "band-pass", "high-pass"]],
-  velluto: [["five voices", "unison", "two notes"], ["ring modulator off", "soft ring modulator", "wild ring modulator"]] };
+  velluto: [["five voices", "unison", "two notes"], ["ring modulator off", "soft ring modulator", "wild ring modulator"]], orbita: [["round orbits", "elliptic orbits", "chaotic orbits"], ["shared equally", "most to the newest key", "most to the lowest key"]] };
 
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
 export function clock(v) { // 0..1 -> "10 o'clock", as in the manuals

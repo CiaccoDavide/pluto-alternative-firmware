@@ -65,7 +65,7 @@ $("volume").oninput = (e) => { state.knobs.VOLUME = e.target.value / 100; send({
 $("clock").value = state.clock;
 $("clock").oninput = (e) => { state.clock = +e.target.value; send({ clock: state.clock }); say("OUTSIDE CLOCK", `${state.clock} pulses per second (${Math.round(state.clock * 15)} BPM at four per beat)`); };
 $("reset").onclick = () => { load(fresh()); say("Reset.", "Knobs, switches and cables are back to patch 1."); };
-if ($("forget")) $("forget").onclick = () => { store.del(KEY); const was = !!node; if (was) stop(); say("Memory cleared.", "Patterns saved by the simulated Pluto are gone."); if (was) start(); };
+if ($("forget")) $("forget").onclick = () => { store.del(KEY); const was = !!node; if (was) stop(); say("Memory cleared.", "Everything that the simulated Pluto had saved is gone."); if (was) start(); };
 $("share").onclick = async () => { const url = `${location.href.split("#")[0]}#${encode(state)}`; history.replaceState(null, "", url); try { await navigator.clipboard.writeText(url); say("Link copied.", "It holds the knobs, switches and cables."); } catch { say("Link ready.", "Copy it from the address bar."); } };
 $("patches").append(...patches.map((p, n) => Object.assign(document.createElement("button"), { type: "button", textContent: `${n + 1}. ${p.name}`, onclick: () => { load(fresh(p)); say(`${n + 1}. ${p.name}`, synth ? `${p.pads.length ? `Tap ${p.pads.map((x) => `pad ${x[1]}`).join(", then ")}, and play the keys.` : "Now play the keys."} The manual explains what to try.` : p.pads.length ? `Now use ${p.pads.map((x) => `pad ${x[1]}`).join(", then ")}. The manual explains how.` : "The manual explains what to listen for."); } })));
 if (keys) {
