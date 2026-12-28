@@ -34,6 +34,8 @@ char text[8192], input[64];
 int textLen = 0, inputLen = 0;
 uint8_t notes[3 * 256];
 int noteBytes = 0;
+uint8_t fromUsb[1024], fromJack[1024]; // rings: what is played on the simulated Pluto
+uint32_t usbIn = 0, usbOut = 0, jackIn = 0, jackOut = 0;
 
 const int TOUCH_PIN[4] = {30, 29, 1, 0}, PAD_LIGHT[4] = {2, 3, 4, 5}, SWITCH_PIN[4] = {15, 33, 24, 25};
 
@@ -120,6 +122,14 @@ void midi(int s, int a, int b) {
   if (noteBytes + 3 > (int)sizeof notes) return;
   notes[noteBytes++] = s; notes[noteBytes++] = a; notes[noteBytes++] = b;
 }
+bool midiIn(uint8_t *m) {
+  if (usbOut == usbIn) return false;
+  for (int i = 0; i < 3; i++) m[i] = fromUsb[(usbOut + i) & 1023];
+  usbOut += 4;
+  return true;
+}
+int jackWaiting() { return jackIn - jackOut; }
+int jackRead() { return jackIn == jackOut ? -1 : fromJack[jackOut++ & 1023]; }
 } // namespace sim
 
 bool IntervalTimer::begin(void (*f)(), float us) {
@@ -146,6 +156,13 @@ API(sim_outside) void sim_outside(int plugged, int high) { outside = plugged; ou
 API(sim_eeprom) uint8_t *sim_eeprom() { return SimEeprom::data; }
 API(sim_eeprom_writes) uint32_t sim_eeprom_writes() { return SimEeprom::writes; }
 API(sim_key) void sim_key(int c) { if (inputLen < (int)sizeof input) input[inputLen++] = c; }
+API(sim_midi) void sim_midi(int s, int a, int b) {
+  if (usbIn - usbOut >= 1024) return;
+  uint8_t m[3] = {(uint8_t)s, (uint8_t)a, (uint8_t)b};
+  for (int i = 0; i < 3; i++) fromUsb[(usbIn + i) & 1023] = m[i];
+  usbIn += 4;
+}
+API(sim_jack) void sim_jack(int b) { if (jackIn - jackOut < 1024) fromJack[jackIn++ & 1023] = b; }
 API(sim_text) char *sim_text() { text[textLen] = 0; textLen = 0; return text; }
 API(sim_notes) uint8_t *sim_notes() { return notes; }
 API(sim_note_bytes) int sim_note_bytes() { int n = noteBytes; noteBytes = 0; return n; }

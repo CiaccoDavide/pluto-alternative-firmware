@@ -92,7 +92,7 @@ struct Tape {
     if (k.snags != snagsSeen) { snagsSeen = k.snags; trigger(1, 0.8f); }
     snag += 0.2f * (snagGoal - snag);
     snagGoal *= expf(-dt * 9);
-    sag += dt * 8 * (clamp(k.sag, 0, 1) - sag);
+    sag += dt * 30 * (clamp(k.sag, 0, 1) - sag);
     // STOP slows down like a motor without power, and starts faster than it stops
     run = clamp(run + (k.stop ? -dt / 0.9f : dt / 0.45f), 0, 1);
     slow += dt * 9 * ((k.half ? 0.5f : 1) - slow);
@@ -143,7 +143,7 @@ struct Tape {
     float level = 1 / powf(want, 0.88f), blend = clamp(sat * 8 + m.drive * 4, 0, 1), wide = m.narrow;
     float shake = fabsf(flutterNow) * 0.9f;
     float gone = (1 - 0.85f * snag * snag / (snag * snag + 12)) * fminf(1, run * 8); // silent once it stands still
-    driftNow += dt * 6 * (clamp(k.drift, -1, 1) - driftNow);
+    driftNow += dt * 25 * (clamp(k.drift, -1, 1) - driftNow);
     float side[2] = {1 - 0.85f * fmaxf(0, driftNow), 1 - 0.85f * fmaxf(0, -driftNow)};
     static const float NOISE[3] = {0, 0.0035f, 0.014f};
     float peak = 0;

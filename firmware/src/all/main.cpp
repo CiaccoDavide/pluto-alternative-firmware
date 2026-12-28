@@ -7,12 +7,13 @@
 #include "frame.h"
 #include "../plus/plus.h"
 #include "../drone/drone.h"
-#include "../drone/lfo.h"
+#include "fastscan.h"
 #include "../techno/sound.h"
 #include "../turing/turing.h"
+#include "../saudade/saudade.h"
 
 // Only one firmware runs, so all use the same effects memory. BIG_MEMORY checks that it is large enough.
-DMAMEM alignas(32) static uint8_t bigMemory[sizeof(Space::Memory)];
+DMAMEM alignas(32) static uint8_t bigMemory[sizeof(saudade::Memory)];
 
 namespace fw_plus {
 #include "../plus/main.cpp"
@@ -26,10 +27,13 @@ namespace fw_techno {
 namespace fw_turing {
 #include "../turing/main.cpp"
 }
+namespace fw_saudade {
+#include "../saudade/main.cpp"
+}
 
 struct Firmware { void (*setup)(), (*loop)(), (*render)(float *, float *, int); };
 #define FIRMWARE(n) {n::setup, n::loop, n::renderAudio}
-static const Firmware FIRMWARES[] = {FIRMWARE(fw_plus), FIRMWARE(fw_drone), FIRMWARE(fw_techno), FIRMWARE(fw_turing)}; // order of CHOICES
+static const Firmware FIRMWARES[] = {FIRMWARE(fw_plus), FIRMWARE(fw_drone), FIRMWARE(fw_techno), FIRMWARE(fw_turing), FIRMWARE(fw_saudade)}; // order of CHOICES
 static_assert(sizeof FIRMWARES / sizeof *FIRMWARES == CHOICE_COUNT, "CHOICES and FIRMWARES differ");
 
 static const Firmware *running = nullptr;

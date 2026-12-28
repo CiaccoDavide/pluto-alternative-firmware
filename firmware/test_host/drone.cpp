@@ -1,6 +1,6 @@
 #include "util.h"
 #include "../src/drone/drone.h"
-#include "../src/drone/lfo.h"
+#include "lfo.h"
 #include "frame.h"
 #include "seq.h"
 

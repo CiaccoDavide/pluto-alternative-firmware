@@ -52,6 +52,8 @@ export class Sim {
   }
   lights() { return new Float32Array(this.x.memory.buffer, this.x.sim_lights(), 28); }
   key(c) { this.x.sim_key(c.charCodeAt(0)); }
+  midi(status, a = 0, b = 0) { this.x.sim_midi(status, a, b); } // as from a computer
+  jack(bytes) { for (const b of bytes) this.x.sim_jack(b); } // MIDI IN jack
   text() { const p = this.x.sim_text(), b = new Uint8Array(this.x.memory.buffer); let s = "", i = p; while (b[i]) s += String.fromCharCode(b[i++]); return s; }
   notes() { const n = this.x.sim_note_bytes(); return this.bytes(this.x.sim_notes(), n).slice(); }
 }

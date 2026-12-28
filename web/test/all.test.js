@@ -6,7 +6,7 @@ const { default: assert } = await import("node:assert/strict");
 const { readFileSync } = await import("node:fs");
 const { Sim, LIGHTS } = await import("../src/sim.js");
 const load = (f) => new WebAssembly.Module(readFileSync(new URL(`../build/${f}.wasm`, import.meta.url)));
-const all = load("all"), NAMES = ["PLUS", "DRONE", "TECHNO", "TURING"], FILES = ["plus", "drone", "techno", "turing"];
+const all = load("all"), NAMES = ["PLUS", "DRONE", "TECHNO", "TURING", "SAUDADE"], PADS = [1, 2, 4, 8, 3], FILES = ["plus", "drone", "techno", "turing"];
 const run = (s, seconds) => { let e = 0; for (const end = s.samples + seconds * 44100; s.samples < end;) for (const v of s.block()) e += v * v; return e; };
 const status = (s) => { s.text(); s.key("s"); s.block(); s.block(); return s.text(); };
 const name = (s) => status(s).match(/^(\w+) gates/m)[1];
@@ -19,10 +19,10 @@ const free = (s) => { for (let i = 0; i < 4; i++) s.pad(i, 0); run(s, 0.7); }; /
 const choose = (pads, eeprom, o) => { const s = boot(pads, eeprom, o); run(s, 0.6); free(s); return s; };
 
 test("nothing held on a new Pluto starts Pluto+", () => assert.equal(name(boot(0)), "PLUS"));
-test("each pad starts its firmware, silently until then, and it is remembered", () => {
+test("each choice starts its firmware, silently until then, and it is remembered", () => {
   let e = null;
-  for (let i = 0; i < 4; i++) {
-    const s = boot(1 << i, e); assert.equal(run(s, 0.6), 0, "silent while choosing"); assert.equal(name(s), "SELECT");
+  for (let i = 0; i < NAMES.length; i++) {
+    const s = boot(PADS[i], e); assert.equal(run(s, 0.6), 0, "silent while choosing"); assert.equal(name(s), "SELECT");
     free(s); assert.equal(name(s), NAMES[i]); assert.match(status(s), /pads 0 /); e = s.eeprom().slice();
     const again = boot(0, e); assert.equal(name(again), NAMES[i], "after switching off"); assert.equal(again.eepromWrites(), 0, "nothing to save");
   }
@@ -31,13 +31,13 @@ test("the lights blink on the chosen pads, and all flicker for a free combinatio
   for (let p = 1; p < 16; p++) {
     const s = boot(p), seen = [0, 0, 0, 0], dark = [0, 0, 0, 0]; run(s, 0.05); s.lights();
     for (let i = 0; i < 300; i++) { s.block(); const l = s.lights(); for (let k = 0; k < 4; k++) { if (l[LIGHTS.A1 + k] > 0.9) seen[k]++; if (l[LIGHTS.A1 + k] < 0.1) dark[k]++; } }
-    const known = [1, 2, 4, 8].includes(p);
+    const known = PADS.includes(p);
     for (let k = 0; k < 4; k++) { assert.equal(seen[k] > 50, !known || !!(p >> k & 1), `pads ${p}, light ${k}`); assert.ok(dark[k] > 50); }
   }
 });
 test("a free combination starts the last one used, even if the pads are let go one by one", () => {
   const e = choose(4).eeprom().slice();
-  for (const p of [3, 5, 6, 9, 10, 12, 7, 11, 13, 14, 15]) {
+  for (const p of [5, 6, 9, 10, 12, 7, 11, 13, 14, 15]) {
     const s = boot(p, e); run(s, 0.4); for (let i = 0; i < 4; i++) { s.pad(i, 0); run(s, 0.05); } run(s, 0.6); assert.equal(name(s), "TECHNO", `pads ${p}`);
   }
 });

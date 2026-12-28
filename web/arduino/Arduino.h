@@ -28,6 +28,9 @@ void print(const char *s);
 int serialRead();
 int serialWaiting();
 void midi(int status, int a, int b);
+bool midiIn(uint8_t *m); // next message from the computer
+int jackWaiting();        // bytes at the MIDI IN jack
+int jackRead();
 void lock(bool on);
 } // namespace sim
 
@@ -69,12 +72,23 @@ struct SimSerial {
 inline SimSerial Serial;
 
 struct SimMidi {
-  bool read() { return false; }
+  uint8_t in[3];
+  bool read() { return sim::midiIn(in); }
+  uint8_t getType() { return in[0] & 0xF0; }
+  uint8_t getChannel() { return (in[0] & 15) + 1; }
+  uint8_t getData1() { return in[1]; }
+  uint8_t getData2() { return in[2]; }
   void sendNoteOn(int n, int v, int ch) { sim::midi(0x90 | (ch - 1), n, v); }
   void sendNoteOff(int n, int v, int ch) { sim::midi(0x80 | (ch - 1), n, v); }
   void send_now() {}
 };
 inline SimMidi usbMIDI;
+struct SimJack {
+  void begin(int) {}
+  int available() { return sim::jackWaiting(); }
+  int read() { return sim::jackRead(); }
+};
+inline SimJack Serial8;
 
 struct IntervalTimer {
   bool begin(void (*f)(), float microseconds);
