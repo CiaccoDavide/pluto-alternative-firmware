@@ -19,12 +19,19 @@ All code and pictures here are original. The recorded instruments in Saudade are
 
 ## Watch the videos
 
-Every feature of the first four firmwares, in chapters. Sound and picture come from the simulators, and the voice is synthetic. The pictures open YouTube.
+Start with the overview: how to choose a firmware, and what each of the ten does (6:54).
+
+<a href="https://youtu.be/_g9L2O2a1T8"><img src="docs/images/video-overview.jpg" width="600" alt="Watch the overview of all ten firmwares on YouTube"></a>
+
+Then one video per firmware shows every feature, in chapters. Sound and picture come from the simulators, and the voice is synthetic. The pictures open YouTube.
 
 | | |
 |---|---|
 | <a href="https://youtu.be/Dui_tymRA_c"><img src="docs/images/video-plus.jpg" width="400" alt="Watch the Pluto+ video on YouTube"></a><br>**[Pluto+](https://youtu.be/Dui_tymRA_c)** · 10:40 | <a href="https://youtu.be/2Y9rk46js5k"><img src="docs/images/video-drone.jpg" width="400" alt="Watch the Drone video on YouTube"></a><br>**[Drone](https://youtu.be/2Y9rk46js5k)** · 9:31 |
 | <a href="https://youtu.be/dHySIKq7m5o"><img src="docs/images/video-techno.jpg" width="400" alt="Watch the Techno video on YouTube"></a><br>**[Techno](https://youtu.be/dHySIKq7m5o)** · 10:43 | <a href="https://youtu.be/Y7BELk4QGOI"><img src="docs/images/video-turing.jpg" width="400" alt="Watch the Turing video on YouTube"></a><br>**[Turing](https://youtu.be/Y7BELk4QGOI)** · 10:50 |
+| <a href="https://youtu.be/vib76r5HStY"><img src="docs/images/video-saudade.jpg" width="400" alt="Watch the Saudade video on YouTube"></a><br>**[Saudade](https://youtu.be/vib76r5HStY)** · 13:18 | <a href="https://youtu.be/IJjFI5eE-E0"><img src="docs/images/video-kometa.jpg" width="400" alt="Watch the Kometa video on YouTube"></a><br>**[Kometa](https://youtu.be/IJjFI5eE-E0)** · 12:02 |
+| <a href="https://youtu.be/eoeSrkY-AYg"><img src="docs/images/video-marea.jpg" width="400" alt="Watch the Marea video on YouTube"></a><br>**[Marea](https://youtu.be/eoeSrkY-AYg)** · 11:14 | <a href="https://youtu.be/VnRqincGr-I"><img src="docs/images/video-prisma.jpg" width="400" alt="Watch the Prisma video on YouTube"></a><br>**[Prisma](https://youtu.be/VnRqincGr-I)** · 11:35 |
+| <a href="https://youtu.be/oOaoZLLVCZI"><img src="docs/images/video-velluto.jpg" width="400" alt="Watch the Velluto video on YouTube"></a><br>**[Velluto](https://youtu.be/oOaoZLLVCZI)** · 11:28 | <a href="https://youtu.be/Jga3Bkr-TP4"><img src="docs/images/video-orbita.jpg" width="400" alt="Watch the Orbita video on YouTube"></a><br>**[Orbita](https://youtu.be/Jga3Bkr-TP4)** · 13:25 |
 
 ## The firmwares
 

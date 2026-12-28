@@ -13,6 +13,10 @@ Saudade is a synthesizer that you play **over MIDI**. It has no sequencer: witho
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Saudade video on YouTube](../images/video-saudade.jpg)](https://youtu.be/vib76r5HStY)
+
+**[▶ Watch all features on YouTube](https://youtu.be/vib76r5HStY)** (13:18, with chapters). Sound and picture come from the simulator.
+
 ![Saudade panel](../images/panel-saudade.svg)
 
 ## Start Saudade

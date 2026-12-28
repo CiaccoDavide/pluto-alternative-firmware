@@ -13,6 +13,10 @@ Marea is a synthesizer that you play **over MIDI**. It has no sequencer: without
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Marea video on YouTube](../images/video-marea.jpg)](https://youtu.be/eoeSrkY-AYg)
+
+**[▶ Watch all features on YouTube](https://youtu.be/eoeSrkY-AYg)** (11:14, with chapters). Sound and picture come from the simulator.
+
 ![Marea panel](../images/panel-marea.svg)
 
 ## Start Marea

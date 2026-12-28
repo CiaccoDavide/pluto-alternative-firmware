@@ -13,6 +13,10 @@ Velluto is a synthesizer that you play **over MIDI**. It has no sequencer: witho
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Velluto video on YouTube](../images/video-velluto.jpg)](https://youtu.be/oOaoZLLVCZI)
+
+**[▶ Watch all features on YouTube](https://youtu.be/oOaoZLLVCZI)** (11:28, with chapters). Sound and picture come from the simulator.
+
 ![Velluto panel](../images/panel-velluto.svg)
 
 ## Start Velluto

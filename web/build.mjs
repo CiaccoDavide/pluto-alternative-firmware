@@ -18,8 +18,10 @@ const ABOUT = {
   velluto: ["A vintage polysynth that ages.", "Vintage polysynth"],
   orbita: ["144 pure tones that orbit the notes you hold, and remember your favourites.", "Sound with gravity"],
 };
-const VIDEO = { plus: ["Dui_tymRA_c", "10:40"], drone: ["2Y9rk46js5k", "9:31"], techno: ["dHySIKq7m5o", "10:43"], turing: ["Y7BELk4QGOI", "10:50"] }; // only linked: an embedded player would bring trackers
+const VIDEO = { plus: ["Dui_tymRA_c", "10:40"], drone: ["2Y9rk46js5k", "9:31"], techno: ["dHySIKq7m5o", "10:43"], turing: ["Y7BELk4QGOI", "10:50"],
+  saudade: ["vib76r5HStY", "13:18"], kometa: ["IJjFI5eE-E0", "12:02"], marea: ["eoeSrkY-AYg", "11:14"], prisma: ["VnRqincGr-I", "11:35"], velluto: ["oOaoZLLVCZI", "11:28"], orbita: ["Jga3Bkr-TP4", "13:25"] }; // only linked: an embedded player would bring trackers
 const all = { ...data.firmwares, ...data.synths }, list = Object.keys(all), pads = (f) => (all[f].pads ?? [all[f].pad]).join(" and "), hold = (f) => `pad${all[f].pads ? "s" : ""} ${pads(f)}`;
+const OVERVIEW = "_g9L2O2a1T8"; // all ten firmwares, 6:54
 const watch = (f, text) => (VIDEO[f] ? `<a href="https://youtu.be/${VIDEO[f][0]}">${text}</a>` : ""); // no link before a video is online
 // The same words as in the README and the manuals; tools/check_docs.py compares them.
 const warning = `<aside class="warning" aria-label="Warning"><p><b>Custom firmware: use it at your own risk.</b> This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.</p>
@@ -42,6 +44,7 @@ const home = `<img class="banner" src="banner.svg" alt="Alternative firmwares fo
 <p><b>One install contains all ten.</b> Hold one or two pads while switching Pluto on to choose. Without a pad, the last one used starts.</p>
 <img class="choose" src="choose.svg" alt="${list.map((f) => `${hold(f)}: ${all[f].title}`).join(", ")}" width="900" height="708">
 ${warning}
+<h2>Watch the overview</h2><a class="video" href="https://youtu.be/${OVERVIEW}"><img src="video-overview.jpg" alt="Watch the overview of all ten firmwares on YouTube" width="960" height="540" loading="lazy"></a><p class="soft">6:54, with chapters. Opens YouTube.</p>
 <h2>One pad: they play by themselves</h2><p>Sequencers and drones, for knobs, pads and patch cables. No keyboard needed.</p>
 ${cards(Object.keys(data.firmwares))}
 <h2>Two pads: synths that you play</h2><p>Play them over MIDI, from a keyboard or a computer. Here you can use the keys on the screen, your computer's keys, or a MIDI keyboard. New: tested by simulation and automatically on one Pluto, not yet played by hand.</p>
@@ -73,7 +76,7 @@ rmSync(at(D), { recursive: true, force: true });
 mkdirSync(at(D + "firmware"), { recursive: true });
 for (const f of ["app.js", "panel.js", "sim.js", "flash.js", "halfkay.js", "keys.js", "start.js", "style.css"]) cpSync(at(`web/src/${f}`), at(D + f));
 writeFileSync(at(D + "worklet.js"), read("web/src/sim.js").replace(/^export /gm, "") + read("web/src/worklet.js"));
-for (const f of ["banner.svg", "choose.svg", "panel.json", ...list.map((f) => `panel-${f}.svg`), ...Object.keys(VIDEO).map((f) => `video-${f}.jpg`)]) cpSync(at(`docs/images/${f}`), at(D + f));
+for (const f of ["banner.svg", "choose.svg", "panel.json", ...list.map((f) => `panel-${f}.svg`), "video-overview.jpg", ...Object.keys(VIDEO).map((f) => `video-${f}.jpg`)]) cpSync(at(`docs/images/${f}`), at(D + f));
 cpSync(at("NOTICES.txt"), at(D + "notices.txt"));
 writeFileSync(at(D + "icon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#151821"/><circle cx="16" cy="16" r="9" fill="#0c0e14" stroke="#ff9f43" stroke-width="4"/><path d="M16 14V9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`);
 writeFileSync(at(D + ".nojekyll"), "");

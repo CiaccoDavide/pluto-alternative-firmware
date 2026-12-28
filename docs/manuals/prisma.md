@@ -13,6 +13,10 @@ Prisma is a synthesizer that you play **over MIDI**. It has no sequencer: withou
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Prisma video on YouTube](../images/video-prisma.jpg)](https://youtu.be/VnRqincGr-I)
+
+**[▶ Watch all features on YouTube](https://youtu.be/VnRqincGr-I)** (11:35, with chapters). Sound and picture come from the simulator.
+
 ![Prisma panel](../images/panel-prisma.svg)
 
 ## Start Prisma

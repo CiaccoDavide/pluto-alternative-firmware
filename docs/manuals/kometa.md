@@ -13,6 +13,10 @@ Kometa is a synthesizer that you play **over MIDI**. It has no sequencer: withou
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Kometa video on YouTube](../images/video-kometa.jpg)](https://youtu.be/IJjFI5eE-E0)
+
+**[▶ Watch all features on YouTube](https://youtu.be/IJjFI5eE-E0)** (12:02, with chapters). Sound and picture come from the simulator.
+
 ![Kometa panel](../images/panel-kometa.svg)
 
 ## Start Kometa
