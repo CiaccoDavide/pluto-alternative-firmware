@@ -3,7 +3,6 @@
 #include "drone.h"
 #include "frame.h"
 #include "lfo.h"
-#include "seq.h"
 
 DMAMEM static Space::Memory spaceMem;
 static Space space(&spaceMem);
@@ -88,7 +87,7 @@ static void instrument(float dt) {
 
   static const uint8_t *KNOBS[2] = {SEQ1, SEQ2};
   static const Jack MOD[2] = {J_MOD1, J_MOD2}, LEVEL[2] = {J_LEVEL1, J_LEVEL2}, DETUNE[2] = {J_STEP1, J_STEP2};
-  int scale = scaleIndex(knob[K_SCALE]);
+  int scale = scaleNow();
   for (int v = 0; v < 2; v++) {
     Chord &c = chord[v];
     for (int i = 0; i < 4; i++) {
@@ -109,7 +108,7 @@ static void instrument(float dt) {
   updateVolume();
 
   uint8_t lit[4];
-  uint32_t bits = (scaleIndex(knob[K_SCALE]) + 1) & 7;
+  uint32_t bits = (scaleNow() + 1) & 7;
   for (int i = 0; i < 4; i++) {
     float a = dronePads.level(i);
     lit[i] = a > 1 ? 255 : a > 0 ? 70 : 0;

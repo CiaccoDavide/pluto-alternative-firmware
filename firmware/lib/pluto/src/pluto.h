@@ -6,7 +6,7 @@
 #include <CrashReport.h>
 #include <EEPROM.h>
 #include <SPI.h>
-#include "dsp.h"
+#include "seq.h"
 
 // ---------------------------------------------------------------- controls
 static const uint8_t MUX_SEL[3] = {38, 37, 36}, KNOB_A = 41, KNOB_B = 27, JACKS = 39, DETECT = 16;
@@ -125,6 +125,13 @@ static void dacOut(int ch, int v) {
 // Scaling is a guess until measured: 1 V per octave above C2, 1 mV per count.
 [[maybe_unused]] static void cvOut(int ch, float note) { dacOut(ch, (int)clamp((note - 36) * (1000.0f / 12), 0, 4095)); }
 
+// SCALE knob position 0-11. It has to move clearly into the next position, so it cannot flicker between two.
+static int scaleNow() {
+  static int at = -1;
+  float k = knob[K_SCALE] * SCALES;
+  if (at < 0 || k < at - 0.12f || k > at + 1.12f) at = scaleIndex(knob[K_SCALE]);
+  return at;
+}
 static int voiceSwitch(int v) { // 0 top, 1 middle, 2 bottom
   int s = digitalReadFast(SWITCH[v * 2]) | digitalReadFast(SWITCH[v * 2 + 1]) << 1;
   return s == 1 ? 0 : s == 3 ? 1 : 2;

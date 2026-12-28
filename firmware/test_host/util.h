@@ -20,7 +20,7 @@ static Stats measure(const std::vector<float> &x, size_t from = 0, size_t to = S
   }
   size_t n = std::max<size_t>(1, to - from); s.rms = sqrt(sq / n); s.dc = sum / n; return s;
 }
-static float power(const std::vector<float> &x, float hz, float sr, size_t from, size_t n) { // amplitude at one frequency, Hann window
+[[maybe_unused]] static float power(const std::vector<float> &x, float hz, float sr, size_t from, size_t n) { // amplitude at one frequency, Hann window
   double re = 0, im = 0;
   for (size_t i = 0; i < n && from + i < x.size(); i++) { double w = .5 - .5 * cos(2 * M_PI * i / n), a = 2 * M_PI * hz * i / sr; re += w * x[from + i] * cos(a); im += w * x[from + i] * sin(a); }
   return 4 * sqrt(re * re + im * im) / n;

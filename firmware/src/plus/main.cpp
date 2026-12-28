@@ -32,7 +32,7 @@ static void savePatterns() {
 static float pickNote(const Track &t) {
   float k = t.note[t.step];
   if (k > 0.99f) k = rng.uni(); // fully right: random note
-  return quantize(36 + k * 48, scaleIndex(knob[K_SCALE]));
+  return quantize(36 + k * 48, scaleNow());
 }
 static void panelKnobs(float *k, float *voice) {
   for (int i = 0; i < 4; i++) { k[i] = knob[SEQ1[i]]; k[4 + i] = knob[SEQ2[i]]; }
@@ -125,7 +125,7 @@ static void instrument(float dt) {
   }
   for (int i = 0; i < 4; i++)
     if (lit2 >> i & 1) sr |= 1u << SEQ2_LED[i];
-  sr |= ((scaleIndex(knob[K_SCALE]) + 1) & 7);               // SCALE LEDs: binary
+  sr |= ((scaleNow() + 1) & 7);               // SCALE LEDs: binary
   if (knob[K_TIME] < 0.48f) sr |= 1u << 3;                   // TIME LED: reverb side
   showBits(sr);
   padLeds(lit1);
