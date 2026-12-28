@@ -1,0 +1,110 @@
+# Drone manual
+
+**Two four-note chords that never stop, and five moons that move them slowly.**
+
+![Drone panel](../images/panel-drone.svg)
+
+## First sound in 60 seconds
+1. Turn the **volume wheel** down. Connect headphones to **AUDIO OUT** and switch Pluto on. Keep your fingers off the pads while it starts.
+2. Set **SCALE** a little right of fully left (major pentatonic).
+3. Set **TIME** to 8 o'clock and **INTENSITY** to noon, for a large reverb.
+4. Raise the volume slowly. You hear eight notes: no cables needed.
+5. Turn the magenta knobs for chord A and the cyan knobs for chord B. Notes glide to their new pitch.
+6. Patch **CHARON** to **VOICE 1 MOD**. Chord A starts to breathe.
+
+## How it works
+![Signal flow](../images/flow-drone.svg)
+
+In this firmware the moons are **LFOs**: slow waves that rise and fall. Pluto's jacks can only be on or off, so the firmware uses a trick:
+
+![How a moon becomes an LFO](../images/drone-cable.svg)
+
+Pluto recognises which moon is at the other end of each cable, and applies the exact smooth value. The lights fade with the LFOs too.
+
+> **Patching a moon to other gear:** outside Pluto you get the fast on/off stream, not a smooth voltage. A simple low-pass filter turns it into one.
+
+## Controls
+| Control | What it does |
+|---|---|
+| SEQ 1 knobs | The four notes of chord A, from C1 to C5 |
+| SEQ 2 knobs | The four notes of chord B, from C1 to C5 |
+| SCALE | [12 scales](../scales.md); fully left is free tuning |
+| VOICE 1 / VOICE 2 | Timbre of chord A / B |
+| Voice switches | Top: warm, from soft to bright. Middle: FM, from pure to metallic. Bottom: choir, from "oo" to "ee" |
+| CLOCK | LFO speed: from 3 minutes per wave to 20 waves per second |
+| SPREAD | **Noon:** all moons at one speed, one after the other. **Right:** speeds drift apart. **Left:** smooth random |
+| WIDTH | LFO shape. **Noon:** sine. **Left:** slow rise, quick fall. **Right:** soft square |
+| TIME | Left: large reverb with a high shimmer (light on). Right: long delay that swaps sides |
+| INTENSITY | Amount of effect, and how long it lasts |
+
+![LFO shapes](../images/drone-lfos.svg)
+
+| Input | A moon here moves | Any other signal here |
+|---|---|---|
+| VOICE 1 / 2 MOD | The timbre, up and down around the knob | Raises the timbre slowly |
+| VOICE 1 / 2 LEVEL | The volume of the chord | Fades the chord in while high |
+| SEQ 1 / SEQ 2 STEP | The detune, from calm to wide | Widens the detune |
+| DIRECTION | The notes across left and right | Moves the notes across |
+| SHUFFLE | Blends each moon into its neighbour | Same |
+
+| Output | What it sends |
+|---|---|
+| CHARON to HYDRA | The five LFOs |
+| STEP INVERT | On while CHARON is low |
+| THRESHOLD | On while CHARON is higher than STYX |
+| TOUCH | On while any pad is touched |
+
+## Pads and lights
+![Pads](../images/pads-drone.svg)
+
+Each pad controls one note in **both** chords. Notes fade over about a second.
+
+![Lights](../images/leds-drone.svg)
+
+The cyan knobs' lights also show which notes are on.
+
+## Patches to try
+### 1. Breathing timbre
+![Breathing timbre](../images/patch-drone-1.svg)
+
+The chords open and close at different moments. One breath takes about 20 seconds; turn **CLOCK** to change it.
+
+### 2. Tides
+![Tides](../images/patch-drone-2.svg)
+
+The two chords rise and fall like tides. The reverb fills the space between them.
+
+### 3. Slow, uncertain tuning
+![Slow, uncertain tuning](../images/patch-drone-3.svg)
+
+With **SPREAD** fully left, the moons wander. The tuning drifts like an old tape.
+
+### 4. Everything moves
+![Everything moves](../images/patch-drone-4.svg)
+
+Timbre, detune and stereo all move at unrelated speeds. The result takes a very long time to repeat.
+
+### 5. Play the swells
+![Play the swells](../images/patch-drone-5.svg)
+
+Chord A is silent until you **hold** a pad, then it rises with that note in front. Let go and it fades. Hold for longer than a moment: a quick tap switches the note on or off instead.
+
+## What is saved
+Which notes are on, about 3 seconds after your last tap. Everything else follows the knobs.
+
+## Troubleshooting
+| Problem | Try this |
+|---|---|
+| No sound | Check the volume wheel. Tap the pads: the notes may all be off |
+| One chord is silent | Unplug its LEVEL jack, or wait: its LFO may be low |
+| A moon seems to do nothing | Turn CLOCK right to speed it up |
+| Changes come in steps | Turn WIDTH to noon |
+| Too muddy | Turn some low notes up, or turn INTENSITY down |
+
+## Quick reference
+- **Tap:** note on or off · **Hold:** swell
+- **SPREAD:** left random, noon together, right apart
+- **WIDTH:** left ramp, noon sine, right square
+- **TIME:** left shimmer reverb, right long delay
+
+[All firmwares](../../README.md) · [Install or go back to the original](../../README.md#install)
