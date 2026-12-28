@@ -1102,6 +1102,507 @@
      "pads": []
     }
    ]
+  },
+  "marea": {
+   "title": "MAREA",
+   "pads": [
+    1,
+    4
+   ],
+   "colour": "#4cc9d8",
+   "labels": {
+    "CLOCK": "LFO speed",
+    "SPREAD": "random / apart",
+    "WIDTH": "LFO shape",
+    "CHARON": "LFO 1",
+    "STYX": "LFO 2",
+    "NIX": "LFO 3",
+    "KERBEROS": "LFO 4",
+    "HYDRA": "LFO 5",
+    "STEP1": "next held note",
+    "INVERT": "no key held",
+    "THRESHOLD": "hard note",
+    "TOUCH": "key held",
+    "LEVEL1": "volume",
+    "SHUFFLE": "loop speed",
+    "STEP2": "strike again",
+    "DIR": "notes / loop",
+    "LEVEL2": "into the loop",
+    "INTENSITY": "room amount",
+    "TIME": "room size",
+    "A1": "structure",
+    "A2": "brightness",
+    "A3": "damping",
+    "A4": "position",
+    "B1": "loop length",
+    "B2": "fading",
+    "B3": "blur",
+    "B4": "drift",
+    "MOD1": "brightness",
+    "MOD2": "structure",
+    "P1": "record",
+    "P2": "freeze",
+    "P3": "backwards",
+    "P4": "let|all ring",
+    "VOICE1": "strike / bow|(material)",
+    "VOICE2": "sympathetic|(direction)",
+    "SCALE": "their tuning"
+   },
+   "patches": [
+    {
+     "id": "marea-1",
+     "name": "Harp by the sea",
+     "knobs": {
+      "A1": 0.0556,
+      "A2": 0.5,
+      "A3": 0.6111,
+      "A4": 0.2778,
+      "B1": 0.8333,
+      "B2": 0.6111,
+      "B3": 0.2778,
+      "B4": 0.1667,
+      "VOICE2": 0.2778,
+      "TIME": 0.7222,
+      "INTENSITY": 0.2778
+     },
+     "cables": [],
+     "pads": []
+    },
+    {
+     "id": "marea-2",
+     "name": "The moon plays your chord",
+     "knobs": {
+      "A2": 0.6111,
+      "A3": 0.7222,
+      "B2": 0.6111,
+      "CLOCK": 0.7222,
+      "SPREAD": 0.8333,
+      "VOICE2": 0.3889,
+      "TIME": 0.7222,
+      "INTENSITY": 0.3889
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "STYX",
+       "MOD1"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "marea-3",
+     "name": "Slow bows",
+     "knobs": {
+      "A2": 0.3889,
+      "A3": 0.7222,
+      "B2": 0.7222,
+      "B3": 0.6111,
+      "B4": 0.3889,
+      "VOICE1": 1.0,
+      "CLOCK": 0.2778,
+      "TIME": 0.8333,
+      "INTENSITY": 0.6111
+     },
+     "cables": [
+      [
+       "CHARON",
+       "LEVEL1"
+      ],
+      [
+       "NIX",
+       "MOD2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "marea-4",
+     "name": "The tide turns",
+     "knobs": {
+      "B1": 0.9444,
+      "B2": 0.8333,
+      "B3": 0.3889,
+      "CLOCK": 0.2778,
+      "SPREAD": 0.8333,
+      "TIME": 0.7222,
+      "INTENSITY": 0.2778
+     },
+     "cables": [
+      [
+       "KERBEROS",
+       "DIR"
+      ],
+      [
+       "STYX",
+       "SHUFFLE"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "marea-5",
+     "name": "Only what you let go",
+     "knobs": {
+      "A2": 0.6111,
+      "A3": 0.7222,
+      "B2": 0.8333,
+      "B3": 0.7222,
+      "TIME": 0.7222,
+      "INTENSITY": 0.3889
+     },
+     "cables": [
+      [
+       "INVERT",
+       "LEVEL2"
+      ]
+     ],
+     "pads": [
+      "P4"
+     ]
+    }
+   ]
+  },
+  "prisma": {
+   "title": "PRISMA",
+   "pads": [
+    2,
+    3
+   ],
+   "colour": "#ff6ec7",
+   "labels": {
+    "CLOCK": "LFO speed",
+    "SPREAD": "random / apart",
+    "WIDTH": "LFO shape",
+    "CHARON": "LFO 1",
+    "STYX": "LFO 2",
+    "NIX": "LFO 3",
+    "KERBEROS": "LFO 4",
+    "HYDRA": "LFO 5",
+    "STEP1": "next held note",
+    "INVERT": "no key held",
+    "THRESHOLD": "hard note",
+    "TOUCH": "key held",
+    "LEVEL1": "volume",
+    "SHUFFLE": "echo time",
+    "STEP2": "restart envelopes",
+    "DIR": "centre / sides",
+    "LEVEL2": "bloom",
+    "INTENSITY": "echo amount",
+    "TIME": "echo time",
+    "A1": "detune,|then bloom",
+    "A2": "mix",
+    "A3": "wave",
+    "A4": "prism",
+    "B1": "attack",
+    "B2": "release",
+    "B3": "cutoff",
+    "B4": "resonance",
+    "MOD1": "cutoff",
+    "MOD2": "wave",
+    "P1": "full|bloom",
+    "P2": "riser",
+    "P3": "gate",
+    "P4": "freeze|the waves",
+    "VOICE1": "fold|(waves)",
+    "VOICE2": "sync|(filter)",
+    "SCALE": "chord"
+   },
+   "patches": [
+    {
+     "id": "prisma-1",
+     "name": "Big chords",
+     "knobs": {
+      "A1": 0.3889,
+      "A2": 0.7222,
+      "A3": 0.0,
+      "A4": 0.0556,
+      "B1": 0.0556,
+      "B2": 0.3889,
+      "B3": 0.7222,
+      "B4": 0.1667,
+      "TIME": 0.7222,
+      "INTENSITY": 0.2778
+     },
+     "cables": [],
+     "pads": []
+    },
+    {
+     "id": "prisma-2",
+     "name": "One finger, whole chord",
+     "knobs": {
+      "A1": 1.0,
+      "A2": 0.8333,
+      "A3": 0.1667,
+      "A4": 0.2778,
+      "B1": 0.2778,
+      "B2": 0.6111,
+      "B3": 0.6111,
+      "SCALE": 0.6111,
+      "TIME": 0.7222,
+      "INTENSITY": 0.3889
+     },
+     "cables": [],
+     "pads": []
+    },
+    {
+     "id": "prisma-3",
+     "name": "Slow light",
+     "knobs": {
+      "A1": 0.2778,
+      "A2": 0.7222,
+      "A3": 0.5,
+      "A4": 0.8333,
+      "B1": 0.6111,
+      "B2": 0.7222,
+      "B3": 0.6111,
+      "CLOCK": 0.2778,
+      "SPREAD": 0.8333,
+      "TIME": 0.8333,
+      "INTENSITY": 0.6111
+     },
+     "cables": [
+      [
+       "NIX",
+       "MOD1"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "prisma-4",
+     "name": "The moon opens the flower",
+     "knobs": {
+      "A1": 0.2778,
+      "A2": 0.8333,
+      "A3": 0.1667,
+      "B1": 0.1667,
+      "B2": 0.5,
+      "B3": 0.6111,
+      "SCALE": 0.3889,
+      "CLOCK": 0.3889,
+      "TIME": 0.7222,
+      "INTENSITY": 0.3889
+     },
+     "cables": [
+      [
+       "CHARON",
+       "LEVEL2"
+      ],
+      [
+       "STYX",
+       "DIR"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "prisma-5",
+     "name": "Running lights",
+     "knobs": {
+      "A1": 0.2778,
+      "A2": 0.6111,
+      "A3": 0.3889,
+      "A4": 0.3889,
+      "B1": 0.0,
+      "B2": 0.2778,
+      "B3": 0.5,
+      "B4": 0.3889,
+      "CLOCK": 0.8333,
+      "TIME": 0.6111,
+      "INTENSITY": 0.5
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "STYX",
+       "MOD2"
+      ]
+     ],
+     "pads": []
+    }
+   ]
+  },
+  "velluto": {
+   "title": "VELLUTO",
+   "pads": [
+    2,
+    4
+   ],
+   "colour": "#d9a05b",
+   "labels": {
+    "CLOCK": "LFO speed",
+    "SPREAD": "random / apart",
+    "WIDTH": "LFO shape",
+    "CHARON": "LFO 1",
+    "STYX": "LFO 2",
+    "NIX": "LFO 3",
+    "KERBEROS": "LFO 4",
+    "HYDRA": "LFO 5",
+    "STEP1": "next held note",
+    "INVERT": "no key held",
+    "THRESHOLD": "hard note",
+    "TOUCH": "key held",
+    "LEVEL1": "volume",
+    "SHUFFLE": "room size",
+    "STEP2": "restart envelopes",
+    "DIR": "layer 1 / 2",
+    "LEVEL2": "ring mod",
+    "INTENSITY": "ensemble",
+    "TIME": "room size",
+    "A1": "cutoff",
+    "A2": "resonance",
+    "A3": "envelope|amount",
+    "A4": "layer|balance",
+    "B1": "attack",
+    "B2": "decay",
+    "B3": "sustain",
+    "B4": "release",
+    "MOD1": "cutoff",
+    "MOD2": "wave",
+    "P1": "unison",
+    "P2": "glide",
+    "P3": "fast|chorus",
+    "P4": "needs|service",
+    "VOICE1": "wave|(voices)",
+    "VOICE2": "detune|(ring mod)",
+    "SCALE": "age"
+   },
+   "patches": [
+    {
+     "id": "velluto-1",
+     "name": "Slow brass",
+     "knobs": {
+      "A1": 0.2778,
+      "A2": 0.1667,
+      "A3": 0.8333,
+      "A4": 0.5,
+      "B1": 0.3889,
+      "B2": 0.6111,
+      "B3": 0.6111,
+      "B4": 0.3889,
+      "VOICE1": 0.2778,
+      "VOICE2": 0.3889,
+      "SCALE": 0.3889,
+      "TIME": 0.6111,
+      "INTENSITY": 0.3889
+     },
+     "cables": [],
+     "pads": []
+    },
+    {
+     "id": "velluto-2",
+     "name": "Rain on the city",
+     "knobs": {
+      "A1": 0.3889,
+      "A3": 0.6111,
+      "A4": 0.6111,
+      "B1": 0.6111,
+      "B2": 0.6111,
+      "B3": 0.7222,
+      "B4": 0.7222,
+      "VOICE1": 0.6111,
+      "VOICE2": 0.5,
+      "SCALE": 0.5,
+      "CLOCK": 0.1667,
+      "TIME": 0.8333,
+      "INTENSITY": 0.7222
+     },
+     "cables": [
+      [
+       "CHARON",
+       "MOD1"
+      ],
+      [
+       "NIX",
+       "MOD2"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "velluto-3",
+     "name": "Round bass",
+     "knobs": {
+      "A1": 0.1667,
+      "A2": 0.3889,
+      "A3": 0.8333,
+      "A4": 0.2778,
+      "B1": 0.0,
+      "B2": 0.3889,
+      "B3": 0.1667,
+      "B4": 0.0556,
+      "VOICE1": 0.3889,
+      "VOICE2": 0.6111,
+      "SCALE": 0.2778,
+      "TIME": 0.0556,
+      "INTENSITY": 0.0
+     },
+     "cables": [],
+     "pads": [
+      "P1"
+     ]
+    },
+    {
+     "id": "velluto-4",
+     "name": "The moon plays your chord",
+     "knobs": {
+      "A1": 0.3889,
+      "A2": 0.3889,
+      "A3": 0.7222,
+      "B1": 0.0,
+      "B2": 0.3889,
+      "B3": 0.1667,
+      "B4": 0.3889,
+      "VOICE1": 0.5,
+      "SCALE": 0.3889,
+      "CLOCK": 0.7222,
+      "TIME": 0.7222,
+      "INTENSITY": 0.6111
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "STYX",
+       "DIR"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "velluto-5",
+     "name": "Bells in an old tower",
+     "knobs": {
+      "A1": 0.6111,
+      "A3": 0.6111,
+      "B1": 0.0,
+      "B2": 0.6111,
+      "B3": 0.0556,
+      "B4": 0.7222,
+      "VOICE1": 0.1667,
+      "SCALE": 0.7222,
+      "CLOCK": 0.3889,
+      "TIME": 0.9444,
+      "INTENSITY": 0.2778
+     },
+     "cables": [
+      [
+       "HYDRA",
+       "LEVEL2"
+      ]
+     ],
+     "pads": []
+    }
+   ]
   }
  }
 }

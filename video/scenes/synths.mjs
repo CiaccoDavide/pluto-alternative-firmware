@@ -1,0 +1,19 @@
+// What the films of the synths played over MIDI share.
+import { points, col, spread, all, rises, MOONS, PADS } from "./common.mjs";
+export const V = (name) => new RegExp(`\\b${name} (-?[\\d.]+)`);
+const CABLES = /cables ([-\d]+) ([-\d]+) ([-\d]+) ([-\d]+) ([-\d]+) ([-\d]+) ([-\d]+) ([-\d]+)/, IN = ["SHUFFLE", "STEP1", "MOD1", "LEVEL1", "DIR", "MOD2", "STEP2", "LEVEL2"];
+export const linked = (moon, input) => (S) => S.demo.slice(20).every((f) => S.num(f, CABLES)[IN.indexOf(input)] === MOONS.indexOf(moon)) || `${moon} was not recognised at ${input}`;
+export const moves = (name, by) => (S) => spread(col(S, V(name))) >= by || `${name} moves only ${spread(col(S, V(name)))}`;
+export const effect = (k) => (S) => S.demo.some((f) => f.log.match(/effects (\d+)/)[1][k] === "1") || `effect ${k + 1} never on`;
+export const song = (len, ...notes) => ({ len, notes });
+export const chords = (each, hold, list, vel = 95) => song(each * list.length, ...list.flatMap((c, k) => c.map((n, h) => [k * each + h * 0.03, n, hold, vel - h * 3])));
+export const line = (step, hold, notes) => song(step * notes.length, ...notes.flatMap((n, k) => (n ? [[k * step, n, hold, k % 4 ? 82 : 116]] : [])));
+export const REST = { focus: ["CLOCK", "SPREAD", "WIDTH", ...MOONS, "SHUFFLE", "STEP1", "MOD1", "LEVEL1", "DIR", "MOD2", "STEP2", "LEVEL2", "TIME", "INTENSITY", ...PADS], zoom: false };
+export const outputs = (setup) => ({ name: "Outputs that follow your hands", beats: [
+  { setup, say: "Three outputs follow your playing. TOUCH is high while you hold a key. STEP INVERT is high while nobody plays. And THRESHOLD is high after a hard note. Patch them into any input.", tip: "TOUCH, STEP INVERT and THRESHOLD", focus: ["TOUCH", "INVERT", "THRESHOLD"], side: { kind: "gates", title: "Gate outputs", lanes: ["TOUCH", "INVERT", "THRESHOLD"], notes: ["a key is held", "no key is held", "hard note"] }, demo: 9, play: [[0, { song: null }], [0.5, { keys: [50], for: 1, vel: 50 }], [2.4, { keys: [53], for: 1, vel: 115 }], [4.3, { keys: [48], for: 1, vel: 45 }], [6, { keys: [55], for: 1.2, vel: 120 }]], check: (S) => (rises(S, "TOUCH") >= 4 && rises(S, "INVERT") >= 3 && rises(S, "THRESHOLD") >= 2) || "outputs do not follow" } ] });
+export const midi = (title, name, extra) => ({ say: `Every knob can also be moved by MIDI control changes, with the same numbers as the original firmware. Pitch bend covers two semitones, and the sustain pedal works too. ${title} saves nothing: the sound is always what the knobs show.`, tip: "MIDI CC 102 to 117: every knob", focus: ["A1"], zoom: false, side: points("MIDI control", "CC 102 to 117: the knobs", extra, "CC 64: sustain", "CC 7 and 11: volume", "Pitch bend: two semitones"), demo: 6.5, play: Array.from({ length: 40 }, (_, k) => [0.3 + k * 0.1, { midi: [0xb0, 105, Math.round(20 + 80 * Math.sin(Math.PI * k / 39))] }]), check: moves(name, 0.45) });
+export const begin = (title, a, b, words) => [{ full: "card", card: { title: `Start ${title}`, lines: ["One install contains all the firmwares", `Hold pads ${a} and ${b} while switching Pluto on, until their lights blink`, `Next time, ${title} starts by itself`, "Connect a MIDI keyboard to MIDI IN, or a computer over USB"] },
+  say: `One install contains all the firmwares. To start ${title}, hold pads ${words} while you switch Pluto on, until their lights blink. Next time, it starts by itself. Then connect a keyboard to the MIDI input, or a computer over USB.` }];
+export const LOST = [["No sequencer: without MIDI notes it stays silent", "No audio input, MIDI clock, sync or CV outputs yet"], "You give up the sequencers: without MIDI notes, it stays silent. Audio input, MIDI clock, sync and the CV outputs are not supported yet."];
+export const SIM = "What you see and hear is the browser simulator, which runs the same code as the hardware.";
+export { all };

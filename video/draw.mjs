@@ -158,6 +158,15 @@ export function icon(g, fw, x, y, w, h, t, col) {
     for (const [k, c, sw] of [[1, WIRE[0], 3.5], [-1, col, 5]]) line(g, Array.from({ length: 70 }, (_, n) => { const u = n / 69; return [hx - u * w * 0.76, hy + k * Math.sin(u * 9 - t * 3) * u * h * 0.4]; }), c, sw);
     circle(g, hx, hy, h * 0.17, C.dark, col, 5); circle(g, hx, hy, h * 0.07, col);
   }
+  if (fw === "marea") for (const [k, c, sw] of [[0, WIRE[0], 3], [1, C.soft, 3], [2, col, 5]]) line(g, Array.from({ length: 80 }, (_, n) => { const u = n / 79; return [x + w * u, y + h * (0.22 + 0.27 * k) + h * 0.13 * Math.sin(u * 7 + k * 1.4 - t * (1.1 + 0.3 * k)) * Math.sin(Math.PI * u) - h * 0.05 * Math.sin(t * 0.8)]; }), c, sw); // waves of the tide
+  if (fw === "prisma") { // a prism: one ray in, seven out
+    const cx = x + w * 0.45, r = h * 0.44, cy = y + h * 0.55, o = 0.55 + 0.45 * Math.sin(t * 0.9); line(g, [[x, cy + r * 0.35], [cx - r * 0.3, cy]], C.text, 4);
+    for (let n = 0; n < 7; n++) line(g, [[cx + r * 0.3, cy], [x + w, cy + (n - 3) * h * 0.14 * o]], [col, WIRE[0], C.amber][n % 3], 3.5);
+    line(g, [[cx - r, cy + r * 0.7], [cx, cy - r], [cx + r, cy + r * 0.7], [cx - r, cy + r * 0.7]], col, 5);
+  }
+  if (fw === "velluto") for (let n = 0; n < 6; n++) { // six knobs, never quite equal
+    const cx = x + w * (n % 3 + 0.5) / 3, cy = y + h * (n < 3 ? 0.26 : 0.76), r = Math.min(h * 0.2, w * 0.13), q = -Math.PI / 2 + 1.1 * Math.sin(t * 0.6 + n * 0.21) + 0.1 * Math.sin(t * 2.3 + n * 2); circle(g, cx, cy, r, C.dark, n < 3 ? col : WIRE[0], 5); line(g, [[cx, cy], [cx + r * 0.8 * Math.cos(q), cy + r * 0.8 * Math.sin(q)]], C.text, 4);
+  }
   if (fw === "plus") [.4, .7, .5, 1, .3, .8, .6, .9].forEach((v, n) => { const on = Math.floor(t * 4) % 8 === n; rect(g, x + w / 8 * n, y + h - v * h, w / 8 - w / 40, v * h, on ? C.text : col, 4); });
   if (fw === "techno") [[4, 0], [8, 4], [4, 2], [3, 1]].forEach(([m, o], r) => { for (let n = 0; n < 16; n++) rect(g, x + w / 16 * n, y + h / 4 * r, w / 16 - w / 60, h / 4 - h / 16, n % m === o ? (Math.floor(t * 8) % 16 === n ? C.text : col) : C.off, 2); });
   if (fw === "turing") { const bits = [1, 0, 1, 1, 0, 0, 1, 0], s = Math.floor(t * 2.5); for (let n = 0; n < 8; n++) circle(g, x + w / 8 * (n + .5), y + h / 2, w / 22, bits[((n - s) % 8 + 8) % 8] ? col : C.off); }
@@ -168,7 +177,7 @@ const FULL = {
     alpha(g, show(0.2), () => { text(g, S.title, 120, 310, 150, S.colour, "left", 700); text(g, b.line, 126, 395, 42, C.text); text(g, "An unofficial firmware for the Modern Sounds Pluto synthesizer", 126, 452, 28, C.soft); });
     alpha(g, show(0.5), () => icon(g, S.fw, 1200, 190, 600, 270, t, S.colour));
     const every = 1712 / Object.keys(a).length, wide = every - 24;
-    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + every * n, on = k === S.fw; rect(g, x, 560, wide, 200, C.cell, 16, on ? a[k].colour : C.line, on ? 4 : 1.5); text(g, a[k].title, x + 28, 612, 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, wide - 56, 86, t, a[k].colour)); }));
+    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + every * n, on = k === S.fw; rect(g, x, 560, wide, 200, C.cell, 16, on ? a[k].colour : C.line, on ? 4 : 1.5); text(g, a[k].title, x + 28, 612, every < 200 ? 25 : 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, wide - 56, 86, t, a[k].colour)); }));
   },
   card(S, g, i, f, b) { // a heading and up to five lines that appear in turn
     const col = b.card.warn ? C.amber : S.colour, n = b.card.lines.length;
@@ -276,4 +285,13 @@ KIND.voices = (S, g, x, y, w, h, i, f, b) => { // Kometa: the envelopes of both 
   lane(0, "Envelope, voice 1", (q) => at(q, /levels ([\d.]+)/)[0], S.colour); lane(1, "Envelope, voice 2", (q) => at(q, /levels [\d.]+ ([\d.]+)/)[0], WIRE[0]);
   if (b.side.scope) { const top = y + 40 + 2 * (hh + 34), o = i * 1470; text(g, "Waveform", x, top + 18, 18, C.soft, "left", 700); rect(g, x, top + 26, w, hh, C.dark, 8); let z = 0; for (let k = 1; k < 700; k++) if (S.rec.left[o + k - 1] <= 0 && S.rec.left[o + k] > 0) { z = k; break; } let pk = 0.02; for (let k = 0; k < 1470; k++) pk = Math.max(pk, Math.abs(S.rec.left[o + k])); line(g, Array.from({ length: 350 }, (_, k) => [x + 8 + (w - 16) * k / 349, top + 26 + hh / 2 - S.rec.left[o + z + 2 * k] / pk * (hh / 2 - 8)]), C.text, 2.5); }
   else lane(2, "They bend each other", (q) => at(q, /cross ([\d.]+)/)[0], C.amber);
+};
+// Any readings of a synth: side.head = [label, pattern, names], side.lanes = [[label, patterns, lowest, highest], ...]; "level" is the loudness. The last lane is the waveform.
+KIND.lanes = (S, g, x, y, w, h, i, f, b) => {
+  const { head, lanes } = b.side, n = 6 * FPS, count = lanes.length + 1, hh = (h - 48 - count * 34) / count, stop = S.rec.frames.findLastIndex((q, k) => k < i && q.beat !== f.beat && S.tl.beats[f.beat].setup), cols = [S.colour, S.fw === "marea" ? WIRE[0] : WIRE[1], C.amber];
+  text(g, head[0], x, y + 22, 19, C.soft); text(g, head[2][num(f, head[1])[0]], x + w, y + 22, 24, C.text, "right", 700);
+  const box = (k, label) => { const top = y + 40 + k * (hh + 34); text(g, label, x, top + 18, 18, C.soft, "left", 700); rect(g, x, top + 26, w, hh, C.dark, 8); return top + 26; };
+  lanes.forEach(([label, patterns, lo, hi], k) => { const top = box(k, label); [patterns].flat().forEach((re, m) => { const pts = []; for (let q = Math.max(0, stop + 1, i - n + 1); q <= i; q++) { const v = re === "level" ? Math.pow(level(S, q) / 0.25, 0.6) : (num(S.rec.frames[q], re)[0] - lo) / (hi - lo); pts.push([x + w - 14 - (i - q) / n * (w - 22), top + hh - 7 - Math.min(1, Math.max(0, v)) * (hh - 14)]); } if (pts.length > 1) line(g, pts, cols[(k + m) % 3], 3); }); });
+  const top = box(lanes.length, "Waveform"), o = i * 1470; let z = 0; for (let k = 1; k < 700; k++) if (S.rec.left[o + k - 1] <= 0 && S.rec.left[o + k] > 0) { z = k; break; }
+  let pk = 0.02; for (let k = 0; k < 1470; k++) pk = Math.max(pk, Math.abs(S.rec.left[o + k])); line(g, Array.from({ length: 350 }, (_, k) => [x + 8 + (w - 16) * k / 349, top + hh / 2 - S.rec.left[o + z + 2 * k] / pk * (hh / 2 - 8)]), C.text, 2.5);
 };

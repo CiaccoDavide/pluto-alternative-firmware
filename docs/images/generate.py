@@ -15,7 +15,8 @@ BG, CELL, LINE, TEXT, MUTED, AMBER = "#151821", "#1d2130", "#343a4f", "#f2f4fa",
 KNOB = {"o": "#ff9f43", "m": "#f0509f", "c": "#3fb8e8", "g": "#3fc380", "s": "#a5adc0"}
 CABLE = ["#ffc857", "#5ad1c8", "#ff7b72", "#b794f6", "#8bd450"]
 FW = {"plus": ("PLUTO+", "#ff9f43"), "drone": ("DRONE", "#7aa2ff"), "techno": ("TECHNO", "#ff5d73"), "turing": ("TURING", "#5ad1a0")}
-SYNTHS = {"saudade": ("SAUDADE", "#c58af9", [1, 2]), "kometa": ("KOMETA", "#ff8a4c", [1, 3])}  # played over MIDI: title, colour, pads that start it
+SYNTHS = {"saudade": ("SAUDADE", "#c58af9", [1, 2]), "kometa": ("KOMETA", "#ff8a4c", [1, 3]),
+          "marea": ("MAREA", "#4cc9d8", [1, 4]), "prisma": ("PRISMA", "#ff6ec7", [2, 3]), "velluto": ("VELLUTO", "#d9a05b", [2, 4])}  # played over MIDI: title, colour, pads that start it
 FONT = "font-family='Helvetica Neue,Helvetica,Arial,sans-serif'"
 W, H, M, TOP = 118, 112, 24, 58
 
@@ -182,6 +183,27 @@ LABELS["kometa"] = {
     "A1": "cutoff", "A2": "resonance", "A3": "envelope|amount", "A4": "drive", "B1": "attack", "B2": "decay", "B3": "sustain", "B4": "release",
     "MOD1": "cutoff", "MOD2": "shape", "P1": "hold|the drone", "P2": "scream", "P3": "voices|attack", "P4": "octave drop", "VOICE1": "shape|(filter)", "VOICE2": "detune|(envelope)", "SCALE": "cross-mod"}
 
+LABELS["marea"] = {
+    "CLOCK": "LFO speed", "SPREAD": "random / apart", "WIDTH": "LFO shape", **{m: f"LFO {n}" for n, m in enumerate(MOONS, 1)},
+    "STEP1": "next held note", "INVERT": "no key held", "THRESHOLD": "hard note", "TOUCH": "key held", "LEVEL1": "volume",
+    "SHUFFLE": "loop speed", "STEP2": "strike again", "DIR": "notes / loop", "LEVEL2": "into the loop", "INTENSITY": "room amount", "TIME": "room size",
+    "A1": "structure", "A2": "brightness", "A3": "damping", "A4": "position", "B1": "loop length", "B2": "fading", "B3": "blur", "B4": "drift",
+    "MOD1": "brightness", "MOD2": "structure", "P1": "record", "P2": "freeze", "P3": "backwards", "P4": "let|all ring", "VOICE1": "strike / bow|(material)", "VOICE2": "sympathetic|(direction)", "SCALE": "their tuning"}
+
+LABELS["prisma"] = {
+    "CLOCK": "LFO speed", "SPREAD": "random / apart", "WIDTH": "LFO shape", **{m: f"LFO {n}" for n, m in enumerate(MOONS, 1)},
+    "STEP1": "next held note", "INVERT": "no key held", "THRESHOLD": "hard note", "TOUCH": "key held", "LEVEL1": "volume",
+    "SHUFFLE": "echo time", "STEP2": "restart envelopes", "DIR": "centre / sides", "LEVEL2": "bloom", "INTENSITY": "echo amount", "TIME": "echo time",
+    "A1": "detune,|then bloom", "A2": "mix", "A3": "wave", "A4": "prism", "B1": "attack", "B2": "release", "B3": "cutoff", "B4": "resonance",
+    "MOD1": "cutoff", "MOD2": "wave", "P1": "full|bloom", "P2": "riser", "P3": "gate", "P4": "freeze|the waves", "VOICE1": "fold|(waves)", "VOICE2": "sync|(filter)", "SCALE": "chord"}
+
+LABELS["velluto"] = {
+    "CLOCK": "LFO speed", "SPREAD": "random / apart", "WIDTH": "LFO shape", **{m: f"LFO {n}" for n, m in enumerate(MOONS, 1)},
+    "STEP1": "next held note", "INVERT": "no key held", "THRESHOLD": "hard note", "TOUCH": "key held", "LEVEL1": "volume",
+    "SHUFFLE": "room size", "STEP2": "restart envelopes", "DIR": "layer 1 / 2", "LEVEL2": "ring mod", "INTENSITY": "ensemble", "TIME": "room size",
+    "A1": "cutoff", "A2": "resonance", "A3": "envelope|amount", "A4": "layer|balance", "B1": "attack", "B2": "decay", "B3": "sustain", "B4": "release",
+    "MOD1": "cutoff", "MOD2": "wave", "P1": "unison", "P2": "glide", "P3": "fast|chorus", "P4": "needs|service", "VOICE1": "wave|(voices)", "VOICE2": "detune|(ring mod)", "SCALE": "age"}
+
 # name: (firmware, heading, knobs, cables, pads, external source)
 PATCHES = {
     "plus-1": ("plus", "Two sequences", {"CLOCK": 11, "SPREAD": 2, "WIDTH": "N"}, [("CHARON", "STEP1"), ("STYX", "STEP2")]),
@@ -213,6 +235,21 @@ PATCHES = {
     "kometa-3": ("kometa", "The moon plays your chord", {"A1": 11, "A2": 1, "B2": 10, "B3": 9, "CLOCK": 2, "SPREAD": 3, "TIME": 2, "INTENSITY": 10}, [("CHARON", "STEP1"), ("STYX", "MOD1")]),
     "kometa-4": ("kometa", "Quarrel", {"A1": "N", "B1": 11, "B4": 1, "CLOCK": 11, "VOICE1": 9, "SCALE": 9, "TIME": 2, "INTENSITY": 11}, [("NIX", "LEVEL2"), ("KERBEROS", "DIR")]),
     "kometa-5": ("kometa", "Lost satellite", {"A1": 1, "A2": 2, "B1": "N", "B4": 2, "CLOCK": 11, "SPREAD": "L", "VOICE1": 10, "TIME": "N", "INTENSITY": 2}, [("STYX", "SHUFFLE"), ("CHARON", "MOD2")]),
+    "marea-1": ("marea", "Harp by the sea", {"A1": 8, "A2": "N", "A3": 1, "A4": 10, "B1": 3, "B2": 1, "B3": 10, "B4": 9, "VOICE2": 10, "TIME": 2, "INTENSITY": 10}, []),
+    "marea-2": ("marea", "The moon plays your chord", {"A2": 1, "A3": 2, "B2": 1, "CLOCK": 2, "SPREAD": 3, "VOICE2": 11, "TIME": 2, "INTENSITY": 11}, [("CHARON", "STEP1"), ("STYX", "MOD1")]),
+    "marea-3": ("marea", "Slow bows", {"A2": 11, "A3": 2, "B2": 2, "B3": 1, "B4": 11, "VOICE1": "R", "CLOCK": 10, "TIME": 3, "INTENSITY": 1}, [("CHARON", "LEVEL1"), ("NIX", "MOD2")]),
+    "marea-4": ("marea", "The tide turns", {"B1": 4, "B2": 3, "B3": 11, "CLOCK": 10, "SPREAD": 3, "TIME": 2, "INTENSITY": 10}, [("KERBEROS", "DIR"), ("STYX", "SHUFFLE")]),
+    "marea-5": ("marea", "Only what you let go", {"A2": 1, "A3": 2, "B2": 3, "B3": 2, "TIME": 2, "INTENSITY": 11}, [("INVERT", "LEVEL2")], ("P4",)),
+    "prisma-1": ("prisma", "Big chords", {"A1": 11, "A2": 2, "A3": "L", "A4": 8, "B1": 8, "B2": 11, "B3": 2, "B4": 9, "TIME": 2, "INTENSITY": 10}, []),
+    "prisma-2": ("prisma", "One finger, whole chord", {"A1": "R", "A2": 3, "A3": 9, "A4": 10, "B1": 10, "B2": 1, "B3": 1, "SCALE": 1, "TIME": 2, "INTENSITY": 11}, []),
+    "prisma-3": ("prisma", "Slow light", {"A1": 10, "A2": 2, "A3": "N", "A4": 3, "B1": 1, "B2": 2, "B3": 1, "CLOCK": 10, "SPREAD": 3, "TIME": 3, "INTENSITY": 1}, [("NIX", "MOD1")]),
+    "prisma-4": ("prisma", "The moon opens the flower", {"A1": 10, "A2": 3, "A3": 9, "B1": 9, "B2": "N", "B3": 1, "SCALE": 11, "CLOCK": 11, "TIME": 2, "INTENSITY": 11}, [("CHARON", "LEVEL2"), ("STYX", "DIR")]),
+    "prisma-5": ("prisma", "Running lights", {"A1": 10, "A2": 1, "A3": 11, "A4": 11, "B1": "L", "B2": 10, "B3": "N", "B4": 11, "CLOCK": 3, "TIME": 1, "INTENSITY": "N"}, [("CHARON", "STEP1"), ("STYX", "MOD2")]),
+    "velluto-1": ("velluto", "Slow brass", {"A1": 10, "A2": 9, "A3": 3, "A4": "N", "B1": 11, "B2": 1, "B3": 1, "B4": 11, "VOICE1": 10, "VOICE2": 11, "SCALE": 11, "TIME": 1, "INTENSITY": 11}, []),
+    "velluto-2": ("velluto", "Rain on the city", {"A1": 11, "A3": 1, "A4": 1, "B1": 1, "B2": 1, "B3": 2, "B4": 2, "VOICE1": 1, "VOICE2": "N", "SCALE": "N", "CLOCK": 9, "TIME": 3, "INTENSITY": 2}, [("CHARON", "MOD1"), ("NIX", "MOD2")]),
+    "velluto-3": ("velluto", "Round bass", {"A1": 9, "A2": 11, "A3": 3, "A4": 10, "B1": "L", "B2": 11, "B3": 9, "B4": 8, "VOICE1": 11, "VOICE2": 1, "SCALE": 10, "TIME": 8, "INTENSITY": "L"}, [], ("P1",)),
+    "velluto-4": ("velluto", "The moon plays your chord", {"A1": 11, "A2": 11, "A3": 2, "B1": "L", "B2": 11, "B3": 9, "B4": 11, "VOICE1": "N", "SCALE": 11, "CLOCK": 2, "TIME": 2, "INTENSITY": 1}, [("CHARON", "STEP1"), ("STYX", "DIR")]),
+    "velluto-5": ("velluto", "Bells in an old tower", {"A1": 1, "A3": 1, "B1": "L", "B2": 1, "B3": 8, "B4": 2, "VOICE1": 9, "SCALE": 2, "CLOCK": 11, "TIME": 4, "INTENSITY": 10}, [("HYDRA", "LEVEL2")]),
     "turing-5": ("turing", "Rhythm follows melody", {"SPREAD": 2}, [("HYDRA", "STEP2"), ("THRESHOLD", "SHUFFLE")]),
 }
 
