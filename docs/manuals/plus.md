@@ -11,6 +11,10 @@
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Pluto+ video on YouTube](../images/video-plus.jpg)](https://youtu.be/Dui_tymRA_c)
+
+**[▶ Watch all features on YouTube](https://youtu.be/Dui_tymRA_c)** (10:40, with chapters). Sound and picture come from the simulator.
+
 ![Pluto+ panel](../images/panel-plus.svg)
 
 ## First sound in 60 seconds

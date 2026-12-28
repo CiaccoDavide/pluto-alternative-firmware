@@ -26,5 +26,10 @@ said = {str(p.relative_to(root)): plain(part(p.read_text(), "Custom firmware: us
 bad += [f"{p}: warning missing or different" for p, t in said.items() if not t or t.strip() != said["README.md"].strip()]
 if (root / "web/build.mjs").read_text().count("${warning}") != 2:
     bad.append("web/build.mjs: the warning must be on the home page and the firmware pages")
+# each video is linked from the README, its own manual and the website
+for fw, video in re.findall(r'(\w+): \["([\w-]{11})", "\d+:\d+"\]', (root / "web/build.mjs").read_text()):
+    for p in [root / "README.md", root / f"docs/manuals/{fw}.md"]:
+        if not re.search(rf'video-{fw}\.jpg[^\n]*{video}|{video}[^\n]*video-{fw}\.jpg', p.read_text()):
+            bad.append(f"{p.relative_to(root)}: video of {fw} missing or different")
 print("\n".join(bad) or "docs ok")
 sys.exit(bool(bad))

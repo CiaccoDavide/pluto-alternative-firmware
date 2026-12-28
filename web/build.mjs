@@ -12,6 +12,7 @@ const ABOUT = {
   techno: ["Drum machine and acid bass line with live mutes, rolls and fills.", "Drums and acid bass"],
   turing: ["Two random melodies that change slowly, or lock into a loop.", "Melodies that mutate"],
 };
+const VIDEO = { plus: ["Dui_tymRA_c", "10:40"], drone: ["2Y9rk46js5k", "9:31"], techno: ["dHySIKq7m5o", "10:43"], turing: ["Y7BELk4QGOI", "10:50"] }; // only linked: an embedded player would bring trackers
 const list = Object.keys(data.firmwares);
 // The same words as in the README and the manuals; tools/check_docs.py compares them.
 const warning = `<aside class="warning" aria-label="Warning"><p><b>Custom firmware: use it at your own risk.</b> This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.</p>
@@ -31,15 +32,16 @@ const home = `<img class="banner" src="banner.svg" alt="Alternative firmwares fo
 <h1>Play them here, then put one on your Pluto</h1>
 <p>Each simulator runs the same firmware code as the synthesizer, in your browser. Turn knobs, patch cables, press pads.</p>
 ${warning}
-<div class="cards">${list.map((f) => `<section class="card" style="--accent:${data.firmwares[f].colour}"><h2>${data.firmwares[f].title}</h2><img src="panel-${f}.svg" alt=""><p>${ABOUT[f][0]}</p><div class="row"><a class="button main" href="${f}/">Play ${data.firmwares[f].title}</a><a href="${REPO}/blob/main/docs/manuals/${f}.md">Manual</a></div></section>`).join("")}</div>
+<div class="cards">${list.map((f) => `<section class="card" style="--accent:${data.firmwares[f].colour}"><h2>${data.firmwares[f].title}</h2><img src="panel-${f}.svg" alt=""><p>${ABOUT[f][0]}</p><div class="row"><a class="button main" href="${f}/">Play ${data.firmwares[f].title}</a><a href="${REPO}/blob/main/docs/manuals/${f}.md">Manual</a><a href="https://youtu.be/${VIDEO[f][0]}">Video</a></div></section>`).join("")}</div>
 <h2>Which Pluto do I need?</h2><p>To play here: none. To install a firmware: a unit from <b>2023 or later</b>, with a Teensy 4.1 inside, and Chrome or Edge on a computer.</p>
 <h2>How close is the simulator?</h2><p>The sound, sequencing, cables, lights and memory are the real code. Pad feel and headphone sound depend on the hardware, so they can differ.</p>`;
-const app = (f) => { const { title } = data.firmwares[f]; return `<h1>${title}</h1><p class="soft">${ABOUT[f][0]} <a href="${REPO}/blob/main/docs/manuals/${f}.md">Read the manual</a></p>
+const app = (f) => { const { title } = data.firmwares[f]; return `<h1>${title}</h1><p class="soft">${ABOUT[f][0]} <a href="${REPO}/blob/main/docs/manuals/${f}.md">Read the manual</a> · <a href="https://youtu.be/${VIDEO[f][0]}">Watch the video</a></p>
 ${warning}
 <div class="row"><button id="power" class="main" type="button" aria-pressed="false">Switch on</button><label>Volume <input id="volume" type="range" min="0" max="100" value="45"></label><label>Outside clock <input id="clock" type="range" min="1" max="20" step="0.5" value="8"></label><button id="share" type="button">Share</button><button id="reset" type="button">Reset panel</button><button id="forget" type="button">Clear memory</button><button id="install" type="button">Install on Pluto (beta)</button></div>
 <div id="info" role="status"><b>Ready.</b> Press Switch on. Start with a low volume.</div>
 <div class="scroll" id="panel"></div>
 <h2>Patches from the manual</h2><div class="row" id="patches"></div>
+<h2>Watch all features</h2><a class="video" href="https://youtu.be/${VIDEO[f][0]}"><img src="../video-${f}.jpg" alt="Watch the ${title} video on YouTube" width="960" height="540" loading="lazy"></a><p class="soft">${VIDEO[f][1]}, with chapters. Opens YouTube.</p>
 <h2>How to use the panel</h2><ul><li><b>Knobs:</b> drag up or down, scroll, or use the arrow keys. Hold Shift for fine steps. Double-click for noon.</li><li><b>Cables:</b> drag from an output to an input, or click one and then the other. Click a connected input to unplug it.</li><li><b>Pads:</b> press them, or use keys 1 to 4. Hold several keys for combinations.</li><li><b>Memory:</b> patterns are kept in this browser, about 3 seconds after a change.</li></ul>
 <dialog id="flash" aria-labelledby="flash-title"><h2 id="flash-title">Install on Pluto</h2>
 <p class="note"><b>Custom firmware, at your own risk.</b> A personal hobby project, not supported by Modern Sounds, without warranty or responsibility for damage. It is a beta: tested by simulation and played by hand on one Pluto. If an install fails, press the program button briefly and try again: the installer in Pluto is in a separate chip, which a firmware cannot overwrite.</p>
@@ -56,7 +58,7 @@ rmSync(at(D), { recursive: true, force: true });
 mkdirSync(at(D + "firmware"), { recursive: true });
 for (const f of ["app.js", "panel.js", "sim.js", "flash.js", "halfkay.js", "style.css"]) cpSync(at(`web/src/${f}`), at(D + f));
 writeFileSync(at(D + "worklet.js"), read("web/src/sim.js").replace(/^export /gm, "") + read("web/src/worklet.js"));
-for (const f of ["banner.svg", "panel.json", ...list.map((f) => `panel-${f}.svg`)]) cpSync(at(`docs/images/${f}`), at(D + f));
+for (const f of ["banner.svg", "panel.json", ...list.flatMap((f) => [`panel-${f}.svg`, `video-${f}.jpg`])]) cpSync(at(`docs/images/${f}`), at(D + f));
 cpSync(at("NOTICES.txt"), at(D + "notices.txt"));
 writeFileSync(at(D + "icon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#151821"/><circle cx="16" cy="16" r="9" fill="#0c0e14" stroke="#ff9f43" stroke-width="4"/><path d="M16 14V9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`);
 writeFileSync(at(D + ".nojekyll"), "");

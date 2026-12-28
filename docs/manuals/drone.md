@@ -11,6 +11,10 @@
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Drone video on YouTube](../images/video-drone.jpg)](https://youtu.be/2Y9rk46js5k)
+
+**[▶ Watch all features on YouTube](https://youtu.be/2Y9rk46js5k)** (9:31, with chapters). Sound and picture come from the simulator.
+
 ![Drone panel](../images/panel-drone.svg)
 
 ## First sound in 60 seconds

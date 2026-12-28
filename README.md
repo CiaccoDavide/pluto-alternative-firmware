@@ -17,6 +17,15 @@ All code and pictures here are original.
 
 **[Open the simulators](https://ciaccodavide.github.io/pluto-alternative-firmware/)**. They run the same firmware code as the synthesizer: turn knobs, patch cables and press pads, with no Pluto needed. They work in current versions of Chrome, Edge, Firefox and Safari.
 
+## Watch the videos
+
+Every feature of each firmware, in chapters. Sound and picture come from the simulators, and the voice is synthetic. The pictures open YouTube.
+
+| | |
+|---|---|
+| <a href="https://youtu.be/Dui_tymRA_c"><img src="docs/images/video-plus.jpg" width="400" alt="Watch the Pluto+ video on YouTube"></a><br>**[Pluto+](https://youtu.be/Dui_tymRA_c)** · 10:40 | <a href="https://youtu.be/2Y9rk46js5k"><img src="docs/images/video-drone.jpg" width="400" alt="Watch the Drone video on YouTube"></a><br>**[Drone](https://youtu.be/2Y9rk46js5k)** · 9:31 |
+| <a href="https://youtu.be/dHySIKq7m5o"><img src="docs/images/video-techno.jpg" width="400" alt="Watch the Techno video on YouTube"></a><br>**[Techno](https://youtu.be/dHySIKq7m5o)** · 10:43 | <a href="https://youtu.be/Y7BELk4QGOI"><img src="docs/images/video-turing.jpg" width="400" alt="Watch the Turing video on YouTube"></a><br>**[Turing](https://youtu.be/Y7BELk4QGOI)** · 10:50 |
+
 ## The firmwares
 
 | | Firmware | What it is | Cables needed? |

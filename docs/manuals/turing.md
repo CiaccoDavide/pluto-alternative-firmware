@@ -13,6 +13,10 @@ Inspired by the [Turing Machine](https://www.musicthing.co.uk/Turing-Machine/) b
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Turing video on YouTube](../images/video-turing.jpg)](https://youtu.be/Y7BELk4QGOI)
+
+**[▶ Watch all features on YouTube](https://youtu.be/Y7BELk4QGOI)** (10:50, with chapters). Sound and picture come from the simulator.
+
 ![Turing panel](../images/panel-turing.svg)
 
 ## First sound in 60 seconds

@@ -11,6 +11,10 @@
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
+[![Watch the Techno video on YouTube](../images/video-techno.jpg)](https://youtu.be/dHySIKq7m5o)
+
+**[▶ Watch all features on YouTube](https://youtu.be/dHySIKq7m5o)** (10:43, with chapters). Sound and picture come from the simulator.
+
 ![Techno panel](../images/panel-techno.svg)
 
 ## First sound in 60 seconds
