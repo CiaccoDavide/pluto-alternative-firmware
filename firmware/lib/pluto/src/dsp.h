@@ -16,6 +16,20 @@ struct Rng {
 inline float clamp(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
 inline float noteHz(float n) { return 440.0f * powf(2.0f, (n - 69.0f) / 12.0f); }
 
+// Sine of a phase in cycles, 0..1. Error below 0.0002, much faster than sinf.
+inline float sin1(float p) {
+  float x = p - 0.5f;               // -0.5..0.5, sin(2 pi p) = -sin(2 pi x)
+  float y = x > 0.25f ? 0.5f - x : x < -0.25f ? -0.5f - x : x;
+  float z = y * y;
+  return -y * (6.2831853f + z * (-41.341702f + z * (81.605249f - 76.705860f * z)));
+}
+inline float wrap1(float p) { return p >= 1 ? p - 1 : p < 0 ? p + 1 : p; }
+inline float blep(float t, float dt) { // rounds off the jump of a saw or pulse, against aliasing
+  if (t < dt) { t /= dt; return t + t - t * t - 1; }
+  if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
+  return 0;
+}
+
 enum VoiceMode { CLASSIC, FM, PLUCK };
 
 struct Voice {
@@ -30,12 +44,6 @@ struct Voice {
   int cur = CLASSIC, w = 0;
   float buf[2048] = {};
   Rng rng;
-
-  static float blep(float t, float dt) {
-    if (t < dt) { t /= dt; return t + t - t * t - 1; }
-    if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
-    return 0;
-  }
 
   void render(float *out, int n) {
     float f = clamp(hz, 20, 6000), dt = f / SR;
