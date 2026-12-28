@@ -80,6 +80,7 @@ The simulators do not count as hardware tests: pads, cables and sound still need
 
 - **Simulated tests** run the real sound and sequencer code on a computer.
 - **Automatic checks** run on the device with the output muted: processor load, audio errors, knob noise and saving.
+- **Installing from the browser** worked on a real Pluto with Drone, in Chrome on a Mac. Saved patterns and original settings were unchanged.
 - **Cable behaviour** in the three new firmwares, including moon recognition in Drone, has only been simulated so far.
 
 **Not supported yet:** audio in, MIDI in, the MIDI and SYNC jacks, and the CV outputs. See the [open issues](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues).
