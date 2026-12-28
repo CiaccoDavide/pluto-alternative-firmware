@@ -35,6 +35,11 @@ static void cables() {
     for (int f = 0; f < 2400000; f++) { uint8_t b = s.next(x), r = (b & 31) | (f / 317 & 1) << 6 | 1 << 5; c.frame(b, r); if (f > 1000 && f % 200 == 0) { for (int j = 0; j < 5; j++) { wrong += c.source[j] >= 0 && c.source[j] != j; lost += c.source[j] < 0; } wrong += c.source[5] != -1 || c.source[6] != -1 || c.source[7] != -1; } }
     CHECK(!wrong && !lost, "equal LFOs at %.1f: %d wrong %d lost", v, wrong, lost);
   }
+  for (float v : {0.f, .5f, 1.f}) { // as on the device: after a knob reading (each jack every 32nd frame) the next jack reads as empty
+    float x[5] = {v, v, v, v, v}; Streams s; CableFinder c, old; int lost = 0, oldLost = 0;
+    for (int f = 0; f < 400000; f++) { uint8_t b = s.next(x), early = (f & 3) == 1 ? 1 << (f >> 2 & 7) : 0, r = b & 31 & ~early; c.frame(b, r, early); old.frame(b, r); if (f > 1000 && f % 200 == 0) for (int j = 0; j < 5; j++) { lost += c.source[j] != j; oldLost += old.source[j] != j; } }
+    CHECK(!lost, "early readings at %.1f: %d lost", v, lost); CHECK(v < .4f || oldLost, "this test no longer reproduces the fault");
+  }
   { ModInput m; float x[5] = {.2f, .8f, 0, 0, 0}; for (int i = 0; i < 2000; i++) m.tick(.0005f, 1, x, false); CHECK(fabsf(m.out - .8f) < .001f, "moon value %.3f", m.out);
     for (int i = 0; i < 2000; i++) m.tick(.0005f, -1, x, true); CHECK(m.out > .95f, "gate envelope rises"); for (int i = 0; i < 10000; i++) m.tick(.0005f, -1, x, false); CHECK(m.out < .01f, "gate envelope falls"); }
 }

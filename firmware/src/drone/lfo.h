@@ -70,15 +70,17 @@ struct Streams {
   }
 };
 
-// Compares what the jacks read with what the moons sent, one call per frame.
+// Compares what the jacks read with what the moons sent, one call per frame. Jacks in `skip` were read too
+// early in this frame and are left out.
 struct CableFinder {
   static constexpr int WINDOW = 200, MAX_MISSES = 2; // 50 ms at 4 kHz
   volatile int8_t source[8] = {-1, -1, -1, -1, -1, -1, -1, -1}; // moon index or -1
   int8_t candidate[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
   uint8_t miss[8][5] = {}, ones[8] = {};
   int n = 0;
-  void frame(uint8_t sent, uint8_t read) {
+  void frame(uint8_t sent, uint8_t read, uint8_t skip = 0) {
     for (int j = 0; j < 8; j++) {
+      if (skip >> j & 1) continue;
       bool r = read >> j & 1;
       ones[j] += r;
       for (int m = 0; m < 5; m++) miss[j][m] += r != (sent >> m & 1);
