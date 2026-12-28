@@ -7,3 +7,5 @@ __pycache__/
 web/build/
 web/dist/
 node_modules/
+video/out/
+video/models/

@@ -1,0 +1,10 @@
+{
+ "name": "pluto-firmware-videos",
+ "private": true,
+ "type": "module",
+ "description": "Renders the feature videos from the simulators. See README.md",
+ "dependencies": {
+  "@napi-rs/canvas": "1.2.1",
+  "kokoro-js": "1.2.1"
+ }
+}

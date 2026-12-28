@@ -1,0 +1,79 @@
+// From a script to a finished recording: when everything happens, the sound, and the state of the panel in every frame.
+import { readFileSync } from "node:fs";
+import { Sim, KNOBS, OUTPUTS } from "../web/src/sim.js";
+import { speak, quiet, VOICE_RATE } from "./voice.mjs";
+export const RATE = 44100, FPS = 30, STEP = RATE / FPS;
+const at = (p) => new URL(p, import.meta.url);
+export const panel = JSON.parse(readFileSync(at("../docs/images/panel.json")));
+const wasm = {};
+export const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+
+// Beat: { say, tip, focus: [control ids], side: {kind, ...}, setup: {knobs, cables, switches, seed, before}, do: [[time, action]],
+//         demo: seconds, play: [[time after the speech, action]], check(state) }
+// Actions: {knob: {ID: value}, over: s} {plug: [out, in]} {unplug: in} {pad: n or [n], for: s} {sw: [voice, position]} {outside: [input, hz]}
+export async function plan(film, voice) {
+  const beats = []; let t = 0;
+  for (const [ci, ch] of film.chapters.entries()) {
+    ch.at = t;
+    for (const b of ch.beats) {
+      const speech = b.say ? await speak(b.say, voice, 1) : null;
+      const lead = b.say ? 0.25 : 0, talk = speech ? lead + speech.length / VOICE_RATE + (b.demo ? 0.35 : 0.55) : 0;
+      const len = Math.ceil((talk + (b.demo ?? 0)) * FPS) / FPS;
+      beats.push({ ...b, chapter: ci, at: t, lead, talk, len, speech }); t += len;
+    }
+    ch.len = t - ch.at;
+  }
+  await quiet();
+  return { beats, length: t, chapters: film.chapters, fw: film.fw };
+}
+
+export function record(tl) {
+  const { fw, beats } = tl, n = Math.round(tl.length * FPS), total = n * STEP;
+  const left = new Float32Array(total), right = new Float32Array(total), frames = [], failures = [], midi = [];
+  wasm[fw] ??= new WebAssembly.Module(readFileSync(at(`../web/build/${fw}.wasm`)));
+  let s, st, rest = [], moves = [], log = "";
+  const pull = (count, l, r, o) => { // samples from the simulator, across its blocks of 128
+    for (let i = 0; i < count; i++) {
+      if (!rest.length) { const b = s.block(); rest = [b.slice(), 0]; }
+      const [b, k] = rest; if (l) { l[o + i] = b[k] / 32768; r[o + i] = b[128 + k] / 32768; }
+      if (++rest[1] === 128) rest = [];
+    }
+  };
+  const act = (a, now) => {
+    if (a.knob) for (const k in a.knob) { moves = moves.filter((m) => m.k !== k); moves.push({ k, from: st.knobs[k], to: a.knob[k], t: now, over: a.over ?? 0.8 }); }
+    if (a.plug) { st.cables = st.cables.filter((c) => c.i !== a.plug[1]); st.cables.push({ o: a.plug[0], i: a.plug[1], t: now, n: st.wire++ }); }
+    if (a.unplug) st.cables = st.cables.filter((c) => c.i !== a.unplug && c.o !== a.unplug);
+    if (a.sw) { st.sw[a.sw[0]] = a.sw[1]; s.switch(...a.sw); }
+    if (a.pad) for (const p of [a.pad].flat()) st.hold[p - 1] = now + (a.for ?? 0.12);
+    if (a.outside) { if (a.outside[1]) s.outside.set(...a.outside); else s.outside.delete(a.outside[0]); }
+  };
+  const wire = (now) => s.cables(st.cables.filter((c) => c.o !== "EXT" && now - c.t >= 0.6).map((c) => [c.o, c.i]));
+  const start = ({ knobs = {}, cables = [], switches = [0, 0], seed = 7, before = 1.5, eeprom, volume = 0.8 }) => {
+    const old = s?.eeprom().slice(); s = new Sim(wasm[fw]); rest = []; moves = [];
+    if (eeprom === "keep" && old) s.eeprom().set(old);
+    st = { knobs: Object.fromEntries(Object.keys(KNOBS).map((k) => [k, k === "VOLUME" ? volume : knobs[k] ?? 0.5])), cables: cables.map(([o, i], n) => ({ o, i, t: -9, n })), wire: cables.length, sw: [...switches], hold: [0, 0, 0, 0] };
+    for (const k in KNOBS) s.knob(k, st.knobs[k]);
+    switches.forEach((v, i) => s.switch(i, v)); wire(0); s.start(seed);
+    pull(Math.round(before * RATE)); s.lights(); s.text(); s.notes(); // audible state is reached before the scene starts
+  };
+  for (const [bi, b] of beats.entries()) {
+    const first = Math.round(b.at * FPS), count = Math.round(b.len * FPS);
+    if (b.setup || !s) start(b.setup ?? {});
+    const todo = [...(b.do ?? []).map(([t, a]) => [t, a]), ...(b.play ?? []).map(([t, a]) => [b.talk + t, a])].sort((x, y) => x[0] - y[0]);
+    for (let f = first; f < first + count; f++) {
+      const t = f / FPS - b.at, now = f / FPS;
+      while (todo.length && todo[0][0] <= t + 1e-6) act(todo.shift()[1], now);
+      for (const m of moves) { st.knobs[m.k] = m.from + (m.to - m.from) * ease((now - m.t) / m.over); s.knob(m.k, st.knobs[m.k]); }
+      moves = moves.filter((m) => now - m.t < m.over + 0.1);
+      const pads = st.hold.map((h) => h > now); pads.forEach((p, i) => s.pad(i, p)); wire(now);
+      s.text(); s.key("s"); pull(STEP, left, right, f * STEP); log = s.text() || log;
+      const mb = s.notes(); for (let i = 0; i + 2 < mb.length; i += 3) midi.push([now, mb[i], mb[i + 1], mb[i + 2]]);
+      frames.push({ beat: bi, t, knobs: { ...st.knobs }, cables: st.cables.slice(), sw: [...st.sw], pads, lights: Float32Array.from(s.lights()), log, jacks: s.x.sim_jacks() });
+    }
+    if (todo.length) failures.push(`beat ${bi} (${b.say?.slice(0, 40)}): ${todo.length} actions after its end`);
+    if (/bad [1-9]/.test(log)) failures.push(`beat ${bi}: bad samples`);
+    if (b.check) { const d = Math.round(b.talk * FPS); const r = b.check({ all: frames.slice(first), demo: frames.slice(first + d), before: frames[first - 1], num }); if (r !== true) failures.push(`beat ${bi} "${(b.say ?? b.tip ?? "").slice(0, 60)}": ${r}`); }
+  }
+  return { left, right, frames, failures, midi };
+}
+export const num = (frame, re) => { const m = frame.log.match(re); return m ? m.slice(1).map((x) => (isNaN(x) ? x : +x)) : null; };

@@ -1,0 +1,191 @@
+// Draws one frame. Same colours, shapes and layout as docs/images/generate.py.
+import { createCanvas } from "@napi-rs/canvas";
+import { LIGHTS } from "../web/src/sim.js";
+import { FPS, ease, panel, num } from "./timeline.mjs";
+import { ROWS, PER_SECOND, LOW, HIGH } from "./spectrogram.mjs";
+export const W = 1920, H = 1080;
+export const C = { bg: "#151821", cell: "#1d2130", line: "#343a4f", text: "#f2f4fa", soft: "#99a1b8", amber: "#ffc857", dark: "#0c0e14", off: "#2b3044" };
+export const WIRE = ["#ffc857", "#5ad1c8", "#ff7b72", "#b794f6", "#8bd450"], MOONS = ["CHARON", "STYX", "NIX", "KERBEROS", "HYDRA"];
+const KNOB = { o: "#ff9f43", m: "#f0509f", c: "#3fb8e8", g: "#3fc380", s: "#a5adc0" };
+const CW = 118, CH = 112, M = 24, TOP = 58, PW = 2 * M + 9 * CW, PH = TOP + 4 * CH + M;
+const VIEW = { x: 40, y: 104, w: 1330, h: 635 }, SIDE = { x: 1394, y: 104, w: 486, h: 635 }, SPEC = { x: 40, y: 876, w: 1840, h: 176 };
+export const font = (g, size, weight = 400) => { g.font = `${weight} ${size}px Helvetica Neue`; };
+export function text(g, s, x, y, size = 24, fill = C.text, align = "left", weight = 400) { font(g, size, weight); g.fillStyle = fill; g.textAlign = align; g.fillText(s, x, y); }
+export function rect(g, x, y, w, h, fill, r = 8, stroke, sw = 1) { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = sw; g.stroke(); } }
+export function circle(g, x, y, r, fill, stroke, sw = 1) { g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = sw; g.stroke(); } }
+export function line(g, pts, stroke, sw = 2) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = stroke; g.lineWidth = sw; g.lineJoin = g.lineCap = "round"; g.stroke(); }
+export function wrap(g, s, width, size, weight = 400) {
+  font(g, size, weight); const out = []; let l = "";
+  for (const w of s.split(" ")) { if (l && g.measureText(l + " " + w).width > width) { out.push(l); l = w; } else l = l ? l + " " + w : w; }
+  return [...out, l];
+}
+const alpha = (g, a, f) => { if (a <= 0) return; const o = g.globalAlpha; g.globalAlpha = o * Math.min(1, a); f(); g.globalAlpha = o; };
+const cell = (id) => { const c = panel.controls[id]; return { x: M + c.col * CW, y: TOP + c.row * CH, cx: M + c.col * CW + CW / 2, cy: TOP + c.row * CH + 38, c }; };
+export const tint = (hex, k) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return `rgb(${v.map((x) => Math.round(x * k)).join(",")})`; };
+
+export function chunks(b) { return b.chunks ??= (() => { const s = b.say.match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g).map((x) => x.trim()), n = s.reduce((a, x) => a + x.length + 12, 0); let t = 0; return s.map((x) => { const at = t; t += (x.length + 12) / n * (b.talk - b.lead - 0.3); return { x, at: at + b.lead, end: t + b.lead }; }); })(); }
+
+export class Film {
+  constructor(tl, rec, spec, mode) { // mode: "voice" or "text"
+    Object.assign(this, { tl, rec, spec, mode, fw: tl.fw, colour: panel.firmwares[tl.fw].colour, title: panel.firmwares[tl.fw].title, labels: panel.firmwares[tl.fw].labels });
+    this.canvas = createCanvas(W, H); this.g = this.canvas.getContext("2d");
+    this.camera = this.cameraPath(); this.base = this.panelBase(2.4); this.sheet = this.spectrumSheet();
+    this.checkLayout();
+  }
+  // ---------------------------------------------------------------- camera: glide towards the controls in focus
+  cameraPath() {
+    const out = []; let cam = { x: PW / 2, y: PH / 2, z: 1, dim: 0 };
+    for (const f of this.rec.frames) {
+      const b = this.tl.beats[f.beat], ids = b.zoom === false ? [] : b.focus ?? []; let want = { x: PW / 2, y: PH / 2, z: 1, dim: b.focus?.length ? 1 : 0 };
+      if (ids.length) {
+        const cs = ids.map(cell), x0 = Math.min(...cs.map((c) => c.x)) - 30, x1 = Math.max(...cs.map((c) => c.x)) + CW + 30, y0 = Math.min(...cs.map((c) => c.y)) - 30, y1 = Math.max(...cs.map((c) => c.y)) + CH + 30;
+        const z = Math.min(1.9, Math.max(1, Math.min(PW / (x1 - x0), PH / (y1 - y0))));
+        const hx = PW / z / 2, hy = PH / z / 2;
+        want = { z, dim: 1, x: Math.min(PW - hx, Math.max(hx, (x0 + x1) / 2)), y: Math.min(PH - hy, Math.max(hy, (y0 + y1) / 2)) };
+      }
+      const k = out.length ? 0.09 : 1; cam = Object.fromEntries(Object.keys(want).map((q) => [q, cam[q] + (want[q] - cam[q]) * k])); out.push(cam);
+    }
+    return out;
+  }
+  // ---------------------------------------------------------------- the panel
+  panelBase(scale) {
+    const c = createCanvas(PW * scale, PH * scale), g = c.getContext("2d"); g.scale(scale, scale);
+    rect(g, 0, 0, PW, PH, "#11141c", 14); rect(g, M, 20, 6, 24, this.colour, 3); text(g, this.title, M + 16, 39, 20, C.text, "left", 700);
+    circle(g, PW - M - 180, 33, 7, "#05060a", C.text, 2.5); text(g, "input", PW - M - 166, 38, 12, C.soft); circle(g, PW - M - 98, 33, 7, "#05060a", "#596079", 5); text(g, "output", PW - M - 84, 38, 12, C.soft);
+    for (const id in panel.controls) {
+      const { x, y, cx, cy, c: k } = cell(id);
+      rect(g, x + 2, y + 2, CW - 4, CH - 4, C.cell, 8); text(g, k.name, cx, y + 78, 9.5, C.soft, "center");
+      this.labels[id].split("|").forEach((l, i) => text(g, l, cx, y + 91 + 13 * i, 11.5, C.text, "center", 700));
+      if (k.kind[0] === "k") circle(g, cx, cy, 23, C.dark, KNOB[k.kind[1]], 6);
+      if (k.kind === "in") { circle(g, cx, cy, 18, C.dark, C.text, 3); circle(g, cx, cy, 8, "#05060a"); }
+      if (k.kind === "out") { circle(g, cx, cy, 18, "#596079", "#596079", 3); circle(g, cx, cy, 8, "#05060a"); }
+      if (id in LIGHTS) circle(g, x + 14, y + 14, 5, C.dark, C.line);
+      if (id === "SCALE") [1, 2, 3].forEach((n) => circle(g, x + 14, y + 1 + 13 * n, 5, C.dark, C.line));
+      if (id === "VOICE1" || id === "VOICE2") rect(g, x + 9, y + 18, 14, 40, C.dark, 7, "#6b738c");
+    }
+    return c;
+  }
+  drawPanel(i) {
+    const g = this.g, f = this.rec.frames[i], b = this.tl.beats[f.beat], cam = this.camera[i], k = VIEW.w / PW;
+    g.save(); g.beginPath(); g.roundRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h, 14); g.clip();
+    g.translate(VIEW.x + VIEW.w / 2, VIEW.y + VIEW.h / 2); g.scale(k * cam.z, k * cam.z); g.translate(-cam.x, -cam.y);
+    g.drawImage(this.base, 0, 0, PW, PH);
+    for (const id in panel.controls) {
+      const { x, y, cx, cy, c } = cell(id);
+      if (c.kind[0] === "k") { const a = (f.knobs[id] * 270 - 135) * Math.PI / 180, s = Math.sin(a), q = -Math.cos(a); line(g, [[cx + 5 * s, cy + 5 * q], [cx + 19 * s, cy + 19 * q]], C.text, 4); }
+      if (c.kind === "pad") { const on = f.pads[+id[1] - 1]; rect(g, cx - 30, cy - 26, 60, 52, on ? C.amber : C.off, 12, C.line); text(g, id[1], cx, cy + 6, 17, on ? C.bg : C.soft, "center", 700); }
+      const lamp = (key, ly) => { const v = Math.sqrt(f.lights[LIGHTS[key]]); if (v > 0.02) { alpha(g, v * 0.35, () => circle(g, x + 14, ly, 9, "#ffe066")); alpha(g, v, () => circle(g, x + 14, ly, 4.5, "#ffe066")); } };
+      if (id in LIGHTS) lamp(id, y + 14); if (id === "SCALE") [1, 2, 3].forEach((n) => lamp(`SCALE${n}`, y + 1 + 13 * n));
+      if (id === "VOICE1" || id === "VOICE2") circle(g, x + 16, y + 25 + 13 * f.sw[id === "VOICE1" ? 0 : 1], 5.5, C.text);
+    }
+    if (cam.dim > 0.01) for (const id in panel.controls) if (!(b.focus ?? []).includes(id)) { const { x, y } = cell(id); alpha(g, cam.dim * 0.62, () => rect(g, x + 1, y + 1, CW - 2, CH - 2, "#11141c", 8)); }
+    if (cam.dim > 0.01) for (const id of b.focus ?? []) { const { x, y } = cell(id); alpha(g, cam.dim, () => rect(g, x + 2, y + 2, CW - 4, CH - 4, null, 8, this.colour, 2)); }
+    for (const c of f.cables) this.cable(c, i / FPS);
+    g.restore(); rect(g, VIEW.x, VIEW.y, VIEW.w, VIEW.h, null, 14, C.line, 1.5);
+  }
+  cable({ o, i, t, n }, now) {
+    const g = this.g, a = o === "EXT" ? { cx: M + 5 * CW, cy: 30 } : cell(o), b = cell(i), grow = ease((now - t) / 0.6), dx = b.cx - a.cx, sag = 34 + Math.abs(dx) * 0.1, col = WIRE[n % 5];
+    const p = Math.abs(dx) < 30 ? [[a.cx, a.cy], [a.cx + 66, a.cy + 20], [b.cx + 66, b.cy - 20], [b.cx, b.cy]] : [[a.cx, a.cy], [a.cx + dx * 0.15, a.cy + sag], [b.cx - dx * 0.15, b.cy + sag * (b.cy > a.cy ? 0.6 : 1)], [b.cx, b.cy]];
+    const at = (u) => [0, 1].map((k) => (1 - u) ** 3 * p[0][k] + 3 * (1 - u) ** 2 * u * p[1][k] + 3 * (1 - u) * u * u * p[2][k] + u ** 3 * p[3][k]);
+    const pts = Array.from({ length: 41 }, (_, k) => at(k / 40 * grow));
+    if (o === "EXT") { circle(g, a.cx, a.cy, 14, "#596079", C.amber, 3); text(g, "OUTSIDE CLOCK", a.cx - 24, a.cy + 4, 10, C.amber, "right"); }
+    line(g, pts, C.bg, 9); alpha(g, 0.92, () => line(g, pts, col, 5));
+    for (const e of [pts[0], pts[40]]) { circle(g, ...e, 10, col, C.bg, 2); circle(g, ...e, 3.5, C.bg); }
+  }
+  // ---------------------------------------------------------------- spectrogram
+  spectrumSheet() { // the whole film as tiles of up to 4096 columns
+    const cols = this.spec.length / ROWS, tiles = [], rgb = [1, 3, 5].map((k) => parseInt(this.colour.slice(k, k + 2), 16));
+    for (let c0 = 0; c0 < cols; c0 += 4096) {
+      const w = Math.min(4096, cols - c0), c = createCanvas(w, ROWS), g = c.getContext("2d"), im = g.createImageData(w, ROWS);
+      for (let x = 0; x < w; x++) for (let r = 0; r < ROWS; r++) {
+        const v = this.spec[(c0 + x) * ROWS + r] / 255, o = 4 * ((ROWS - 1 - r) * w + x), a = Math.min(1, v * 1.5), z = Math.max(0, (v - 0.62) / 0.38); // dark -> colour -> white
+        for (let k = 0; k < 3; k++) im.data[o + k] = [12, 14, 20][k] * (1 - a) + (rgb[k] * (1 - z) + 255 * z) * a;
+        im.data[o + 3] = 255;
+      }
+      g.putImageData(im, 0, 0); tiles.push(c);
+    }
+    return tiles;
+  }
+  drawSpectrum(i, strength) {
+    const g = this.g, { x, y, w, h } = SPEC, seconds = 8, inner = w - 86, now = (i + 1) / FPS * PER_SECOND, first = now - seconds * PER_SECOND, k = inner / (seconds * PER_SECOND);
+    rect(g, x, y, w, h, C.dark, 12);
+    g.save(); g.beginPath(); g.roundRect(x, y, w, h, 12); g.clip();
+    alpha(g, 0.3 + 0.7 * strength, () => { for (const [n, c] of this.sheet.entries()) { const a = n * 4096; if (a + c.width > first && a < now) { const s0 = Math.max(0, first - a), s1 = Math.min(c.width, now - a); if (s1 > s0) g.drawImage(c, s0, 0, s1 - s0, ROWS, x + 86 + (a + s0 - first) * k, y, (s1 - s0) * k, h); } } });
+    for (const [hz, l] of [[100, "100 Hz"], [1000, "1 kHz"], [10000, "10 kHz"]]) { const ly = y + h * (1 - Math.log(hz / LOW) / Math.log(HIGH / LOW)); alpha(g, 0.25, () => line(g, [[x + 86, ly], [x + w, ly]], C.soft, 1)); text(g, l, x + 76, ly + 6, 17, C.soft, "right"); }
+    g.restore(); rect(g, x, y, w, h, null, 12, strength > 0.5 ? this.colour : C.line, 1.5 + strength);
+    if (strength > 0.02) alpha(g, strength, () => { rect(g, x + w - 128, y + 12, 114, 32, this.colour, 16); text(g, "LISTEN", x + w - 71, y + 34, 18, C.bg, "center", 700); });
+  }
+  // ---------------------------------------------------------------- words
+  chunks(b) { return chunks(b); }
+  caption(f, b) {
+    const g = this.g, talking = b.say && f.t < b.talk, now = this.mode === "text" && talking ? this.chunks(b).findLast((c) => f.t >= c.at)?.x : null, s = now ?? (this.mode === "text" && talking ? null : b.tip);
+    if (!s) return;
+    const size = now ? 33 : 36, lines = wrap(g, s, 1780, size, now ? 400 : 700), y = 808 - (lines.length - 1) * 21 + 10;
+    lines.forEach((l, k) => text(g, l, W / 2, y + k * 42, size, now ? C.text : this.colour, "center", now ? 400 : 700));
+  }
+  checkLayout() { for (const b of this.tl.beats) { if (b.say) for (const c of this.chunks(b)) if (wrap(this.g, c.x, 1780, 33).length > 2) throw new Error(`caption too long: ${c.x}`); if (b.tip && wrap(this.g, b.tip, 1780, 36, 700).length > 1) throw new Error(`tip too long: ${b.tip}`); } }
+  header(i, f, b) {
+    const g = this.g, ch = this.tl.chapters, c = ch[b.chapter], gap = 6, total = W - 80 - gap * (ch.length - 1); let x = 40;
+    ch.forEach((q, k) => { const w = total * q.len / this.tl.length, done = Math.min(1, Math.max(0, (i / FPS - q.at) / q.len)); rect(g, x, 18, w, 6, C.off, 3); if (done > 0) rect(g, x, 18, Math.max(6, w * done), 6, this.colour, 3); x += w + gap; });
+    rect(g, 40, 46, 7, 36, this.colour, 3); text(g, c.name, 62, 75, 32, C.text, "left", 700); text(g, `${this.title} · unofficial firmware for Pluto · simulator`, W - 40, 73, 21, C.soft, "right");
+  }
+  // ---------------------------------------------------------------- one frame
+  frame(i) {
+    const g = this.g, f = this.rec.frames[i], b = this.tl.beats[f.beat], demo = b.demo && f.t >= b.talk ? ease(Math.min((f.t - b.talk) / 0.3, (b.len - f.t) / 0.2)) : 0;
+    g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    if (b.full) { FULL[b.full](this, g, i, f, b); if (b.full !== "title") this.header(i, f, b); this.caption(f, b); }
+    else {
+      this.header(i, f, b); this.drawPanel(i);
+      rect(g, SIDE.x, SIDE.y, SIDE.w, SIDE.h, C.cell, 14, this.colour, 2);
+      if (b.side) { g.save(); g.beginPath(); g.roundRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h, 14); g.clip(); text(g, b.side.title, SIDE.x + 28, SIDE.y + 50, 28, this.colour, "left", 700); KIND[b.side.kind](this, g, SIDE.x + 28, SIDE.y + 80, SIDE.w - 56, SIDE.h - 108, i, f, b); g.restore(); }
+      this.caption(f, b);
+    }
+    this.drawSpectrum(i, demo);
+    const edge = Math.min(i / 12, (this.rec.frames.length - 1 - i) / 24); if (edge < 1) alpha(g, 1 - edge, () => { g.fillStyle = "#0a0b10"; g.fillRect(0, 0, W, H); });
+    return this.canvas.data();
+  }
+}
+
+// ------------------------------------------------------------------ icons of the banner, moving
+export function icon(g, fw, x, y, w, h, t, col) {
+  if (fw === "drone") for (const [k, c, sw] of [[0, col, 5], [0.35, WIRE[1], 3.5]]) line(g, Array.from({ length: 90 }, (_, n) => [x + w * n / 89, y + h / 2 - h / 2 * Math.sin(2 * Math.PI * (1.5 * n / 89 + k - t * 0.18))]), c, sw);
+  if (fw === "plus") [.4, .7, .5, 1, .3, .8, .6, .9].forEach((v, n) => { const on = Math.floor(t * 4) % 8 === n; rect(g, x + w / 8 * n, y + h - v * h, w / 8 - w / 40, v * h, on ? C.text : col, 4); });
+  if (fw === "techno") [[4, 0], [8, 4], [4, 2], [3, 1]].forEach(([m, o], r) => { for (let n = 0; n < 16; n++) rect(g, x + w / 16 * n, y + h / 4 * r, w / 16 - w / 60, h / 4 - h / 16, n % m === o ? (Math.floor(t * 8) % 16 === n ? C.text : col) : C.off, 2); });
+  if (fw === "turing") { const bits = [1, 0, 1, 1, 0, 0, 1, 0], s = Math.floor(t * 2.5); for (let n = 0; n < 8; n++) circle(g, x + w / 8 * (n + .5), y + h / 2, w / 22, bits[((n - s) % 8 + 8) % 8] ? col : C.off); }
+}
+const FULL = {
+  title(S, g, i, f, b) {
+    const t = f.t, a = panel.firmwares, show = (d) => ease((t - d) / 0.6);
+    alpha(g, show(0.2), () => { text(g, S.title, 120, 310, 150, S.colour, "left", 700); text(g, b.line, 126, 395, 42, C.text); text(g, "An unofficial firmware for the Modern Sounds Pluto synthesizer", 126, 452, 28, C.soft); });
+    alpha(g, show(0.5), () => icon(g, S.fw, 1200, 190, 600, 270, t, S.colour));
+    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + 428 * n, on = k === S.fw; rect(g, x, 560, 404, 200, C.cell, 16, on ? a[k].colour : C.line, on ? 4 : 1.5); text(g, a[k].title, x + 28, 612, 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, 348, 86, t, a[k].colour)); }));
+  },
+  card(S, g, i, f, b) { // a heading and up to five lines that appear in turn
+    const col = b.card.warn ? C.amber : S.colour, n = b.card.lines.length;
+    rect(g, 240, 120, 1440, 630, b.card.warn ? "#2b2314" : C.cell, 24, col, 3); text(g, b.card.title, 310, 212, 52, col, "left", 700);
+    let y = 290; b.card.lines.forEach((l, k) => { const rows = wrap(g, l, 1240, 34); alpha(g, ease((f.t - (b.talk || b.len) * 0.85 * k / n - 0.1) / 0.5), () => { circle(g, 326, y - 11, 8, col); rows.forEach((r, q) => text(g, r, 356, y + q * 44, 34)); }); y += rows.length * 44 + 36; });
+    if (y > 775) throw new Error("card too full: " + b.card.title);
+  },
+};
+export const noteName = (hz) => { const m = Math.round(69 + 12 * Math.log2(hz / 440)); return ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][m % 12] + (Math.floor(m / 12) - 1); };
+export const KIND = {
+  points(S, g, x, y, w, h, i, f, b) { let ly = y + 30; const n = b.side.lines.length; b.side.lines.forEach((l, k) => { const rows = wrap(g, l, w - 34, 26); alpha(g, ease((f.t - (b.talk || 1) * 0.8 * k / n) / 0.4), () => { circle(g, x + 8, ly - 9, 6, S.colour); rows.forEach((r, q) => text(g, r, x + 30, ly + q * 33, 26)); }); ly += rows.length * 33 + 24; }); if (ly > y + h + 30) throw new Error("side card too full: " + b.side.title); },
+  chords(S, g, x, y, w, h, i, f) { // notes and level of the two drone chords
+    const all = [...f.log.matchAll(/chord ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) Hz timbre ([\d.]+) mode (\d) amp ([\d.]+)/g)].slice(-2), on = parseInt(num(f, /notes on (\w)/)?.[0] ?? "f", 16);
+    all.forEach((m, v) => { const cy = y + 6 + v * 262, col = v ? KNOB.c : KNOB.m; text(g, v ? "Chord B" : "Chord A", x, cy + 26, 26, col, "left", 700); text(g, ["warm", "FM", "choir"][m[6]], x + w, cy + 26, 24, C.soft, "right");
+      for (let n = 0; n < 4; n++) { const hz = +m[n + 1], cx = x + n * (w / 4), top = cy + 46, hh = 150, p = Math.log2(hz / 32.7) / 4, lit = on >> n & 1; rect(g, cx + 4, top, w / 4 - 14, hh, C.dark, 10); const by = top + hh - 14 - p * (hh - 34); alpha(g, (lit ? 1 : 0.15) * (0.25 + 0.75 * +m[7]), () => rect(g, cx + 12, by, w / 4 - 30, 12, col, 6)); text(g, noteName(hz), cx + w / 8 - 3, top + hh + 30, 22, lit ? C.text : C.soft, "center"); } });
+  },
+  moons(S, g, x, y, w, h, i, f, b) { // five live LFO curves, 6 seconds
+    const n = 6 * FPS, rowH = h / 5, now = moonValues(f), stop = S.rec.frames.findLastIndex((q, k) => k < i && S.tl.beats[q.beat] !== S.tl.beats[f.beat] && S.tl.beats[f.beat].setup);
+    MOONS.forEach((m, k) => { const cy = y + rowH * k, hh = rowH - 34; text(g, m, x, cy + 18, 18, C.soft, "left", 700); rect(g, x, cy + 26, w, hh, C.dark, 8);
+      const pts = []; for (let q = Math.max(0, stop + 1, i - n + 1); q <= i; q++) { const v = moonValues(S.rec.frames[q]); if (v) pts.push([x + w - 16 - (i - q) / n * (w - 24), cy + 26 + hh - 8 - v[k] * (hh - 16)]); }
+      if (pts.length > 1) line(g, pts, WIRE[k], 3.5); if (now) circle(g, x + w - 16, cy + 26 + hh - 8 - now[k] * (hh - 16), 6, C.text); });
+  },
+  stream(S, g, x, y, w, h, i, f) { // how a cable carries a wave
+    const t = f.t * 0.12, wave = (u) => 0.5 + 0.5 * Math.sin(2 * Math.PI * (u + t)), hh = 118;
+    [["1  The wave inside Pluto", S.colour], ["2  Sent as fast on/off pulses", C.amber], ["3  Recognised, applied exactly", "#5ad1a0"]].forEach(([l, col], k) => { const cy = y + 4 + k * 178; text(g, l, x, cy + 22, 23, C.text, "left", 700); rect(g, x, cy + 36, w, hh, C.dark, 10);
+      if (k !== 1) line(g, Array.from({ length: 100 }, (_, n) => [x + 8 + (w - 16) * n / 99, cy + 46 + (hh - 20) * (1 - wave(n / 99))]), col, 4);
+      else { let e = 0; const pts = []; const N = 72; for (let n = 0; n < N; n++) { e += 0.1 + 0.8 * wave(n / N); const on = e >= 1; if (on) e -= 1; const py = cy + (on ? 50 : 36 + hh - 14), x0 = x + 8 + (w - 16) * n / N; pts.push([x0, py], [x0 + (w - 16) / N, py]); } line(g, pts, col, 2.2); } });
+  },
+};
+export const moonValues = (f) => num(f, /moons ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)/);
