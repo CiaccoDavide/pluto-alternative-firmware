@@ -52,15 +52,15 @@ export function reports(blocks) { // what must be sent, in order; blank blocks a
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function install(device, blocks, progress = () => {}, { pause = 250, firstTimeout = 45000, timeout = 5000 } = {}) {
+export async function install(device, blocks, progress = () => {}, { pause = 15, timeout = 45000 } = {}) { // the caller sets device.gone if it is unplugged
   const list = reports(blocks);
   if (!device.opened) await device.open();
   try {
     for (let i = 0; i < list.length; i++) {
-      const limit = Date.now() + (i ? timeout : firstTimeout); // the chip refuses data while it erases
+      const limit = Date.now() + timeout; // the chip refuses data while it erases or writes: often, and for seconds, in files above 370 KB
       for (;;) {
         try { await device.sendReport(0, list[i]); break; } catch (e) {
-          if (Date.now() > limit) throw new Error(`Pluto stopped answering at ${Math.round(100 * i / list.length)}%`, { cause: e });
+          if (device.gone || Date.now() > limit) throw new Error(`Pluto stopped answering at ${Math.round(100 * i / list.length)}%`, { cause: e });
           await wait(pause);
         }
       }
@@ -68,7 +68,7 @@ export async function install(device, blocks, progress = () => {}, { pause = 250
     }
     const restart = new Uint8Array(64 + BLOCK_SIZE);
     restart.fill(255, 0, 3);
-    for (let n = 0; n < 5; n++) {
+    for (let n = 0; n < 60; n++) {
       try { await device.sendReport(0, restart); return true; } catch { await wait(pause); } // it may leave before it answers
     }
     return false;

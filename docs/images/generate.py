@@ -15,7 +15,7 @@ BG, CELL, LINE, TEXT, MUTED, AMBER = "#151821", "#1d2130", "#343a4f", "#f2f4fa",
 KNOB = {"o": "#ff9f43", "m": "#f0509f", "c": "#3fb8e8", "g": "#3fc380", "s": "#a5adc0"}
 CABLE = ["#ffc857", "#5ad1c8", "#ff7b72", "#b794f6", "#8bd450"]
 FW = {"plus": ("PLUTO+", "#ff9f43"), "drone": ("DRONE", "#7aa2ff"), "techno": ("TECHNO", "#ff5d73"), "turing": ("TURING", "#5ad1a0")}
-SYNTHS = {"saudade": ("SAUDADE", "#c58af9", [1, 2])}  # played over MIDI: title, colour, pads that start it
+SYNTHS = {"saudade": ("SAUDADE", "#c58af9", [1, 2]), "kometa": ("KOMETA", "#ff8a4c", [1, 3])}  # played over MIDI: title, colour, pads that start it
 FONT = "font-family='Helvetica Neue,Helvetica,Arial,sans-serif'"
 W, H, M, TOP = 118, 112, 24, 58
 
@@ -175,6 +175,13 @@ LABELS["saudade"] = {
     "A1": "arrive|(attack)", "A2": "linger|(release)", "A3": "dark|(filter)", "A4": "weight|thin / heavy", "B1": "wow", "B2": "flutter", "B3": "saturate", "B4": "failure",
     "MOD1": "darker", "MOD2": "wow", "P1": "stop|the tape", "P2": "fail", "P3": "freeze", "P4": "half speed", "VOICE1": "company|(octave)", "VOICE2": "machine|(noise)", "SCALE": "sound"}
 
+LABELS["kometa"] = {
+    "CLOCK": "LFO speed", "SPREAD": "random / apart", "WIDTH": "LFO shape", "SHUFFLE": "bend delay", **{m: f"LFO {n}" for n, m in enumerate(MOONS, 1)},
+    "STEP1": "next held note", "INVERT": "no key held", "THRESHOLD": "hard note", "TOUCH": "key held", "LEVEL1": "volume",
+    "STEP2": "restart envelopes", "DIR": "voice 1 / 2", "LEVEL2": "cross-mod", "INTENSITY": "delay amount", "TIME": "delay time",
+    "A1": "cutoff", "A2": "resonance", "A3": "envelope|amount", "A4": "drive", "B1": "attack", "B2": "decay", "B3": "sustain", "B4": "release",
+    "MOD1": "cutoff", "MOD2": "shape", "P1": "hold|the drone", "P2": "scream", "P3": "voices|attack", "P4": "octave drop", "VOICE1": "shape|(filter)", "VOICE2": "detune|(envelope)", "SCALE": "cross-mod"}
+
 # name: (firmware, heading, knobs, cables, pads, external source)
 PATCHES = {
     "plus-1": ("plus", "Two sequences", {"CLOCK": 11, "SPREAD": 2, "WIDTH": "N"}, [("CHARON", "STEP1"), ("STYX", "STEP2")]),
@@ -201,6 +208,11 @@ PATCHES = {
     "saudade-3": ("saudade", "It breaks when you let go", {"SCALE": "N", "A2": 3, "B4": "L", "VOICE2": 11, "TIME": 9, "INTENSITY": 1}, [("INVERT", "LEVEL2")]),
     "saudade-4": ("saudade", "Tides", {"SCALE": 8.5, "CLOCK": 11, "A1": 11, "A2": 3, "A3": 3, "VOICE1": 2, "TIME": 8, "INTENSITY": 2}, [("CHARON", "LEVEL1"), ("NIX", "MOD1"), ("KERBEROS", "DIR")]),
     "saudade-5": ("saudade", "Dying batteries", {"SCALE": 4, "CLOCK": 11, "SPREAD": "L", "B1": 10, "VOICE2": 3, "TIME": 9, "INTENSITY": 11}, [("HYDRA", "SHUFFLE"), ("CHARON", "MOD2"), ("STYX", "STEP2")]),
+    "kometa-1": ("kometa", "Cold bass", {"A1": 10, "A2": 1, "A3": 3, "A4": 1, "B2": 11, "B3": 9, "B4": 9, "VOICE1": 11, "VOICE2": 1, "INTENSITY": 9}, []),
+    "kometa-2": ("kometa", "Engine room", {"A1": 10, "A3": 2, "B1": 9, "B2": "N", "B3": 9, "CLOCK": 1, "VOICE2": "R", "TIME": 2, "INTENSITY": 11}, [("HYDRA", "STEP2")], ("P1",)),
+    "kometa-3": ("kometa", "The moon plays your chord", {"A1": 11, "A2": 1, "B2": 10, "B3": 9, "CLOCK": 2, "SPREAD": 3, "TIME": 2, "INTENSITY": 10}, [("CHARON", "STEP1"), ("STYX", "MOD1")]),
+    "kometa-4": ("kometa", "Quarrel", {"A1": "N", "B1": 11, "B4": 1, "CLOCK": 11, "VOICE1": 9, "SCALE": 9, "TIME": 2, "INTENSITY": 11}, [("NIX", "LEVEL2"), ("KERBEROS", "DIR")]),
+    "kometa-5": ("kometa", "Lost satellite", {"A1": 1, "A2": 2, "B1": "N", "B4": 2, "CLOCK": 11, "SPREAD": "L", "VOICE1": 10, "TIME": "N", "INTENSITY": 2}, [("STYX", "SHUFFLE"), ("CHARON", "MOD2")]),
     "turing-5": ("turing", "Rhythm follows melody", {"SPREAD": 2}, [("HYDRA", "STEP2"), ("THRESHOLD", "SHUFFLE")]),
 }
 

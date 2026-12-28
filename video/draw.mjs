@@ -153,6 +153,11 @@ export function icon(g, fw, x, y, w, h, t, col) {
     const r = Math.min(h * 0.46, w * 0.2), y0 = y + h / 2 - h * 0.04, a = x + w * 0.24, b = x + w * 0.76; line(g, [[a - r, y0], [a - r * 0.4, y + h], [b + r * 0.4, y + h], [b + r, y0]], WIRE[1], 3);
     for (const [cx, k] of [[a, 1], [b, 1.35]]) { circle(g, cx, y0, r, C.dark, col, 5); circle(g, cx, y0, r * 0.24, col); for (let n = 0; n < 3; n++) { const q = 2 * Math.PI * (n / 3 + (t + 0.25 * Math.sin(t * 1.7)) * 0.22 * k); circle(g, cx + r * 0.62 * Math.cos(q), y0 + r * 0.62 * Math.sin(q), r * 0.17, C.off); } }
   }
+  if (fw === "kometa") { // a comet: its head shakes, two tails cross
+    const hx = x + w * 0.8 + Math.sin(t * 9) * h * 0.02, hy = y + h * 0.5 + Math.sin(t * 1.3) * h * 0.08;
+    for (const [k, c, sw] of [[1, WIRE[0], 3.5], [-1, col, 5]]) line(g, Array.from({ length: 70 }, (_, n) => { const u = n / 69; return [hx - u * w * 0.76, hy + k * Math.sin(u * 9 - t * 3) * u * h * 0.4]; }), c, sw);
+    circle(g, hx, hy, h * 0.17, C.dark, col, 5); circle(g, hx, hy, h * 0.07, col);
+  }
   if (fw === "plus") [.4, .7, .5, 1, .3, .8, .6, .9].forEach((v, n) => { const on = Math.floor(t * 4) % 8 === n; rect(g, x + w / 8 * n, y + h - v * h, w / 8 - w / 40, v * h, on ? C.text : col, 4); });
   if (fw === "techno") [[4, 0], [8, 4], [4, 2], [3, 1]].forEach(([m, o], r) => { for (let n = 0; n < 16; n++) rect(g, x + w / 16 * n, y + h / 4 * r, w / 16 - w / 60, h / 4 - h / 16, n % m === o ? (Math.floor(t * 8) % 16 === n ? C.text : col) : C.off, 2); });
   if (fw === "turing") { const bits = [1, 0, 1, 1, 0, 0, 1, 0], s = Math.floor(t * 2.5); for (let n = 0; n < 8; n++) circle(g, x + w / 8 * (n + .5), y + h / 2, w / 22, bits[((n - s) % 8 + 8) % 8] ? col : C.off); }
@@ -263,4 +268,12 @@ KIND.tape = (S, g, x, y, w, h, i, f, b) => { // sound, machine, and 6 seconds of
   const hh = (h - 78 - 72) / 2, semis = (q) => 12 * Math.log2(Math.max(0.05, num(S.rec.frames[q], /speed (-?[\d.]+)\n/)[0]));
   lane("Tape speed", range > 12 ? "an octave and more" : `up to ${range} semitones`, y + 78, hh, (q) => (range > 3 ? 1 + semis(q) / range * 0.85 - 0.12 : 0.5 + semis(q) / range / 2), S.colour);
   lane("Level", "", y + 78 + hh + 36, hh, (q) => Math.pow(level(S, q) / 0.25, 0.6), WIRE[1]);
+};
+KIND.voices = (S, g, x, y, w, h, i, f, b) => { // Kometa: the envelopes of both voices, and how much they bend each other
+  const mode = num(f, /mode (\d)/)[0], n = 6 * FPS, stop = S.rec.frames.findLastIndex((q, k) => k < i && q.beat !== f.beat && S.tl.beats[f.beat].setup), at = (q, re) => num(S.rec.frames[q], re), hh = (h - 48 - 3 * 34) / 3;
+  text(g, "Filter", x, y + 22, 19, C.soft); text(g, ["low-pass", "band-pass", "one of each"][mode], x + w, y + 22, 24, C.text, "right", 700);
+  const lane = (k, label, value, col) => { const top = y + 40 + k * (hh + 34); text(g, label, x, top + 18, 18, C.soft, "left", 700); rect(g, x, top + 26, w, hh, C.dark, 8); const pts = []; for (let q = Math.max(0, stop + 1, i - n + 1); q <= i; q++) pts.push([x + w - 14 - (i - q) / n * (w - 22), top + 26 + hh - 7 - Math.min(1, Math.max(0, value(q))) * (hh - 14)]); if (pts.length > 1) line(g, pts, col, 3); };
+  lane(0, "Envelope, voice 1", (q) => at(q, /levels ([\d.]+)/)[0], S.colour); lane(1, "Envelope, voice 2", (q) => at(q, /levels [\d.]+ ([\d.]+)/)[0], WIRE[0]);
+  if (b.side.scope) { const top = y + 40 + 2 * (hh + 34), o = i * 1470; text(g, "Waveform", x, top + 18, 18, C.soft, "left", 700); rect(g, x, top + 26, w, hh, C.dark, 8); let z = 0; for (let k = 1; k < 700; k++) if (S.rec.left[o + k - 1] <= 0 && S.rec.left[o + k] > 0) { z = k; break; } let pk = 0.02; for (let k = 0; k < 1470; k++) pk = Math.max(pk, Math.abs(S.rec.left[o + k])); line(g, Array.from({ length: 350 }, (_, k) => [x + 8 + (w - 16) * k / 349, top + 26 + hh / 2 - S.rec.left[o + z + 2 * k] / pk * (hh / 2 - 8)]), C.text, 2.5); }
+  else lane(2, "They bend each other", (q) => at(q, /cross ([\d.]+)/)[0], C.amber);
 };

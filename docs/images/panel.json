@@ -936,6 +936,172 @@
      "pads": []
     }
    ]
+  },
+  "kometa": {
+   "title": "KOMETA",
+   "pads": [
+    1,
+    3
+   ],
+   "colour": "#ff8a4c",
+   "labels": {
+    "CLOCK": "LFO speed",
+    "SPREAD": "random / apart",
+    "WIDTH": "LFO shape",
+    "SHUFFLE": "bend delay",
+    "CHARON": "LFO 1",
+    "STYX": "LFO 2",
+    "NIX": "LFO 3",
+    "KERBEROS": "LFO 4",
+    "HYDRA": "LFO 5",
+    "STEP1": "next held note",
+    "INVERT": "no key held",
+    "THRESHOLD": "hard note",
+    "TOUCH": "key held",
+    "LEVEL1": "volume",
+    "STEP2": "restart envelopes",
+    "DIR": "voice 1 / 2",
+    "LEVEL2": "cross-mod",
+    "INTENSITY": "delay amount",
+    "TIME": "delay time",
+    "A1": "cutoff",
+    "A2": "resonance",
+    "A3": "envelope|amount",
+    "A4": "drive",
+    "B1": "attack",
+    "B2": "decay",
+    "B3": "sustain",
+    "B4": "release",
+    "MOD1": "cutoff",
+    "MOD2": "shape",
+    "P1": "hold|the drone",
+    "P2": "scream",
+    "P3": "voices|attack",
+    "P4": "octave drop",
+    "VOICE1": "shape|(filter)",
+    "VOICE2": "detune|(envelope)",
+    "SCALE": "cross-mod"
+   },
+   "patches": [
+    {
+     "id": "kometa-1",
+     "name": "Cold bass",
+     "knobs": {
+      "A1": 0.2778,
+      "A2": 0.6111,
+      "A3": 0.8333,
+      "A4": 0.6111,
+      "B2": 0.3889,
+      "B3": 0.1667,
+      "B4": 0.1667,
+      "VOICE1": 0.3889,
+      "VOICE2": 0.6111,
+      "INTENSITY": 0.1667
+     },
+     "cables": [],
+     "pads": []
+    },
+    {
+     "id": "kometa-2",
+     "name": "Engine room",
+     "knobs": {
+      "A1": 0.2778,
+      "A3": 0.7222,
+      "B1": 0.1667,
+      "B2": 0.5,
+      "B3": 0.1667,
+      "CLOCK": 0.6111,
+      "VOICE2": 1.0,
+      "TIME": 0.7222,
+      "INTENSITY": 0.3889
+     },
+     "cables": [
+      [
+       "HYDRA",
+       "STEP2"
+      ]
+     ],
+     "pads": [
+      "P1"
+     ]
+    },
+    {
+     "id": "kometa-3",
+     "name": "The moon plays your chord",
+     "knobs": {
+      "A1": 0.3889,
+      "A2": 0.6111,
+      "B2": 0.2778,
+      "B3": 0.1667,
+      "CLOCK": 0.7222,
+      "SPREAD": 0.8333,
+      "TIME": 0.7222,
+      "INTENSITY": 0.2778
+     },
+     "cables": [
+      [
+       "CHARON",
+       "STEP1"
+      ],
+      [
+       "STYX",
+       "MOD1"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "kometa-4",
+     "name": "Quarrel",
+     "knobs": {
+      "A1": 0.5,
+      "B1": 0.3889,
+      "B4": 0.6111,
+      "CLOCK": 0.3889,
+      "VOICE1": 0.1667,
+      "SCALE": 0.1667,
+      "TIME": 0.7222,
+      "INTENSITY": 0.3889
+     },
+     "cables": [
+      [
+       "NIX",
+       "LEVEL2"
+      ],
+      [
+       "KERBEROS",
+       "DIR"
+      ]
+     ],
+     "pads": []
+    },
+    {
+     "id": "kometa-5",
+     "name": "Lost satellite",
+     "knobs": {
+      "A1": 0.6111,
+      "A2": 0.7222,
+      "B1": 0.5,
+      "B4": 0.7222,
+      "CLOCK": 0.3889,
+      "SPREAD": 0.0,
+      "VOICE1": 0.2778,
+      "TIME": 0.5,
+      "INTENSITY": 0.7222
+     },
+     "cables": [
+      [
+       "STYX",
+       "SHUFFLE"
+      ],
+      [
+       "CHARON",
+       "MOD2"
+      ]
+     ],
+     "pads": []
+    }
+   ]
   }
  }
 }

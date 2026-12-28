@@ -44,12 +44,15 @@ export function flashDialog(fw, title, pad, before) { // installs the all-in-one
     let device;
     try { [device] = await navigator.hid.requestDevice({ filters: [TEENSY] }); } catch (e) { return status(`${e.message}.`, "bad"); }
     if (!device) return status("Nothing chosen. An empty list means that Pluto is not in install mode yet: press the program button briefly and try again.", "bad");
+    const unplugged = (e) => { if (e.device === device) device.gone = true; };
+    navigator.hid.addEventListener("disconnect", unplugged);
     busy = true; step(); $("close").disabled = true; $("bar").hidden = false; $("bar").value = 0;
     status("Erasing. This can take up to a minute. Do not unplug Pluto.");
     try {
       await install(device, blocks, (p) => { $("bar").value = p; status(`Writing: ${Math.round(p * 100)}%. Do not unplug Pluto.`); });
       status($("how").hidden ? "Written. If Pluto does not restart by itself, switch it off and on." : `Written. To play ${title}, switch Pluto off, hold pad ${pad} and switch it on. Turn the volume up slowly.`, "good");
     } catch (e) { status(`${e.message}. Nothing is broken: press the program button briefly, then repeat step 2.`, "bad"); }
+    navigator.hid.removeEventListener("disconnect", unplugged);
     busy = false; $("close").disabled = false; step();
   };
 }

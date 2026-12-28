@@ -10,7 +10,7 @@ fw=$1; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 hex=firmware/.pio/muted/$fw/firmware.hex tools/flash.sh "$fw" | tail -1
 sleep 4
 if [ "$fw" = all ]; then
-  for key in A B C D E; do # restarts as that firmware; the USB port disappears for a moment
+  for key in A B C D E F; do # restarts as that firmware; the USB port disappears for a moment
     python3 tools/status.py 0 $key; sleep 4
     python3 tools/status.py "${2:-2}" | tee -a "$dir/status"
   done
