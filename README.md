@@ -2,7 +2,7 @@
 
 # Alternative firmwares for Pluto
 
-Four new personalities for the [Modern Sounds Pluto](https://www.modernsounds.co/pluto), a small patchable synthesizer. One file contains all four: install it over USB, hold a pad while switching on to choose, and go back to the original whenever you like.
+Nine new instruments for the [Modern Sounds Pluto](https://www.modernsounds.co/pluto), a small patchable synthesizer: four that play by themselves, and five synths that you play over MIDI. One file contains them all: install it over USB, hold one or two pads while switching on to choose, and go back to the original whenever you like.
 
 > [!WARNING]
 > **Custom firmware: use it at your own risk.** This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.
@@ -11,15 +11,15 @@ Four new personalities for the [Modern Sounds Pluto](https://www.modernsounds.co
 >
 > Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
 
-All code and pictures here are original.
+All code and pictures here are original. The recorded instruments in Saudade are in the public domain (see [Credits](#credits)).
 
 ## Try them in your browser
 
-**[Open the simulators](https://ciaccodavide.github.io/pluto-alternative-firmware/)**. They run the same firmware code as the synthesizer: turn knobs, patch cables and press pads, with no Pluto needed. They work in current versions of Chrome, Edge, Firefox and Safari.
+**[Open the simulators](https://ciaccodavide.github.io/pluto-alternative-firmware/)**. They run the same firmware code as the synthesizer: turn knobs, patch cables, press pads and play the keys, with no Pluto needed. The synths also accept a MIDI keyboard, except in Safari. They work in current versions of Chrome, Edge, Firefox and Safari.
 
 ## Watch the videos
 
-Every feature of each firmware, in chapters. Sound and picture come from the simulators, and the voice is synthetic. The pictures open YouTube.
+Every feature of the first four firmwares, in chapters. Sound and picture come from the simulators, and the voice is synthetic. The pictures open YouTube.
 
 | | |
 |---|---|
@@ -28,26 +28,40 @@ Every feature of each firmware, in chapters. Sound and picture come from the sim
 
 ## The firmwares
 
-| | Firmware | What it is | Cables needed? |
+One pad starts a firmware that plays by itself. Two pads start a synth that you play over MIDI.
+
+### One pad: they play by themselves
+| | Firmware | What it is | Cables needed? | Pad |
+|---|---|---|---|---|
+| <img src="docs/images/panel-plus.svg" width="260" alt="Pluto+ panel"> | **[Pluto+](docs/manuals/plus.md)** | Pluto as you know it, with 16-step sequences, repeats, chance and memory | Yes, to run the sequences | 1 |
+| <img src="docs/images/panel-drone.svg" width="260" alt="Drone panel"> | **[Drone](docs/manuals/drone.md)** | Two four-note chords and a huge reverb. The moons are smooth LFOs | No | 2 |
+| <img src="docs/images/panel-techno.svg" width="260" alt="Techno panel"> | **[Techno](docs/manuals/techno.md)** | Drum machine and acid bass line with live mutes, rolls and fills | No | 3 |
+| <img src="docs/images/panel-turing.svg" width="260" alt="Turing panel"> | **[Turing](docs/manuals/turing.md)** | Two random melodies that change slowly, or lock into a loop. Sends USB MIDI | No | 4 |
+
+### Two pads: synths that you play
+Play them from a keyboard or a computer, over MIDI. The moons and cables add movement, and the pads are performance effects. They are inspired by real instruments: each manual says which.
+
+| | Firmware | What it is | Pads |
 |---|---|---|---|
-| <img src="docs/images/panel-plus.svg" width="260" alt="Pluto+ panel"> | **[Pluto+](docs/manuals/plus.md)** | Pluto as you know it, with 16-step sequences, repeats, chance and memory | Yes, to run the sequences |
-| <img src="docs/images/panel-drone.svg" width="260" alt="Drone panel"> | **[Drone](docs/manuals/drone.md)** | Two four-note chords and a huge reverb. The moons are smooth LFOs | No |
-| <img src="docs/images/panel-techno.svg" width="260" alt="Techno panel"> | **[Techno](docs/manuals/techno.md)** | Drum machine and acid bass line with live mutes, rolls and fills | No |
-| <img src="docs/images/panel-turing.svg" width="260" alt="Turing panel"> | **[Turing](docs/manuals/turing.md)** | Two random melodies that change slowly, or lock into a loop. Sends USB MIDI | No |
+| <img src="docs/images/panel-saudade.svg" width="260" alt="Saudade panel"> | **[Saudade](docs/manuals/saudade.md)** | Twelve real instruments in a tape machine that wobbles, saturates and fails | 1 and 2 |
+| <img src="docs/images/panel-kometa.svg" width="260" alt="Kometa panel"> | **[Kometa](docs/manuals/kometa.md)** | Two unstable voices that bend each other, through a dirty filter | 1 and 3 |
+| <img src="docs/images/panel-marea.svg" width="260" alt="Marea panel"> | **[Marea](docs/manuals/marea.md)** | Strings, glass and metal, washed into a fading loop | 1 and 4 |
+| <img src="docs/images/panel-prisma.svg" width="260" alt="Prisma panel"> | **[Prisma](docs/manuals/prisma.md)** | Seven oscillators that bloom from one key into a chord | 2 and 3 |
+| <img src="docs/images/panel-velluto.svg" width="260" alt="Velluto panel"> | **[Velluto](docs/manuals/velluto.md)** | A vintage polysynth that ages | 2 and 4 |
 
 Each manual starts with "First sound in 60 seconds" and has five patches to try. All firmwares share the same [scales](docs/scales.md).
 
 ## Choose a firmware
 
-![Hold pad 1 for Pluto+, pad 2 for Drone, pad 3 for Techno, pad 4 for Turing, or no pad for the last one used](docs/images/choose.svg)
+![Hold while switching on: pad 1 for Pluto+, pad 2 for Drone, pad 3 for Techno, pad 4 for Turing, pads 1 and 2 for Saudade, pads 1 and 3 for Kometa, pads 1 and 4 for Marea, pads 2 and 3 for Prisma, pads 2 and 4 for Velluto, or no pad for the last one used](docs/images/choose.svg)
 
 1. Turn the volume down and switch Pluto off.
-2. Hold the pad and switch Pluto on. Keep holding until the light above that pad blinks.
+2. Hold the pad, or both pads, and switch Pluto on. Keep holding until the lights above them blink.
 3. Let go. The firmware starts after about half a second.
 
-Pluto remembers your choice, also without power: next time, just switch it on. The first start is Pluto+. Every firmware keeps its own patterns.
+Pluto remembers your choice, also without power: next time, just switch it on. The first start is Pluto+. The first four firmwares keep their own patterns; the synths save nothing.
 
-If all four lights flicker quickly, you are holding several pads. No firmware uses a combination yet, so the last one used starts.
+If all four lights flicker quickly, no firmware uses those pads. Let go, and the last one used starts.
 
 ## Compatibility
 
@@ -61,7 +75,7 @@ If all four lights flicker quickly, you are holding several pads. No firmware us
 Use Chrome or Edge on a computer.
 
 1. Turn Pluto's volume down, connect it by USB and switch it on.
-2. Open any [simulator](https://ciaccodavide.github.io/pluto-alternative-firmware/) and press **Install on Pluto**. Each one installs the same file, with all four firmwares.
+2. Open any [simulator](https://ciaccodavide.github.io/pluto-alternative-firmware/) and press **Install on Pluto**. Each one installs the same file, with all nine firmwares.
 3. Follow the two steps in the window.
 4. [Choose a firmware](#choose-a-firmware) with the pads.
 
@@ -82,7 +96,7 @@ You need [PlatformIO](https://platformio.org/install/cli), Python 3 and a USB ca
 3. Turn Pluto's volume down, connect it by USB and switch it on.
 4. Install it:
    ```sh
-   tools/flash.sh all        # or a single one: plus, drone, techno, turing
+   tools/flash.sh all        # or a single one: plus, drone, techno, turing, saudade, kometa, marea, prisma, velluto
    ```
 5. Wait for `Flashed`. Pluto restarts by itself.
 
@@ -95,11 +109,11 @@ If the script asks for it, press the **program button** briefly.
 2. Put `pluto_v0155.hex` in a folder named `stock-firmware` inside this project.
 3. Run `tools/flash.sh stock`.
 
-Your original settings stay in place: these firmwares never write to the memory area where the stock firmware keeps them. Each firmware also has its own area, so switching between them keeps your patterns.
+Your original settings stay in place: these firmwares never write to the memory area where the stock firmware keeps them. Each firmware that saves patterns also has its own area, so switching between them keeps them.
 
 ## Status
 
-All four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). They are still beta: one unit, one player.
+Everything here is beta. The first four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). **The five synths are new and have not been played by hand yet.**
 
 | | Simulated tests | Automatic check on a real Pluto | Played by hand |
 |---|---|---|---|
@@ -108,15 +122,17 @@ All four firmwares have been played by hand on one real Pluto, with the [checkli
 | Drone | ✅ | ✅ | ✅ |
 | Techno | ✅ | ✅ | ✅ |
 | Turing | ✅ | ✅ | ✅ |
-| Choosing a firmware with the pads | ✅ | ✅ | ✅ |
+| Choosing a firmware with one pad | ✅ | ✅ | ✅ |
+| Saudade, Kometa, Marea, Prisma, Velluto | ✅ | ✅ | not yet |
+| MIDI IN jack | ✅ | not yet | not yet |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.
 - **Automatic checks** run on the device with the output muted: processor load, audio errors, knob noise and saving.
 - **Installing from the browser** worked on a real Pluto with Drone, in Chrome on a Mac. Saved patterns and original settings were unchanged.
-- **Only simulated so far:** Techno following an outside clock, and some of the example patches in the manuals.
+- **Only simulated so far:** the MIDI IN jack, choosing with two pads, Techno following an outside clock, and some of the example patches in the manuals.
 - **Installed a firmware before 28 December 2026, 11:25 UTC?** Install it again. Older files have no sound after Pluto has been switched off and unplugged, and Drone kept losing its cables.
 
-**Not supported yet:** audio in, MIDI in, the MIDI and SYNC jacks, and the CV outputs. See the [open issues](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues).
+**Not supported yet:** audio in, MIDI out through the jack, the SYNC jack and the CV outputs. The first four firmwares ignore MIDI input. See the [open issues](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues).
 
 ## Safety
 - Start with the volume low, above all with headphones. Drone is continuous and Techno is loud.
@@ -163,6 +179,8 @@ After `tools/check.sh`, install a normal build again with `tools/flash.sh`: the 
 ## Credits
 - [Modern Sounds](https://www.modernsounds.co/pluto) designed Pluto.
 - Turing is inspired by the [Turing Machine](https://www.musicthing.co.uk/Turing-Machine/) by Music Thing Modular.
+- Saudade plays recordings by Versilian Studios, from [VCSL](https://github.com/sgossner/VCSL) and [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), released into the public domain (CC0).
+- The synths are inspired by instruments and effects of many makers, named in their manuals. There is no affiliation, and none of their code, sounds, texts or artwork are used.
 - Built with [PlatformIO](https://platformio.org) and the [Teensy Audio Library](https://www.pjrc.com/teensy/td_libs_Audio.html).
 
 ## Licence

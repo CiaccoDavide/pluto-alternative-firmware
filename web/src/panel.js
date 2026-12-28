@@ -4,7 +4,10 @@ const NS = "http://www.w3.org/2000/svg", W = 118, H = 112, M = 24, TOP = 58;
 const KNOB = { o: "#ff9f43", m: "#f0509f", c: "#3fb8e8", g: "#3fc380", s: "#a5adc0" };
 const WIRES = ["#ffc857", "#5ad1c8", "#ff7b72", "#b794f6", "#8bd450", "#6ea8ff"];
 const SWITCHES = { VOICE1: 0, VOICE2: 1 };
-export const SOUNDS = { plus: [["classic", "FM", "pluck"], ["classic", "FM", "pluck"]], drone: [["warm", "FM", "choir"], ["warm", "FM", "choir"]], techno: [["saw", "square", "distorted sub"], ["909 kit", "808 kit", "industrial kit"]], turing: [["classic", "FM", "pluck"], ["classic", "FM", "pluck"]] };
+export const SOUNDS = { plus: [["classic", "FM", "pluck"], ["classic", "FM", "pluck"]], drone: [["warm", "FM", "choir"], ["warm", "FM", "choir"]], techno: [["saw", "square", "distorted sub"], ["909 kit", "808 kit", "industrial kit"]], turing: [["classic", "FM", "pluck"], ["classic", "FM", "pluck"]],
+  saudade: [["octave up", "as played", "octave down"], ["heavy tape noise", "mild tape noise", "no tape noise"]], kometa: [["low-pass", "band-pass", "one of each"], ["envelope once", "envelope loops", "HYDRA restarts the envelope"]],
+  marea: [["string", "glass", "metal"], ["loop forwards", "loop backwards", "loop at half speed"]], prisma: [["analog waves", "voices and glass", "digital waves"], ["low-pass", "band-pass", "high-pass"]],
+  velluto: [["five voices", "unison", "two notes"], ["ring modulator off", "soft ring modulator", "wild ring modulator"]] };
 
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
 export function clock(v) { // 0..1 -> "10 o'clock", as in the manuals
@@ -15,12 +18,12 @@ export function clock(v) { // 0..1 -> "10 o'clock", as in the manuals
 }
 
 export class Panel {
-  // on: { change(state part), info(title, text) }
+  // data: controls, and the title, colour and labels of the firmware. on: { change(state part), info(title, text) }
   constructor(root, data, fw, state, on) {
-    Object.assign(this, { root, fw, state, on, controls: data.controls, labels: data.firmwares[fw].labels, plain: Object.fromEntries(Object.entries(data.firmwares[fw].labels).map(([k, v]) => [k, v.replace("|", k[0] === "P" && fw === "drone" ? ", " : " ")])), items: {}, lamps: {}, held: new Map(), pick: null });
+    Object.assign(this, { root, fw, state, on, controls: data.controls, labels: data.labels, plain: Object.fromEntries(Object.entries(data.labels).map(([k, v]) => [k, v.replace("|", k[0] === "P" && fw === "drone" ? ", " : " ")])), items: {}, lamps: {}, held: new Map(), pick: null });
     const w = 2 * M + 9 * W, h = TOP + 4 * H + M;
-    this.svg = el("svg", { viewBox: `0 0 ${w} ${h}`, class: "panel", role: "group", "aria-label": `${data.firmwares[fw].title} panel` });
-    this.svg.append(el("rect", { width: w, height: h, rx: 14, fill: "#151821" }), el("rect", { x: M, y: 20, width: 6, height: 24, rx: 3, fill: data.firmwares[fw].colour }), this.text(M + 16, 39, data.firmwares[fw].title, 20, "#f2f4fa", "start", 700));
+    this.svg = el("svg", { viewBox: `0 0 ${w} ${h}`, class: "panel", role: "group", "aria-label": `${data.title} panel` });
+    this.svg.append(el("rect", { width: w, height: h, rx: 14, fill: "#151821" }), el("rect", { x: M, y: 20, width: 6, height: 24, rx: 3, fill: data.colour }), this.text(M + 16, 39, data.title, 20, "#f2f4fa", "start", 700));
     this.ring(w - M - 180, 33, false); this.svg.append(this.text(w - M - 166, 38, "input", 12, "#99a1b8", "start"));
     this.ring(w - M - 98, 33, true); this.svg.append(this.text(w - M - 84, 38, "output", 12, "#99a1b8", "start"));
     this.addJack("EXT", M + 5 * W, 30, { kind: "out", name: "OUTSIDE CLOCK" }, 0.8);

@@ -4,6 +4,8 @@
 
 Kometa is a synthesizer that you play **over MIDI**. It has no sequencer: without notes it stays silent.
 
+**[▶ Try it in your browser](https://ciaccodavide.github.io/pluto-alternative-firmware/kometa/)**: play the keys on the screen, or your own MIDI keyboard. The simulator has the five patches of this manual as buttons.
+
 > [!WARNING]
 > **Custom firmware: use it at your own risk.** This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.
 >

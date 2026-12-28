@@ -276,24 +276,30 @@ def pads_picture(fw, rows):
     save(f"pads-{fw}", w, h, b, f"{INFO[fw][0]} pad gestures")
 
 
+ABOUT = {"plus": "16-step sequencing", "drone": "two chords, smooth moons", "techno": "drums and acid bass", "turing": "melodies that mutate",
+         "saudade": "broken tape machine", "kometa": "two voices that fight", "marea": "strings, fading loop", "prisma": "supersaw that blooms", "velluto": "vintage polysynth"}
+
+
+def start_pads(f):
+    return SYNTHS[f][2] if f in SYNTHS else [list(FW).index(f) + 1]
+
+
 def choose_picture():
-    desc = {"plus": "16-step sequencing", "drone": "two chords, smooth moons", "techno": "drums and acid bass", "turing": "melodies that mutate"}
-    rows = list(FW.items())
-    w, h = 900, 66 + 84 * (len(rows) + 1)
+    rows, step = list(INFO), 58
+    w, h = 900, 60 + step * (len(rows) + 1) + 10
     b = [rect(24, 20, 6, 24, AMBER, 3), text(40, 39, "Hold while switching on", 20, TEXT, "start", 700)]
-    for r in range(len(rows) + 1):
-        y = 66 + 84 * r
-        f, (title, colour) = rows[r] if r < len(rows) else (None, ("LAST ONE USED", TEXT))
-        b.append(rect(24, y, w - 48, 74, CELL, 12, colour if f else LINE, 1.5))
-        b.append(text(44, y + 42, f"Pad {r + 1}" if f else "No pad", 15, colour, "start", 700))
+    for r, f in enumerate([*rows, None]):
+        y, on = 60 + step * r, start_pads(f) if f else []
+        title, colour = INFO[f][:2] if f else ("LAST ONE USED", TEXT)
+        b.append(rect(24, y, w - 48, step - 8, CELL, 12, colour if f else LINE, 1.5))
+        b.append(text(44, y + 31, ("Pads " if len(on) > 1 else "Pad ") + " + ".join(map(str, on)) if f else "No pad", 15, colour, "start", 700))
         for p in range(4):
-            x = 150 + p * 58
-            on = f and p == r
-            b.append(rect(x, y + 14, 46, 46, colour if on else "#2b3044", 11, LINE) + text(x + 23, y + 42, str(p + 1), 15, BG if on else MUTED, weight=700))
-        b.append(text(420, y + (34 if f else 42), title, 18, colour, "start", 700))
+            x = 150 + p * 50
+            b.append(rect(x, y + 6, 38, 38, colour if p + 1 in on else "#2b3044", 9, LINE) + text(x + 19, y + 30, str(p + 1), 14, BG if p + 1 in on else MUTED, weight=700))
+        b.append(text(380, y + 31, title, 18, colour, "start", 700))
         if f:
-            b.append(text(420, y + 56, desc[f], 14, TEXT, "start") + icon(f, 730, y + 13, 112, 48))
-    save("choose", w, h, b, "Hold pad 1 for Pluto+, pad 2 for Drone, pad 3 for Techno, pad 4 for Turing, or no pad for the last one used")
+            b.append(text(520, y + 31, ABOUT[f], 14, TEXT, "start") + icon(f, 752, y + 8, 100, 34))
+    save("choose", w, h, b, "Hold while switching on: " + ", ".join(f"pad{'s' if len(start_pads(f)) > 1 else ''} {' and '.join(map(str, start_pads(f)))} for {INFO[f][0].capitalize()}" for f in rows) + ", or no pad for the last one used")
 
 
 def leds_picture(fw, rows):
@@ -441,18 +447,39 @@ def back_picture():
 
 
 def banner():
-    w, h = 1200, 300
-    b = [text(60, 96, "Alternative firmwares for Pluto", 42, TEXT, "start", 700), text(60, 132, "Four ways to rethink the Modern Sounds Pluto synthesizer. Unofficial, open source.", 18, MUTED, "start")]
-    desc = {"plus": "16-step sequencing", "drone": "two chords, smooth moons", "techno": "drums and acid bass", "turing": "melodies that mutate"}
-    for k, f in enumerate(FW):
-        x = 60 + 272 * k
-        b.append(rect(x, 164, 256, 104, CELL, 12, FW[f][1], 1.5) + text(x + 18, 196, FW[f][0], 18, FW[f][1], "start", 700) + text(x + 18, 250, desc[f], 14, TEXT, "start"))
-        b.append(icon(f, x + 128, 176, 112, 48))
-    save("banner", w, h, b, "Alternative firmwares for Pluto: Pluto+, Drone, Techno, Turing")
+    w, h = 1200, 410
+    b = [text(60, 84, "Alternative firmwares for Pluto", 42, TEXT, "start", 700), text(60, 120, "Nine new instruments for the Modern Sounds Pluto synthesizer. Unofficial, open source.", 18, MUTED, "start")]
+    for row, (group, y) in enumerate(((FW, 150), (SYNTHS, 272))):
+        cw = (1080 - 16 * (len(group) - 1)) / len(group)
+        for k, f in enumerate(group):
+            x, c = round(60 + (cw + 16) * k, 1), INFO[f][1]
+            b.append(rect(x, y, round(cw, 1), 106, CELL, 12, c, 1.5) + text(x + 16, y + 31, INFO[f][0], 17, c, "start", 700) + text(x + 16, y + 90, ABOUT[f], 14, TEXT, "start"))
+            b.append(icon(f, round(x + cw - 100, 1), y + 14, 84, 44))
+    save("banner", w, h, b, "Alternative firmwares for Pluto: " + ", ".join(v[0].capitalize() for v in INFO.values()))
 
 
 def icon(f, x, y, w, h):
-    c = FW[f][1]
+    c = INFO[f][1]
+    if f == "saudade":  # two reels, the tape between them
+        r, y0 = h * .42, y + h * .44
+        reels = "".join(circle(cx, y0, r, BG, c, 2.5) + circle(cx, y0, 2.5, c) + "".join(circle(round(cx + r * .55 * math.cos(q), 1), round(y0 + r * .55 * math.sin(q), 1), 2.2, MUTED) for q in (0.3, 2.4, 4.5)) for cx in (x + w * .25, x + w * .75))
+        return f"<path d='M{x + w * .25} {y + h}H{x + w * .75}' stroke='{CABLE[1]}' stroke-width='2'/>" + reels
+    if f == "kometa":  # a comet with two crossing tails
+        tails = "".join(wave(x, y, w * .8, h, lambda u, k=k: .5 + k * .42 * (1 - u) * math.sin(9 * (1 - u)), col, sw=sw) for k, col, sw in ((1, CABLE[0], 2), (-1, c, 3)))
+        return tails + circle(x + w * .84, y + h / 2, h * .19, BG, c, 3)
+    if f == "marea":  # waves of the tide
+        return "".join(wave(x, y, w, h, lambda u, k=k: .8 - .3 * k + .13 * math.sin(7 * u + 1.4 * k) * math.sin(math.pi * u), col, sw=sw) for k, col, sw in ((0, CABLE[0], 2), (1, MUTED, 2), (2, c, 3)))
+    if f == "prisma":  # one ray in, seven out
+        cx, cy, r = x + w * .42, y + h * .56, h * .46
+        ray = lambda x1, y1, x2, y2, col, sw: f"<path d='M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}' stroke='{col}' stroke-width='{sw}' stroke-linecap='round'/>"
+        rays = ray(x, cy + r * .3, cx, cy, TEXT, 2) + "".join(ray(cx + r * .3, cy, x + w, cy + (n - 3) * h * .13, (c, CABLE[0], AMBER)[n % 3], 2) for n in range(7))
+        return rays + f"<path d='M{cx - r:.1f} {cy + r * .8:.1f}L{cx:.1f} {cy - r:.1f}L{cx + r:.1f} {cy + r * .8:.1f}Z' fill='none' stroke='{c}' stroke-width='3' stroke-linejoin='round'/>"
+    if f == "velluto":  # six knobs, never quite equal
+        out = ""
+        for n in range(6):
+            cx, cy, r, q = x + w * (n % 3 + .5) / 3, y + h * (.24 if n < 3 else .76), h * .19, -1.57 + (.5, .7, .45, -.6, -.3, -.55)[n]
+            out += circle(round(cx, 1), round(cy, 1), round(r, 1), BG, c if n < 3 else CABLE[0], 2.5) + f"<path d='M{cx:.1f} {cy:.1f}L{cx + r * .8 * math.cos(q):.1f} {cy + r * .8 * math.sin(q):.1f}' stroke='{TEXT}' stroke-width='2'/>"
+        return out
     if f == "drone":
         return wave(x, y, w, h, lambda t: lfo_shape(1.5 * t % 1, 0.5), c) + wave(x, y, w, h, lambda t: lfo_shape((1.5 * t + 0.35) % 1, 0.5), CABLE[1], sw=2)
     if f == "plus":

@@ -1,16 +1,14 @@
 import { Panel } from "./panel.js";
 import { KNOBS } from "./sim.js";
 import { flashDialog } from "./flash.js";
+import { Keys } from "./keys.js";
+import { NOTES, SWITCHES } from "./start.js";
 
 const fw = document.body.dataset.fw, $ = (id) => document.getElementById(id), KEY = `pluto-${fw}`;
-const data = await (await fetch("../panel.json")).json(), patches = data.firmwares[fw].patches;
+const data = await (await fetch("../panel.json")).json(), me = data.firmwares[fw] ?? data.synths[fw], patches = me.patches, synth = fw in data.synths;
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window */ } }, del(k) { try { localStorage.removeItem(k); } catch { /* same */ } } };
 
-// a pleasant starting point: patch 1, and notes that are not all the same
-const NOTES = { plus: { A1: 0.3, A2: 0.45, A3: 0.38, A4: 0.6, B1: 0.15, B2: 0.25, B3: 0.3, B4: 0.2, SCALE: 0.12, INTENSITY: 0.25, TIME: 0.75, VOICE1: 0.4, VOICE2: 0.35 },
-  drone: { A1: 0.25, A2: 0.4, A3: 0.5, A4: 0.6, B1: 0, B2: 0.15, B3: 0.35, B4: 0.7, SCALE: 0.12, INTENSITY: 0.5, TIME: 0.1 },
-  techno: { A1: 0.1, A2: 0.2, A3: 0.3, A4: 0.45, SCALE: 0.45 }, turing: { SCALE: 0.12, INTENSITY: 0.3, TIME: 0.75, B1: 0.6, B2: 0.3, B3: 0.25, B4: 0.2, VOICE1: 0.4, VOICE2: 0.3 } }[fw];
-const fresh = (p = patches[0]) => ({ knobs: { ...Object.fromEntries(Object.keys(KNOBS).map((k) => [k, 0.5])), ...NOTES, ...p.knobs }, switches: [0, 0], cables: p.cables.map((c) => [...c]), pads: [0, 0, 0, 0], clock: 8 });
+const fresh = (p = patches[0]) => ({ knobs: { ...Object.fromEntries(Object.keys(KNOBS).map((k) => [k, 0.5])), ...NOTES[fw], ...p.knobs }, switches: [...(SWITCHES[p.id] ?? SWITCHES[fw] ?? [0, 0])], cables: p.cables.map((c) => [...c]), pads: [0, 0, 0, 0], clock: 8 });
 
 function decode(hash) { // settings from a shared link; anything odd is ignored
   try {
@@ -30,7 +28,9 @@ state.knobs.VOLUME = +$("volume").value / 100;
 let ctx = null, node = null, modulePromise = null;
 const say = (title, text) => { $("info").replaceChildren(Object.assign(document.createElement("b"), { textContent: title }), ` ${text}`); };
 const send = (part) => node?.port.postMessage(part);
-const panel = new Panel($("panel"), data, fw, state, { change: send, info: say });
+const panel = new Panel($("panel"), { controls: data.controls, ...me }, fw, state, { change: send, info: say });
+
+const keys = synth ? new Keys($("keys"), { send: (midi) => send({ midi }), info: say }) : null;
 
 async function start() {
   $("power").disabled = true;
@@ -47,7 +47,8 @@ async function start() {
     };
     node.onprocessorerror = () => { stop(); say("The simulator stopped.", "Reload the page and try again."); };
     node.connect(ctx.destination);
-    say("Pluto is on.", "Drag knobs up and down, drag cables between jacks, press keys 1 to 4 for the pads.");
+    keys?.sync();
+    say("Pluto is on.", synth ? "Now play the keys: on the screen, or A to L on your computer. Keys 1 to 4 are the pads." : "Drag knobs up and down, drag cables between jacks, press keys 1 to 4 for the pads.");
   } catch (e) {
     modulePromise = null; node = null;
     say("The sound could not start.", `${e.message}. A current version of Chrome, Edge, Firefox or Safari is needed.`);
@@ -64,8 +65,17 @@ $("volume").oninput = (e) => { state.knobs.VOLUME = e.target.value / 100; send({
 $("clock").value = state.clock;
 $("clock").oninput = (e) => { state.clock = +e.target.value; send({ clock: state.clock }); say("OUTSIDE CLOCK", `${state.clock} pulses per second (${Math.round(state.clock * 15)} BPM at four per beat)`); };
 $("reset").onclick = () => { load(fresh()); say("Reset.", "Knobs, switches and cables are back to patch 1."); };
-$("forget").onclick = () => { store.del(KEY); const was = !!node; if (was) stop(); say("Memory cleared.", "Patterns saved by the simulated Pluto are gone."); if (was) start(); };
+if ($("forget")) $("forget").onclick = () => { store.del(KEY); const was = !!node; if (was) stop(); say("Memory cleared.", "Patterns saved by the simulated Pluto are gone."); if (was) start(); };
 $("share").onclick = async () => { const url = `${location.href.split("#")[0]}#${encode(state)}`; history.replaceState(null, "", url); try { await navigator.clipboard.writeText(url); say("Link copied.", "It holds the knobs, switches and cables."); } catch { say("Link ready.", "Copy it from the address bar."); } };
-$("patches").append(...patches.map((p, n) => Object.assign(document.createElement("button"), { type: "button", textContent: `${n + 1}. ${p.name}`, onclick: () => { load(fresh(p)); say(`${n + 1}. ${p.name}`, p.pads.length ? `Now use ${p.pads.map((x) => `pad ${x[1]}`).join(", then ")}. The manual explains how.` : "The manual explains what to listen for."); } })));
-flashDialog(fw, data.firmwares[fw].title, data.firmwares[fw].pad, () => node && stop());
+$("patches").append(...patches.map((p, n) => Object.assign(document.createElement("button"), { type: "button", textContent: `${n + 1}. ${p.name}`, onclick: () => { load(fresh(p)); say(`${n + 1}. ${p.name}`, synth ? `${p.pads.length ? `Tap ${p.pads.map((x) => `pad ${x[1]}`).join(", then ")}, and play the keys.` : "Now play the keys."} The manual explains what to try.` : p.pads.length ? `Now use ${p.pads.map((x) => `pad ${x[1]}`).join(", then ")}. The manual explains how.` : "The manual explains what to listen for."); } })));
+if (keys) {
+  $("lower").onclick = () => keys.octave(-1); $("higher").onclick = () => keys.octave(1);
+  $("hold").onchange = (e) => keys.control(64, e.target.checked ? 127 : 0);
+  $("wheel").oninput = (e) => keys.control(1, +e.target.value); $("pressure").oninput = (e) => keys.control("pressure", +e.target.value);
+  $("midi").hidden = !navigator.requestMIDIAccess;
+  $("midi").onclick = async () => {
+    try { const names = await keys.connect(); say("MIDI.", names.length ? `Connected: ${names.join(", ")}. Switch Pluto on and play.` : "No MIDI keyboard found yet. Connect one now: it works at once."); } catch { say("MIDI.", "The browser did not allow access to MIDI keyboards."); }
+  };
+}
+flashDialog(fw, me.title, me.pads ? `pads ${me.pads.join(" and ")}` : `pad ${me.pad}`, () => node && stop());
 document.body.dataset.ready = "1";

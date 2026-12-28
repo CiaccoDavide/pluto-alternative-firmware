@@ -1,4 +1,4 @@
-# Tests everything, builds the four firmwares and simulators from the same commit, and publishes the website.
+# Tests everything, builds all firmwares and simulators from the same commit, and publishes the website.
 name: Build and publish
 on:
   push: { branches: [main] }

@@ -50,7 +50,7 @@ export function flashDialog(fw, title, pad, before) { // installs the all-in-one
     status("Erasing. This can take up to a minute. Do not unplug Pluto.");
     try {
       await install(device, blocks, (p) => { $("bar").value = p; status(`Writing: ${Math.round(p * 100)}%. Do not unplug Pluto.`); });
-      status($("how").hidden ? "Written. If Pluto does not restart by itself, switch it off and on." : `Written. To play ${title}, switch Pluto off, hold pad ${pad} and switch it on. Turn the volume up slowly.`, "good");
+      status($("how").hidden ? "Written. If Pluto does not restart by itself, switch it off and on." : `Written. To play ${title}, switch Pluto off, hold ${pad} and switch it on. Turn the volume up slowly.`, "good");
     } catch (e) { status(`${e.message}. Nothing is broken: press the program button briefly, then repeat step 2.`, "bad"); }
     navigator.hid.removeEventListener("disconnect", unplugged);
     busy = false; $("close").disabled = false; step();

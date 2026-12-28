@@ -14,7 +14,8 @@ class PlutoProcessor extends AudioWorkletProcessor {
     this.calls = this.busy = 0;
     this.port.onmessage = ({ data }) => (data === "stop" ? (this.stopped = true) : this.apply(data));
   }
-  apply({ knobs, switches, cables, pads, clock }) {
+  apply({ knobs, switches, cables, pads, clock, midi }) {
+    if (midi) this.sim.midi(...midi);
     for (const k in knobs) this.sim.knob(k, knobs[k]);
     switches?.forEach((v, i) => this.sim.switch(i, v));
     pads?.forEach((v, i) => this.sim.pad(i, v));
