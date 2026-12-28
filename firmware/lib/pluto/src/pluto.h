@@ -66,6 +66,7 @@ static void acceptKnob(int k, int v, bool force) {
 #ifdef MUTED
 static uint8_t fakePads = 0; // test builds can press pads over USB
 static uint32_t fakeUntil = 0;
+static int fakeMode = -1; // key m steps both voice switches through 0, 1, 2
 #endif
 // Reads one pad and debounces it.
 static void scanPad(int p) {
@@ -133,6 +134,9 @@ static int scaleNow() {
   return at;
 }
 static int voiceSwitch(int v) { // 0 top, 1 middle, 2 bottom
+#ifdef MUTED
+  if (fakeMode >= 0) return fakeMode;
+#endif
   int s = digitalReadFast(SWITCH[v * 2]) | digitalReadFast(SWITCH[v * 2 + 1]) << 1;
   return s == 1 ? 0 : s == 3 ? 1 : 2;
 }
@@ -257,13 +261,14 @@ static void serialCommands(const char *name, void (*extra)()) {
   if (c == 'T') testUntil = millis() + 4000;
 #ifdef MUTED // 1-4 tap a pad, 5-8 hold it for 1.5 s, 9 presses pads 1+2, 0 presses pads 3+4
   if (c >= '1' && c <= '8') { fakePads = 1 << ((c - '1') & 3); fakeUntil = millis() + (c >= '5' ? 1500 : 100); }
+  if (c == 'm') fakeMode = (fakeMode + 1) % 3;
   if (c == '9' || c == '0') { fakePads = c == '9' ? 3 : 12; fakeUntil = millis() + 100; }
 #endif
   if (c != 's') return;
   static uint32_t since = 0;
   uint32_t now = millis();
 #ifdef MUTED
-  Serial.print("[MUTED BUILD] ");
+  Serial.printf("[MUTED BUILD] sound %d ", fakeMode);
 #endif
   Serial.printf("%s gates %02x patched %02x pads %x switches %d %d volume %.2f\n", name, gates, patched, pads, voiceSwitch(0),
                 voiceSwitch(1), volume);
