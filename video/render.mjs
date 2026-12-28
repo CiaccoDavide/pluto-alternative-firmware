@@ -51,8 +51,12 @@ const time = (t) => new Date(Math.round(t * 1000)).toISOString().slice(11, 23).r
 // one gain for the whole film, to -14.3 LUFS; the picture is not touched
 function level(id) {
   const f = `${out}${id}.mp4`, w = `${out}${id}.wav`, lufs = +spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", f, "-map", "0:a", "-af", "ebur128", "-f", "null", "-"]).stderr.toString().match(/Integrated loudness:\s+I:\s+(-[\d.]+)/)[1];
-  const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", f, "-i", w, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `aresample=192000,volume=${(6 - 14.3 - lufs + 0.15).toFixed(2)}dB,alimiter=limit=0.8:level=false:attack=2:release=80,aresample=48000`, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", `${out}${id}-level.mp4`]);
-  if (r.status) throw new Error(r.stderr.toString()); renameSync(`${out}${id}-level.mp4`, f); rmSync(w);
+  for (let limit = 0.8; ; limit *= 0.8) { // compressing raises the peaks of rough sounds: lower the limit until they fit
+  const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", f, "-i", w, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `aresample=192000,volume=${(6 - 14.3 - lufs + 0.15).toFixed(2)}dB,alimiter=limit=${limit.toFixed(3)}:level=false:attack=2:release=80,aresample=48000`, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", `${out}${id}-level.mp4`]);
+  if (r.status) throw new Error(r.stderr.toString());
+  const peak = +spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", `${out}${id}-level.mp4`, "-map", "0:a", "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"]).stderr.toString().match(/Peak:\s+(-?[\d.]+) dBFS/)[1];
+  console.log(`limit ${limit.toFixed(2)}: true peak ${peak} dB`); if (peak <= -0.8 || limit < 0.4) break; }
+  renameSync(`${out}${id}-level.mp4`, f); rmSync(w);
 }
 for (const mode of opt("--mode", "voice,text").split(",")) {
   const F = new Film(tl, rec, spec, mode), stills = opt("--still");
