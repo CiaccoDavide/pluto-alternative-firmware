@@ -151,6 +151,17 @@ static void padLeds(const uint8_t *level) {
   if (v != shown) shift24(shown = v);
 }
 
+// ---------------------------------------------------------------- large effects memory
+// Does not fit in the fast memory, and is not cleared at start. In the all-in-one firmware all share one block.
+template <class T> using Same = T;
+#ifdef PLUTO_ALL
+#define BIG_MEMORY(type, name) \
+  static_assert(sizeof(Same<type>) <= sizeof bigMemory, "bigMemory is too small"); \
+  static Same<type> &name = reinterpret_cast<Same<type> &>(bigMemory)
+#else
+#define BIG_MEMORY(type, name) DMAMEM static Same<type> name
+#endif
+
 // ---------------------------------------------------------------- audio
 // Each firmware provides this. It runs in the audio interrupt.
 void renderAudio(float *left, float *right, int n);
@@ -190,11 +201,12 @@ static AudioConnection leftOut(engine, 0, i2s, 0), rightOut(engine, 1, i2s, 1);
 
 // Silent start, then fade in. The self-test always stays muted.
 // Building with -D MUTED keeps the output silent for good, for unattended checks (tools/check.sh).
+static uint32_t silentUntil = 700;
 static void updateVolume() {
 #ifdef MUTED
   outGain = 0;
 #else
-  outGain = millis() < 700 || testing() ? 0 : volume * volume * 0.6f;
+  outGain = millis() < silentUntil || testing() ? 0 : volume * volume * 0.6f;
 #endif
 }
 
@@ -228,7 +240,10 @@ template <class Codec> struct Store {
 };
 
 // ---------------------------------------------------------------- start-up and serial commands
-static void beginPluto() {
+static void beginPins() {
+  static bool done = false;
+  if (done) return; // the all-in-one firmware comes here first
+  done = true;
   for (uint8_t p : MUX_SEL) pinMode(p, OUTPUT);
   pinMode(JACKS, INPUT_PULLUP);
   for (uint8_t p : SWITCH) pinMode(p, INPUT_PULLUP);
@@ -239,9 +254,13 @@ static void beginPluto() {
   pinMode(DAC_CS, OUTPUT); digitalWrite(DAC_CS, HIGH);
   SPI.begin();
   Serial.begin(115200);
-  for (int i = 0; i < 4; i++) { pinMode(TOUCH[i], OUTPUT_OPENDRAIN); digitalWrite(TOUCH[i], LOW); padBase[i] = 0; }
+  for (int i = 0; i < 4; i++) { pinMode(TOUCH[i], OUTPUT_OPENDRAIN); digitalWrite(TOUCH[i], LOW); }
+}
+static void beginPluto() {
+  beginPins();
+  for (auto &b : padBase) b = 0;
   delay(5);
-  for (int n = 0; n < 32; n++) // do not touch the pads while switching on
+  for (int n = 0; n < 32; n++) // the pads must be free here
     for (int i = 0; i < 4; i++) { padBase[i] += padCycles(i); delayMicroseconds(50); }
   for (auto &b : padBase) b /= 32;
   volume = analogRead(VOLUME) / 1023.0f;
@@ -271,6 +290,10 @@ static void beginAudio() { // last step of setup(), once everything the audio co
 }
 
 static uint32_t loops = 0;
+static void (*statusHook)() = nullptr; // the all-in-one firmware adds a line
+#ifdef MUTED
+static void (*restartHook)(int) = nullptr; // keys A-D: start another firmware
+#endif
 // s = status, t = muted self-test for 0.8 s, T = for 4 s. `extra` prints what is specific to the firmware.
 static void serialCommands(const char *name, void (*extra)()) {
   loops++;
@@ -281,6 +304,7 @@ static void serialCommands(const char *name, void (*extra)()) {
 #ifdef MUTED // 1-4 tap a pad, 5-8 hold it for 1.5 s, 9 presses pads 1+2, 0 presses pads 3+4
   if (c >= '1' && c <= '8') { fakePads = 1 << ((c - '1') & 3); fakeUntil = millis() + (c >= '5' ? 1500 : 100); }
   if (c == 'm') fakeMode = (fakeMode + 1) % 3;
+  if (c >= 'A' && c <= 'D' && restartHook) restartHook(c - 'A');
   if (c == '9' || c == '0') { fakePads = c == '9' ? 3 : 12; fakeUntil = millis() + 100; }
 #endif
   if (c != 's') return;
@@ -296,6 +320,7 @@ static void serialCommands(const char *name, void (*extra)()) {
   Serial.printf("cpu max %.1f%% loops/s %lu peak %.3f bad %lu uptime %lu s\n", AudioProcessorUsageMax(),
                 (uint32_t)(loops * 1000ull / max(1ul, now - since)), peak, badSamples, now / 1000);
   Serial.printf("audio chip %04x at start, %04x now\n", codec.before, codec.after);
+  if (statusHook) statusHook();
   extra();
   Serial.print("knob moves:");
   for (auto &m : knobMoves) { Serial.printf(" %lu", m); m = 0; }

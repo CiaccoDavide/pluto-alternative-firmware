@@ -3,7 +3,7 @@
 #include "frame.h"
 #include "turing.h"
 
-DMAMEM static float delayMem[Effects::N];
+BIG_MEMORY(float[Effects::N], delayMem);
 static Voice voice[2];
 static Effects fx(delayMem);
 

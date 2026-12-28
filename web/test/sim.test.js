@@ -1,4 +1,5 @@
 // Runs the compiled firmwares on the simulated panel. Usage: node --test web/test/   (after web/build-wasm.sh)
+// all.test.js runs these tests again on the all-in-one firmware.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -6,12 +7,19 @@ import { Sim, KNOBS, OUTPUTS, LIGHTS, BLOCK } from "../src/sim.js";
 
 const at = (p) => new URL(p, import.meta.url);
 const panel = JSON.parse(readFileSync(at("../../docs/images/panel.json")));
-const wasm = Object.fromEntries(Object.keys(panel.firmwares).map((f) => [f, new WebAssembly.Module(readFileSync(at(`../build/${f}.wasm`)))]));
+const wasm = Object.fromEntries(Object.keys(panel.firmwares).map((f) => [f, new WebAssembly.Module(readFileSync(at(`../build/${process.env.PLUTO_ALL ? "all" : f}.wasm`)))]));
+// The all-in-one starts the firmware that it remembers, so let it remember each one first.
+const SELECT = [128, 172], remembered = {};
+if (process.env.PLUTO_ALL) Object.keys(wasm).forEach((f, i) => {
+  const s = new Sim(wasm[f]); s.pad(i, 1); s.start(); for (let n = 0; n < 100; n++) s.block(); s.pad(i, 0); for (let n = 0; n < 100; n++) s.block();
+  remembered[f] = s.eeprom().slice(...SELECT);
+});
 
 class Bench {
   constructor(fw, { knobs = {}, cables = [], eeprom, seed = 7, switches = [0, 0] } = {}) {
     this.s = new Sim(wasm[fw]);
     if (eeprom) this.s.eeprom().set(eeprom);
+    if (remembered[fw]) this.s.eeprom().set(remembered[fw], SELECT[0]);
     for (const k in KNOBS) this.s.knob(k, 0.5);
     for (const k in knobs) this.s.knob(k, knobs[k]);
     switches.forEach((v, i) => this.s.switch(i, v));
@@ -85,7 +93,7 @@ test("saving survives a restart, and never touches the stock settings", () => {
     const after = a.status().match(key[fw])[1];
     assert.notEqual(before, after, `${fw}: tap changed nothing`);
     const e = a.s.eeprom().slice();
-    assert.ok(e.slice(0, 256).every((x) => x === 255), `${fw} wrote below 256`);
+    assert.ok(e.every((x, i) => x === 255 || i >= 256 || (process.env.PLUTO_ALL && i >= SELECT[0] && i < SELECT[1])), `${fw} wrote below 256`);
     assert.equal(new Bench(fw, { eeprom: e }).run(0.1).status().match(key[fw])[1], after, fw);
   }
 });

@@ -3,7 +3,7 @@
 #include "frame.h"
 #include "sound.h"
 
-DMAMEM static float delayMem[DubSpace::N];
+BIG_MEMORY(float[DubSpace::N], delayMem);
 static Techno techno(delayMem);
 
 void renderAudio(float *left, float *right, int n) { techno.render(left, right, n); }

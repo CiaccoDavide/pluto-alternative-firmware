@@ -11,7 +11,7 @@ static int finish() { puts(fails ? "HOST TESTS FAILED" : "HOST TESTS PASS"); ret
 
 struct Audio { std::vector<float> l, r; };
 struct Stats { float peak = 0, rms = 0, dc = 0, jump = 0; bool finite = true; };
-static Stats measure(const std::vector<float> &x, size_t from = 0, size_t to = SIZE_MAX) {
+[[maybe_unused]] static Stats measure(const std::vector<float> &x, size_t from = 0, size_t to = SIZE_MAX) {
   Stats s; double sq = 0, sum = 0; to = std::min(to, x.size());
   for (size_t i = from; i < to; i++) {
     if (!std::isfinite(x[i])) { s.finite = false; return s; }
@@ -26,7 +26,7 @@ static Stats measure(const std::vector<float> &x, size_t from = 0, size_t to = S
   return 4 * sqrt(re * re + im * im) / n;
 }
 // Written only when WAV names a folder: soft-clipped like the firmware, 16-bit stereo.
-static void wav(const char *name, const Audio &a) {
+[[maybe_unused]] static void wav(const char *name, const Audio &a) {
   const char *d = getenv("WAV"); if (!d) return;
   FILE *f = fopen((std::string(d) + "/" + name + ".wav").c_str(), "wb"); if (!f) return;
   uint32_t n = a.l.size() * 4, sr = 44118; auto u4 = [&](uint32_t v) { fwrite(&v, 4, 1, f); }; auto u2 = [&](uint16_t v) { fwrite(&v, 2, 1, f); };

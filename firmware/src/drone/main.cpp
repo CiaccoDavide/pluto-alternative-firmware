@@ -4,7 +4,7 @@
 #include "frame.h"
 #include "lfo.h"
 
-DMAMEM static Space::Memory spaceMem;
+BIG_MEMORY(Space::Memory, spaceMem);
 static Space space(&spaceMem);
 static Chord chord[2];
 

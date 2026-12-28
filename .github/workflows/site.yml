@@ -28,7 +28,7 @@ jobs:
       - run: pip install platformio==6.2.0
       - run: pio run -d firmware
       - run: web/build-wasm.sh
-      - run: node --test web/test/sim.test.js web/test/halfkay.test.js
+      - run: node --test web/test/*.test.js
       - run: node web/build.mjs && cat web/dist/firmware/manifest.json
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with: { path: web/dist }
