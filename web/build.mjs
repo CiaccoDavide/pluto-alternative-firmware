@@ -36,7 +36,7 @@ const app = (f) => { const { title } = data.firmwares[f]; return `<h1>${title}</
 <h2>Patches from the manual</h2><div class="row" id="patches"></div>
 <h2>How to use the panel</h2><ul><li><b>Knobs:</b> drag up or down, scroll, or use the arrow keys. Hold Shift for fine steps. Double-click for noon.</li><li><b>Cables:</b> drag from an output to an input, or click one and then the other. Click a connected input to unplug it.</li><li><b>Pads:</b> press them, or use keys 1 to 4. Hold several keys for combinations.</li><li><b>Memory:</b> patterns are kept in this browser, about 3 seconds after a change.</li></ul>
 <dialog id="flash" aria-labelledby="flash-title"><h2 id="flash-title">Install on Pluto</h2>
-<p class="note"><b>Beta.</b> Tested by simulation and by automatic checks on one Pluto, but not yet played by hand. Install at your own risk.</p>
+<p class="note"><b>Beta.</b> Tested by simulation and played by hand on one Pluto. Install at your own risk.</p>
 <ul><li>Only for Pluto units from <b>2023 or later</b>. Older ones have a different processor.</li><li>Turn the volume <b>down</b> before you start.</li><li><b>Press the program button briefly, never hold it.</b> Holding it for about 15 seconds can erase the whole memory.</li><li>Your original Pluto settings are kept.</li></ul>
 <p><b id="what">Loading…</b></p>
 <div class="only-can"><p><label><input id="own" type="checkbox"> My Pluto is from 2023 or later, connected by USB and switched on</label></p>

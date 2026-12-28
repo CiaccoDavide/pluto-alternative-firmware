@@ -68,20 +68,21 @@ Your original settings stay in place: these firmwares never write to the memory 
 
 ## Status
 
-The simulators do not count as hardware tests: pads, cables and sound still need checking by hand on a real Pluto.
+All four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). They are still beta: one unit, one player.
 
 | | Simulated tests | Automatic check on a real Pluto | Played by hand |
 |---|---|---|---|
 | Sound, switches, moons, patching (first version of Pluto+) | ✅ | ✅ | ✅ |
-| Pluto+ sequencing | ✅ | ✅ | ⏳ awaiting hardware test |
-| Drone | ✅ | ✅ | ⏳ awaiting hardware test |
-| Techno | ✅ | ✅ | ⏳ awaiting hardware test |
-| Turing | ✅ | ✅ | ⏳ awaiting hardware test |
+| Pluto+ sequencing | ✅ | ✅ | ✅ |
+| Drone | ✅ | ✅ | ✅ |
+| Techno | ✅ | ✅ | ✅ |
+| Turing | ✅ | ✅ | ✅ |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.
 - **Automatic checks** run on the device with the output muted: processor load, audio errors, knob noise and saving.
 - **Installing from the browser** worked on a real Pluto with Drone, in Chrome on a Mac. Saved patterns and original settings were unchanged.
-- **Cable behaviour** in the three new firmwares, including moon recognition in Drone, has only been simulated so far.
+- **Only simulated so far:** Techno following an outside clock, and some of the example patches in the manuals.
+- **Installed a firmware before 28 December 2026, 11:25 UTC?** Install it again. Older files have no sound after Pluto has been switched off and unplugged, and Drone kept losing its cables.
 
 **Not supported yet:** audio in, MIDI in, the MIDI and SYNC jacks, and the CV outputs. See the [open issues](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues).
 
