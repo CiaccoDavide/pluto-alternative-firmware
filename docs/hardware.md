@@ -18,7 +18,7 @@ Raw measurements: `hardware-map.json`.
 | TRS MIDI, Serial8 RX / TX | 34 / 35 | S |
 | CV DAC, MCP4822-style commands, SPI MOSI 11, SCK 13, 14 MHz | CS 17 | S |
 | Audio out I2S: OUT 7, LRCLK 20, BCLK 21, MCLK 23 | | M |
-| Audio chip SGTL5000 on I2C (Wire): SDA 18, SCL 19. **Must be configured at every start**: it forgets its settings without power | | S |
+| Audio chip SGTL5000 on I2C (Wire): SDA 18, SCL 19. **Must be configured at every start**: it forgets its settings without power | | M |
 | Audio in I2S: IN 8 | | L |
 | Battery voltage | 40 | S |
 
