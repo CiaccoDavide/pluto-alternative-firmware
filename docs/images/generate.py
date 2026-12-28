@@ -68,12 +68,12 @@ def centre(i):
     return x + W / 2, y + 38
 
 
-def hour_angle(v):  # "L", "N", "R" or an hour on a clock face
-    return {"L": -135, "N": 0, "R": 135}.get(v, (v - 12) * 30 if isinstance(v, int) and v > 6 else (v if isinstance(v, int) else 0) * 30)
+def hour_angle(v):  # "L", "N", "R" or an hour on a clock face; 2.5 is half past two
+    return {"L": -135, "N": 0, "R": 135}[v] if isinstance(v, str) else (v - 12 if v > 6 else v) * 30
 
 
 def hour_name(v):
-    return {"L": "fully left", "N": "noon", "R": "fully right"}.get(v) or f"{v} o'clock"
+    return {"L": "fully left", "N": "noon", "R": "fully right"}.get(v) or (f"{v} o'clock" if v == int(v) else f"{int(v)}:30")
 
 
 def control(i, angle=0, dim=False, lit=False):
