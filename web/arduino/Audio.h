@@ -12,6 +12,12 @@ protected:
   void release(audio_block_t *b);
 };
 struct AudioOutputI2S {};
+struct AudioControlSGTL5000 {
+  bool enable() { delay(405); return true; }
+  bool volume(float) { return true; }
+protected:
+  unsigned int read(unsigned int) { return 0x40FF; }
+};
 struct AudioConnection {
   template <class A, class B> AudioConnection(A &, int, B &, int) {}
 };

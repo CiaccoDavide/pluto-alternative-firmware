@@ -6,6 +6,7 @@
 #include <CrashReport.h>
 #include <EEPROM.h>
 #include <SPI.h>
+#include <Wire.h>
 #include "seq.h"
 
 // ---------------------------------------------------------------- controls
@@ -246,8 +247,26 @@ static void beginPluto() {
   volume = analogRead(VOLUME) / 1023.0f;
   scanInputs(true);
 }
+// The SGTL5000 audio chip forgets its settings whenever it loses power, so every start must configure it.
+// Its headphone level stays at the stock firmware's maximum (0.8); the volume wheel works on the samples.
+struct Codec : AudioControlSGTL5000 {
+  uint16_t before = 0, after = 0; // power register: 7060 = just powered up, 40ff = running
+  void begin() {
+    Wire.begin();
+    delay(5);
+    before = read(0x30);
+    for (int i = 0; i < 3 && after != 0x40FF; i++)
+      if (enable()) after = read(0x30);
+#ifndef MUTED
+    volume(0.8f);
+#endif
+  }
+};
+static Codec codec;
+
 static void beginAudio() { // last step of setup(), once everything the audio code uses is initialised
   AudioMemory(12);
+  codec.begin();
   ready = true;
 }
 
@@ -276,6 +295,7 @@ static void serialCommands(const char *name, void (*extra)()) {
                 padBase[1], padBase[2], padBase[3]);
   Serial.printf("cpu max %.1f%% loops/s %lu peak %.3f bad %lu uptime %lu s\n", AudioProcessorUsageMax(),
                 (uint32_t)(loops * 1000ull / max(1ul, now - since)), peak, badSamples, now / 1000);
+  Serial.printf("audio chip %04x at start, %04x now\n", codec.before, codec.after);
   extra();
   Serial.print("knob moves:");
   for (auto &m : knobMoves) { Serial.printf(" %lu", m); m = 0; }
