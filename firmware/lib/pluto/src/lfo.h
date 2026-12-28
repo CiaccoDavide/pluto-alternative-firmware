@@ -9,6 +9,8 @@ struct MoonLfos {
   float raw[5] = {};
   volatile float value[5] = {}; // 0..1
   Rng rng;
+  static constexpr float GOLDEN[5] = {1, 1.272f, 1.618f, 2.058f, 2.618f}; // powers of the golden ratio: never line up
+  const float *ratio = GOLDEN;
   MoonLfos() { for (auto &r : rnd) for (float &x : r) x = rng.uni(); }
 
   static float rate(float knob) { return 0.0055f * powf(2, 11.83f * knob); } // 3 minutes to 20 Hz
@@ -28,11 +30,14 @@ struct MoonLfos {
   }
   // rotate 0..1 slides every moon towards its left neighbour
   void tick(float dt, float clock, float spread, float width, float rotate) {
-    static const float RATIO[5] = {1, 1.272f, 1.618f, 2.058f, 2.618f}; // powers of the golden ratio: never line up
-    float hz = rate(clock), far = clamp((spread - 0.54f) / 0.46f, 0, 1), chance = clamp((0.46f - spread) / 0.4f, 0, 1);
+    move(dt, clock, clamp((spread - 0.54f) / 0.46f, 0, 1), clamp((0.46f - spread) / 0.4f, 0, 1), width, rotate);
+  }
+  // far 0: together, evenly spaced; 1: each at its own rate. chance 0: regular; 1: random
+  void move(float dt, float clock, float far, float chance, float width, float rotate) {
+    float hz = rate(clock);
     master = wrap1(master + fminf(dt * hz, 0.5f));
     for (int i = 0; i < 5; i++) {
-      phase[i] += fminf(dt * hz * (1 + far * (RATIO[i] - 1)), 0.5f);
+      phase[i] += fminf(dt * hz * (1 + far * (ratio[i] - 1)), 0.5f);
       if (far == 0) { // glide back to an even spacing instead of jumping
         float e = wrap1(master + i * 0.2f) - phase[i];
         e -= floorf(e + 0.5f);

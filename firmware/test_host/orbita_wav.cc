@@ -27,7 +27,7 @@ int main(int, char **a) {
   render("06-round-elliptic-chaotic", hold, 17, [](Play &p, Instrument &) { p.orbit = .62f; p.light = .6f; }, [](Play &p, float t) { p.path = t < 5 ? ROUND : t < 10 ? ELLIPTIC : CHAOTIC; });
   render("07-tuning-piano-pure-bells", tune, 18, [](Play &p, Instrument &) { p.orbit = .05f; p.light = .6f; p.intensity = .15f; }, [&](Play &p, float t) { p.tuning = t < 5 ? 0 : t < 10 ? .5f : .5f + .5f * ramp(t, 10, 15); });
   render("08-tides", hold, 17, [](Play &p, Instrument &) { p.orbit = .3f; p.light = .75f; }, [&](Play &p, float t) { p.tides = ramp(t, 2, 13); });
-  render("09-memory-ghosts", cloud, 20, [](Play &p, Instrument &i) { p.memory = 1; p.cloud = .85f; p.escape = .4f; p.pull = .6f; for (int n : {57, 60, 64, 69}) i.habit.weight[n - Habit::LOW] = .9f; }, still);
+  render("09-memory-ghosts", cloud, 20, [](Play &p, Instrument &i) { p.memory = 1; p.cloud = .85f; p.escape = .4f; p.pull = .6f; for (int n : {57, 60, 64, 69}) i.habit.weight[n - Habit::FIRST] = .9f; }, still);
   render("10-fast-notes", fast, 11, [](Play &p, Instrument &) { p.pull = .12f; p.swell = 0; p.escape = 0; p.cloud = .3f; p.light = .7f; p.orbit = .25f; }, still);
   render("11a-pad-1-big-bang", hold, 16, [](Play &p, Instrument &) { p.pull = .7f; p.light = .6f; }, [](Play &p, float t) { p.bang = (t > 3 && t < 6) || (t > 10 && t < 10.4f); });
   render("11b-pad-2-black-hole", hold, 16, [](Play &p, Instrument &) { p.pull = .7f; p.light = .7f; }, [](Play &p, float t) { p.hole = t > 4 && t < 9; });

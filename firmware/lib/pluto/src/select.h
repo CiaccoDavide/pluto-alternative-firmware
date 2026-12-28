@@ -15,6 +15,7 @@ constexpr Choice CHOICES[] = {
   {7, "MAREA", 0b1001},
   {8, "PRISMA", 0b0110},
   {9, "VELLUTO", 0b1010},
+  {10, "ORBITA", 0b1100},
 };
 constexpr int CHOICE_COUNT = sizeof CHOICES / sizeof *CHOICES;
 constexpr bool choicesAreUnique() {

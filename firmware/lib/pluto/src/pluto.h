@@ -212,7 +212,7 @@ static void updateVolume() {
 
 // ---------------------------------------------------------------- storage
 // Two slots written alternately, one byte per loop pass. Codec supplies SIZE and check(). The stock
-// firmware uses EEPROM bytes 48-59. Ours: Plus 256, Drone 512, Techno 1024, Turing 1536.
+// firmware uses EEPROM bytes 48-59. Ours: Plus 256, Drone 512, Techno 1024, Turing 1536, Orbita 2048.
 template <class Codec> struct Store {
   int base;
   uint32_t serial = 0;
@@ -292,7 +292,7 @@ static void beginAudio() { // last step of setup(), once everything the audio co
 static uint32_t loops = 0;
 static void (*statusHook)() = nullptr; // the all-in-one firmware adds a line
 #ifdef MUTED
-static void (*restartHook)(int) = nullptr; // keys A-I: start another firmware
+static void (*restartHook)(int) = nullptr; // keys A-J: start another firmware
 #endif
 // s = status, t = muted self-test for 0.8 s, T = for 4 s. `extra` prints what is specific to the firmware.
 static void serialCommands(const char *name, void (*extra)()) {
@@ -301,11 +301,12 @@ static void serialCommands(const char *name, void (*extra)()) {
   int c = Serial.read();
   if (c == 't') testUntil = millis() + 800;
   if (c == 'T') testUntil = millis() + 4000;
-#ifdef MUTED // 1-4 tap a pad, 5-8 hold it for 1.5 s, 9 presses pads 1+2, 0 presses pads 3+4
+#ifdef MUTED // 1-4 tap a pad, 5-8 hold it for 1.5 s, 9 presses pads 1+2, 0 presses pads 3+4, a holds all four for 3.5 s
   if (c >= '1' && c <= '8') { fakePads = 1 << ((c - '1') & 3); fakeUntil = millis() + (c >= '5' ? 1500 : 100); }
   if (c == 'm') fakeMode = (fakeMode + 1) % 3;
-  if (c >= 'A' && c <= 'I' && restartHook) restartHook(c - 'A');
+  if (c >= 'A' && c <= 'J' && restartHook) restartHook(c - 'A');
   if (c == '9' || c == '0') { fakePads = c == '9' ? 3 : 12; fakeUntil = millis() + 100; }
+  if (c == 'a') { fakePads = 15; fakeUntil = millis() + 3500; }
 #endif
   if (c != 's') return;
   static uint32_t since = 0;
