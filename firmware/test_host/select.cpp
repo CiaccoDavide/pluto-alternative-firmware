@@ -17,7 +17,7 @@ int main() {
     CHECK(c.end == Selector::DONE && c.pads == p && c.ms > 950, "flickering contact %x, %u ms", p, c.ms);
     auto d = go([&](uint32_t) -> uint8_t { return p; });
     CHECK(d.end == Selector::STUCK && d.ms == Selector::GIVE_UP, "stuck %x ends after %u", p, d.ms);
-    int n = choiceFor(p); CHECK((n >= 0) == (__builtin_popcount(p) == 1 || p == 0b0011 || p == 0b0101), "pads %x start %d", p, n);
+    int n = choiceFor(p); CHECK((n >= 0) == (__builtin_popcount(p) == 1 || p == 0b0011 || p == 0b0101 || p == 0b1001 || p == 0b0110), "pads %x start %d", p, n);
     Selector s(p, 0); uint8_t on = 0, both = 15; for (int t = 0; t < 1000; t++) { on |= s.lights(t); both &= s.lights(t); }
     CHECK(on == (n >= 0 ? p : 15) && !both, "lights %x for %x", on, p);
   }
