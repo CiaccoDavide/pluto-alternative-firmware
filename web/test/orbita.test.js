@@ -60,7 +60,7 @@ for (const [build, module] of Object.entries(builds)) {
     const s = start({ knobs: { B4: 1, B3: 1 } }); chord(s, 62); s.run(60); let w = +status(s).match(/favourite 62 weight ([\d.]+)/)[1]; assert.ok(w > 0.6, `${w}`); assert.equal(get(s, "saves"), 0, "not yet"); s.run(245); assert.equal(get(s, "saves"), 1, "after five minutes");
     s.midi(0x80, 62); s.run(3); assert.ok(get(s, "ghosts") > 60, `${get(s, "ghosts")} ghosts`);
     const e = s.eeprom().slice(), again = start({ knobs: { B4: 1 }, eeprom: e }); assert.match(status(again), /favourite 62 weight 0\.9/); assert.deepEqual(e.slice(48, 60), new Uint8Array(12).fill(255), "stock settings");
-    for (let i = 0; i < 4; i++) again.pad(i, 1); again.run(2); assert.match(status(again), /favourite 62/); again.run(1.5); assert.match(status(again), /weight 0\.000 saves 2/); assert.match(status(again), /effects 0000/); for (let i = 0; i < 4; i++) again.pad(i, 0); again.run(1); assert.match(status(again), /effects 0000/);
+    for (let i = 0; i < 4; i++) again.pad(i, 1); again.run(2); assert.match(status(again), /favourite 62/); again.run(1.5); assert.match(status(again), /weight 0\.000 saves 2/); assert.match(status(again), /effects 0000/); for (let i = 0; i < 4; i++) { again.pad(i, 0); again.run(0.06); } again.run(1); assert.match(status(again), /effects 0000/, "fingers that leave one by one are not taps"); again.pad(1, 1); again.run(0.1); assert.match(status(again), /effects 0100/, "and pads work again"); again.pad(1, 0);
     assert.match(status(start({ eeprom: again.eeprom().slice() })), /weight 0\.000/);
     const off = start(); chord(off, 62); off.run(20); assert.match(status(off), /weight 0\.000/);
   });

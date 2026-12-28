@@ -5,15 +5,16 @@ import { speak, quiet, VOICE_RATE } from "./voice.mjs";
 export const RATE = 44100, FPS = 30, STEP = RATE / FPS;
 const at = (p) => new URL(p, import.meta.url);
 export const panel = JSON.parse(readFileSync(at("../docs/images/panel.json")));
-export const everything = { ...panel.firmwares, ...panel.synths }; // the nine firmwares
+export const everything = { ...panel.firmwares, ...panel.synths }; // the ten firmwares
 const blank = Object.fromEntries(Object.keys(panel.controls).map((k) => [k, ""]));
-export const info = { ...everything, overview: { title: "NINE IN ONE", colour: "#ffc857", labels: blank, patches: [] } }; // a Pluto before a firmware is chosen
+export const info = { ...everything, overview: { title: "TEN IN ONE", colour: "#ffc857", labels: blank, patches: [] } }; // a Pluto before a firmware is chosen
 const wasm = {};
 export const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 
 // Beat: { say, tip, focus: [control ids], side: {kind, ...}, setup: {knobs, cables, switches, seed, before}, do: [[time, action]],
 //         demo: seconds, play: [[time after the speech, action]], check(state) }
 // Played over MIDI: a song is {len, notes: [[time, note, seconds, velocity], ...]} and repeats; set it in film.song, setup.song or beat.song (null = nobody plays)
+// setup.warm: {keys, for} plays these notes before the scene starts, for firmwares that learn
 // Actions: {keys: [notes], for: s, vel} {midi: [status, a, b]} {song}
 // In a film about several firmwares a beat names its own: {fw, base}. With setup.off Pluto is off; {power: {hold: [pads], for: s}} switches on the
 // all-in-one firmware with those pads held, {off: true} switches it off. It keeps its memory during a beat. `live`: the picture follows what runs.
@@ -84,13 +85,14 @@ export function record(tl) {
     for (const [t, n, d, v = 80] of notes) if (Math.floor((b - t) / len) > Math.floor((a - t) / len) && b >= t) press(n, d, v, now);
   };
   const wire = (now) => s?.cables(st.cables.filter((c) => c.o !== "EXT" && now - c.t >= 0.6).map((c) => [c.o, c.i]));
-  const start = ({ off: dark, knobs = {}, cables = [], switches = tl.switches ?? [0, 0], seed = 7, before = 1.5, eeprom, volume = 0.8 }, fw) => {
+  const start = ({ off: dark, knobs = {}, cables = [], switches = tl.switches ?? [0, 0], seed = 7, before = 1.5, warm, eeprom, volume = 0.8 }, fw) => {
     const old = s?.eeprom().slice(); s = dark ? null : new Sim(load(fw)); rest = []; moves = [];
     if (s && eeprom === "keep" && old) s.eeprom().set(old);
     st = { knobs: Object.fromEntries(Object.keys(KNOBS).map((k) => [k, k === "VOLUME" ? volume : knobs[k] ?? 0.5])), cables: cables.map(([o, i], n) => ({ o, i, t: -9, n })), wire: cables.length, sw: [...switches], hold: [0, 0, 0, 0], held: new Map(), song: null, songAt: 0, songTo: 0 };
     if (dark) { memory = undefined; log = ""; return; }
     for (const k in KNOBS) s.knob(k, st.knobs[k]);
     switches.forEach((v, i) => s.switch(i, v)); wire(0); s.start(seed);
+    if (warm) { warm.keys.forEach((n) => s.midi(0x90, n, 95)); pull(warm.for * RATE); warm.keys.forEach((n) => s.midi(0x80, n)); } // played before the scene, unheard
     pull(Math.round(before * RATE)); s.lights(); s.text(); s.notes(); // audible state is reached before the scene starts
   };
   for (const [bi, b] of beats.entries()) {

@@ -119,6 +119,17 @@ static void status() {
   for (int i = 0; i < orbita::Habit::KEYS; i++) if (inst.habit.weight[i] > inst.habit.weight[best]) best = i;
   for (auto &t : inst.tone) ghosts += t.planet < 0 && t.ghost;
   Serial.printf("tones %d of %d ghosts %d moves %lu favourite %d weight %.3f saves %lu%s\n", inst.busy(), inst.active, ghosts, inst.moves, best + orbita::Habit::FIRST, inst.habit.weight[best], store.serial, store.busy() ? " (saving)" : "");
+  // the whole swarm, four characters per tone from '0' up: pitch (two, in 1/32 semitone from note 12), loudness, left to right
+  char swarm[orbita::TONES * 4 + 1], *c = swarm;
+  for (auto &t : inst.tone) {
+    float level = sqrtf(t.left * t.left + t.right * t.right), note = t.step > 0 ? 69 + 12 * log2f(t.step * SR / 440) : 12;
+    int v = (int)(clamp((note - 12) * 32, 0, 4095)), l = level < 1e-5f ? 0 : (int)clamp(sqrtf(level) * 80, 1, 63);
+    *c++ = '0' + (v >> 6); *c++ = '0' + (v & 63); *c++ = '0' + l;
+    *c++ = '0' + (level > 0 ? (int)(63 * t.right * t.right / (level * level)) : 32); // equal power: left and right are roots
+  }
+  *c = 0;
+  Serial.print("swarm ");
+  Serial.println(swarm);
   Serial.print("voices");
   for (int i = 0; i < orbita::PLANETS; i++) Serial.printf(" %d%s", inst.keys.voice[i].note, inst.keys.voice[i].gate ? "*" : "");
   Serial.print(" planets");

@@ -181,6 +181,11 @@ export function icon(g, fw, x, y, w, h, t, col) {
   if (fw === "velluto") for (let n = 0; n < 6; n++) { // six knobs, never quite equal
     const cx = x + w * (n % 3 + 0.5) / 3, cy = y + h * (n < 3 ? 0.26 : 0.76), r = Math.min(h * 0.2, w * 0.13), q = -Math.PI / 2 + 1.1 * Math.sin(t * 0.6 + n * 0.21) + 0.1 * Math.sin(t * 2.3 + n * 2); circle(g, cx, cy, r, C.dark, n < 3 ? col : WIRE[0], 5); line(g, [[cx, cy], [cx + r * 0.8 * Math.cos(q), cy + r * 0.8 * Math.sin(q)]], C.text, 4);
   }
+  if (fw === "orbita") { // a planet, two orbits, tones on their way round
+    const cx = x + w / 2, cy = y + h / 2, orbit = (a, b, q, u) => { const p = 2 * Math.PI * u, X = w * a * Math.cos(p), Y = h * b * Math.sin(p); return [cx + X * Math.cos(q) - Y * Math.sin(q), cy + X * Math.sin(q) + Y * Math.cos(q)]; };
+    [[0.44, 0.2, -0.22, C.soft, 0.11, 3], [0.29, 0.36, 0.2, WIRE[0], -0.19, 2]].forEach(([a, b, q, c, v, n]) => { line(g, Array.from({ length: 61 }, (_, k) => orbit(a, b, q, k / 60)), c, 3); for (let k = 0; k < n; k++) circle(g, ...orbit(a, b, q, k / n + t * v), h * 0.05, C.text); });
+    circle(g, cx, cy, h * 0.15, col);
+  }
   if (fw === "plus") [.4, .7, .5, 1, .3, .8, .6, .9].forEach((v, n) => { const on = Math.floor(t * 4) % 8 === n; rect(g, x + w / 8 * n, y + h - v * h, w / 8 - w / 40, v * h, on ? C.text : col, 4); });
   if (fw === "techno") [[4, 0], [8, 4], [4, 2], [3, 1]].forEach(([m, o], r) => { for (let n = 0; n < 16; n++) rect(g, x + w / 16 * n, y + h / 4 * r, w / 16 - w / 60, h / 4 - h / 16, n % m === o ? (Math.floor(t * 8) % 16 === n ? C.text : col) : C.off, 2); });
   if (fw === "turing") { const bits = [1, 0, 1, 1, 0, 0, 1, 0], s = Math.floor(t * 2.5); for (let n = 0; n < 8; n++) circle(g, x + w / 8 * (n + .5), y + h / 2, w / 22, bits[((n - s) % 8 + 8) % 8] ? col : C.off); }
@@ -191,7 +196,7 @@ const FULL = {
     alpha(g, show(0.2), () => { text(g, S.title, 120, 310, 150, S.colour, "left", 700); text(g, b.line, 126, 395, 42, C.text); text(g, whole ? "Unofficial firmwares for the Modern Sounds Pluto synthesizer" : "An unofficial firmware for the Modern Sounds Pluto synthesizer", 126, 452, 28, C.soft); });
     alpha(g, show(0.5), () => icon(g, S.fw, 1200, 190, 600, 270, t, S.colour));
     const every = 1712 / Object.keys(a).length, wide = every - 24;
-    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + every * n, on = whole || k === S.fw; rect(g, x, 560, wide, 200, C.cell, 16, on ? a[k].colour : C.line, on && !whole ? 4 : 1.5); text(g, a[k].title, x + 28, 612, every < 200 ? 25 : 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, wide - 56, 86, t, a[k].colour)); }));
+    Object.keys(a).forEach((k, n) => alpha(g, show(0.8 + 0.12 * n), () => { const x = 120 + every * n, on = whole || k === S.fw; rect(g, x, 560, wide, 200, C.cell, 16, on ? a[k].colour : C.line, on && !whole ? 4 : 1.5); text(g, a[k].title, x + (every < 180 ? 18 : 28), 612, every < 180 ? 23 : every < 200 ? 25 : 30, on ? a[k].colour : C.soft, "left", 700); alpha(g, on ? 1 : 0.45, () => icon(g, k, x + 28, 642, wide - 56, 86, t, a[k].colour)); }));
   },
   card(S, g, i, f, b) { // a heading and up to five lines that appear in turn
     const col = b.card.warn ? C.amber : S.colour, n = b.card.lines.length;
@@ -315,4 +320,16 @@ KIND.lanes = (S, g, x, y, w, h, i, f, b) => {
   lanes.forEach(([label, patterns, lo, hi], k) => { const top = box(k, label); [patterns].flat().forEach((re, m) => { const pts = []; for (let q = Math.max(0, stop + 1, i - n + 1); q <= i; q++) { const v = re === "level" ? Math.pow(level(S, q) / 0.25, 0.6) : (num(S.rec.frames[q], re)[0] - lo) / (hi - lo); pts.push([x + w - 14 - (i - q) / n * (w - 22), top + hh - 7 - Math.min(1, Math.max(0, v)) * (hh - 14)]); } if (pts.length > 1) line(g, pts, cols[(k + m) % 3], 3); }); });
   const top = box(lanes.length, "Waveform"), o = i * 1470; let z = 0; for (let k = 1; k < 700; k++) if (S.rec.left[o + k - 1] <= 0 && S.rec.left[o + k] > 0) { z = k; break; }
   let pk = 0.02; for (let k = 0; k < 1470; k++) pk = Math.max(pk, Math.abs(S.rec.left[o + k])); line(g, Array.from({ length: 350 }, (_, k) => [x + 8 + (w - 16) * k / 349, top + hh / 2 - S.rec.left[o + z + 2 * k] / pk * (hh / 2 - 8)]), C.text, 2.5);
+};
+// Orbita: every tone where it really is. Up: pitch. Across: from the left to the right ear. Lines: the notes that are held.
+const swarmOf = (f) => { const c = f.log.match(/\nswarm (\S+)/)?.[1]; return c ? Array.from({ length: c.length / 4 }, (_, k) => { const v = (n) => c.charCodeAt(4 * k + n) - 48; return { note: 12 + (v(0) * 64 + v(1)) / 32, loud: v(2) / 63, side: v(3) / 63 }; }) : []; };
+KIND.swarm = (S, g, x, y, w, h, i, f, b) => {
+  const [lo, hi] = b.side.range ?? [33, 117], top = y + 40, hh = h - 40, at = (n) => top + hh - 10 - (Math.min(hi, Math.max(lo, n)) - lo) / (hi - lo) * (hh - 20), [held] = num(f, /tones (\d+) of/), tones = swarmOf(f);
+  text(g, held ? "Tones in orbit" : "Tones in the cloud", x, y + 22, 19, C.soft); text(g, String(held || tones.filter((q) => q.loud > 0).length), x + w, y + 22, 24, C.text, "right", 700);
+  rect(g, x, top, w, hh, C.dark, 10);
+  const planets = f.log.match(/planets ([\d. ]+) moons/)[1].trim().split(/\s+/).map(Number); let above = 1e9;
+  [...f.log.matchAll(/voices([^p]*)planets/g)][0][1].trim().split(/\s+/).map((v, k) => v.endsWith("*") && planets[k]).filter(Boolean).sort((p, q) => p - q).forEach((n) => { alpha(g, 0.75, () => line(g, [[x + 6, at(n)], [x + w - 6, at(n)]], S.colour, 2)); if (above - at(n) > 24) { text(g, noteName(440 * 2 ** ((n - 69) / 12)), x + 12, at(n) - 7, 18, S.colour, "left", 700); above = at(n); } });
+  const spot = (q, a, r) => { if (q.loud > 0 && q.note > lo - 2 && q.note < hi + 2) alpha(g, a, () => circle(g, x + 16 + q.side * (w - 32), at(q.note), r, C.text)); };
+  for (let k = 5; k > 0; k--) { const old = S.rec.frames[i - k]; if (old && S.tl.beats[old.beat].at >= (S.tl.beats[f.beat].setup ? S.tl.beats[f.beat].at : 0)) swarmOf(old).forEach((q) => spot(q, 0.05 * (6 - k), 1.5 + 3 * q.loud)); }
+  tones.forEach((q) => spot(q, 0.35 + 0.65 * Math.min(1, q.loud * 1.6), 1.8 + 9 * q.loud));
 };
