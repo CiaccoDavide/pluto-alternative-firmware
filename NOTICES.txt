@@ -1,0 +1,77 @@
+THIRD-PARTY NOTICES
+
+The source code of this project is under the MIT licence (see LICENSE). The installable .hex files and the
+.wasm simulators also contain the code listed here. Everything needed to rebuild them, including with changed
+versions of these libraries, is at https://github.com/CiaccoDavide/pluto-alternative-firmware
+
+In the .hex files:
+- Teensyduino core library, PJRC.COM, LLC (terms 1 below). Source: https://github.com/PaulStoffregen/cores
+- Teensy Audio Library, Paul Stoffregen, PJRC.COM, LLC (terms 2 below). Source: https://github.com/PaulStoffregen/Audio
+- Parts of the Arduino core (Stream, WString, Print and others) and the EEPROM library: GNU Lesser General Public
+  License 2.1 or later, https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html . Source: as for the core, and
+  https://github.com/PaulStoffregen/EEPROM
+- SPI library, Cristian Maglie, Paul Stoffregen and others: GNU GPL 2 or GNU LGPL 2.1.
+  Source: https://github.com/PaulStoffregen/SPI
+- newlib C library and GCC runtime library (with the GCC Runtime Library Exception).
+  Source: https://sourceware.org/newlib/ and https://gcc.gnu.org/
+
+In the .wasm files:
+- Emscripten runtime and the musl C library, MIT licence.
+  Source: https://github.com/emscripten-core/emscripten and https://musl.libc.org/
+
+------------------------------------------------------------------ terms 1
+/* Teensyduino Core Library
+ * http://www.pjrc.com/teensy/
+ * Copyright (c) 2017 PJRC.COM, LLC.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * 1. The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * 2. If the Software is incorporated into a build system that allows
+ * selection among a list of target devices, then similar target
+ * devices manufactured by PJRC.COM must be included in the list of
+ * target devices and selectable in the same manner.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+ * BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ * ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+------------------------------------------------------------------ terms 2
+/* Audio Library for Teensy 3.X
+ * Copyright (c) 2014, Paul Stoffregen, paul@pjrc.com
+ *
+ * Development of this audio library was funded by PJRC.COM, LLC by sales of
+ * Teensy and Audio Adaptor boards.  Please support PJRC's efforts to develop
+ * open source software by purchasing Teensy or other PJRC products.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice, development funding notice, and this permission
+ * notice shall be included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */

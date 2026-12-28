@@ -2,6 +2,8 @@
 
 **Two four-note chords that never stop, and five moons that move them slowly.**
 
+**[▶ Try it in your browser](https://ciaccodavide.github.io/pluto-alternative-firmware/drone/)**: the simulator has the five patches of this manual as buttons.
+
 ![Drone panel](../images/panel-drone.svg)
 
 ## First sound in 60 seconds

@@ -6,6 +6,10 @@ Four new personalities for the [Modern Sounds Pluto](https://www.modernsounds.co
 
 > **Unofficial.** This project is not affiliated with, or supported by, Modern Sounds. All code and pictures here are original.
 
+## Try them in your browser
+
+**[Open the simulators](https://ciaccodavide.github.io/pluto-alternative-firmware/)**. They run the same firmware code as the synthesizer: turn knobs, patch cables and press pads, with no Pluto needed. They work in current versions of Chrome, Edge, Firefox and Safari.
+
 ## The firmwares
 
 | | Firmware | What it is | Cables needed? |
@@ -21,11 +25,21 @@ Each manual starts with "First sound in 60 seconds" and has five patches to try.
 
 **2023 and later Pluto units, with a Teensy 4.1 inside.** Older units use a different processor and **will not work**.
 
-The scripts are tested on macOS only. On Windows and Linux, build with PlatformIO and install the file with [Teensy Loader](https://www.pjrc.com/teensy/loader.html).
-
 ## Install
 
 ![Back panel](docs/images/back-panel.svg)
+
+### From your browser (beta)
+Use Chrome or Edge on a computer.
+
+1. Turn Pluto's volume down, connect it by USB and switch it on.
+2. Open the [simulator](https://ciaccodavide.github.io/pluto-alternative-firmware/) of the firmware you want and press **Install on Pluto**.
+3. Follow the two steps in the window.
+
+In other browsers, download the `.hex` file from the same window and install it with [Teensy Loader](https://www.pjrc.com/teensy/loader.html).
+
+### From the source code
+The scripts are tested on macOS only.
 
 You need [PlatformIO](https://platformio.org/install/cli), Python 3 and a USB cable that carries data.
 
@@ -54,6 +68,8 @@ Your original settings stay in place: these firmwares never write to the memory 
 
 ## Status
 
+The simulators do not count as hardware tests: pads, cables and sound still need checking by hand on a real Pluto.
+
 | | Simulated tests | Automatic check on a real Pluto | Played by hand |
 |---|---|---|---|
 | Sound, switches, moons, patching (first version of Pluto+) | ✅ | ✅ | ✅ |
@@ -80,6 +96,10 @@ firmware/
   lib/pluto/src/     shared code: hardware, audio output, voices, effects, scales, saving
   src/<firmware>/    one folder per firmware; the .h files do not depend on the hardware
   test_host/         tests that run on a computer
+web/
+  arduino/           a small imitation of the Teensy, so that the firmware runs unchanged in a browser
+  src/               the website: panel, sound, installer
+  test/              tests of the simulators and the installer
 tools/
   flash.sh           install a firmware
   check.sh           install a permanently muted build and print its health
@@ -96,6 +116,11 @@ firmware/test_host/run.sh              # all tests, or name one: run.sh techno
 WAV=/tmp/pluto firmware/test_host/run.sh   # also write 30-second recordings (create the folder first)
 tools/check.sh techno                  # check on the device, silent
 python3 docs/images/generate.py        # redraw the pictures
+
+# the website, in web/dist (needs Docker or Emscripten, and Node 22)
+web/build-wasm.sh && (cd firmware && pio run) && node web/build.mjs
+node --test web/test/*.test.js
+python3 -m http.server 8000 -d web/dist    # then open http://localhost:8000
 ```
 
 After `tools/check.sh`, install a normal build again with `tools/flash.sh`: the check build never makes a sound.
@@ -106,4 +131,4 @@ After `tools/check.sh`, install a normal build again with `tools/flash.sh`: the 
 - Built with [PlatformIO](https://platformio.org) and the [Teensy Audio Library](https://www.pjrc.com/teensy/td_libs_Audio.html).
 
 ## Licence
-[MIT](LICENSE). Pluto and Modern Sounds are names of their owner, used here only to say what the software is for.
+[MIT](LICENSE). The built files also contain [third-party code](NOTICES.txt). Pluto and Modern Sounds are names of their owner, used here only to say what the software is for.

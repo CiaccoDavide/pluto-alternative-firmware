@@ -2,6 +2,8 @@
 
 **Pluto as you know it, with sequences of up to 16 steps, repeats, chance and memory.**
 
+**[▶ Try it in your browser](https://ciaccodavide.github.io/pluto-alternative-firmware/plus/)**: the simulator has the five patches of this manual as buttons.
+
 ![Pluto+ panel](../images/panel-plus.svg)
 
 ## First sound in 60 seconds

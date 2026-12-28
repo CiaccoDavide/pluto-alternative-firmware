@@ -4,6 +4,8 @@
 
 Inspired by the [Turing Machine](https://www.musicthing.co.uk/Turing-Machine/) by Music Thing Modular. The code here is new.
 
+**[▶ Try it in your browser](https://ciaccodavide.github.io/pluto-alternative-firmware/turing/)**: the simulator has the five patches of this manual as buttons.
+
 ![Turing panel](../images/panel-turing.svg)
 
 ## First sound in 60 seconds

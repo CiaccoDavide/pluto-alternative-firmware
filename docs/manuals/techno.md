@@ -2,6 +2,8 @@
 
 **A drum machine and an acid bass line that play from the moment you switch on.**
 
+**[▶ Try it in your browser](https://ciaccodavide.github.io/pluto-alternative-firmware/techno/)**: the simulator has the five patches of this manual as buttons.
+
 ![Techno panel](../images/panel-techno.svg)
 
 ## First sound in 60 seconds

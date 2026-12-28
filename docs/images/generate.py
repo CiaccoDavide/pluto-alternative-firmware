@@ -385,7 +385,7 @@ def export():
     """panel.json: the same layout, labels and patches, for the web simulators."""
     data = {"controls": {i: {"col": c, "row": r, "kind": k, "name": n} for i, (c, r, k, n) in PANEL.items()}, "firmwares": {}}
     for f, (title, colour) in FW.items():
-        data["firmwares"][f] = {"title": title, "colour": colour, "labels": {i: l.replace("|", " ") for i, l in LABELS[f].items()}, "patches": [
+        data["firmwares"][f] = {"title": title, "colour": colour, "labels": LABELS[f], "patches": [
             {"id": n, "name": h, "knobs": {i: knob_value(v) for i, v in k.items()}, "cables": [list(c[:2]) for c in cables], "pads": list(rest[0]) if rest else []}
             for n, (pf, h, k, cables, *rest) in PATCHES.items() if pf == f]}
     (OUT / "panel.json").write_text(json.dumps(data, indent=1) + "\n")
