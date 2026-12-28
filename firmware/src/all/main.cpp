@@ -13,6 +13,7 @@
 #include "../turing/turing.h"
 #include "../saudade/saudade.h"
 #include "../kometa/kometa.h"
+#include "../marea/marea.h"
 
 // Only one firmware runs, so all use the same effects memory. BIG_MEMORY checks that it is large enough.
 DMAMEM alignas(32) static uint8_t bigMemory[sizeof(saudade::Memory)];
@@ -35,10 +36,13 @@ namespace fw_saudade {
 namespace fw_kometa {
 #include "../kometa/main.cpp"
 }
+namespace fw_marea {
+#include "../marea/main.cpp"
+}
 
 struct Firmware { void (*setup)(), (*loop)(), (*render)(float *, float *, int); };
 #define FIRMWARE(n) {n::setup, n::loop, n::renderAudio}
-static const Firmware FIRMWARES[] = {FIRMWARE(fw_plus), FIRMWARE(fw_drone), FIRMWARE(fw_techno), FIRMWARE(fw_turing), FIRMWARE(fw_saudade), FIRMWARE(fw_kometa)}; // order of CHOICES
+static const Firmware FIRMWARES[] = {FIRMWARE(fw_plus), FIRMWARE(fw_drone), FIRMWARE(fw_techno), FIRMWARE(fw_turing), FIRMWARE(fw_saudade), FIRMWARE(fw_kometa), FIRMWARE(fw_marea)}; // order of CHOICES
 static_assert(sizeof FIRMWARES / sizeof *FIRMWARES == CHOICE_COUNT, "CHOICES and FIRMWARES differ");
 
 static const Firmware *running = nullptr;

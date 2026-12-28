@@ -6,7 +6,7 @@ const { default: assert } = await import("node:assert/strict");
 const { readFileSync } = await import("node:fs");
 const { Sim, LIGHTS } = await import("../src/sim.js");
 const load = (f) => new WebAssembly.Module(readFileSync(new URL(`../build/${f}.wasm`, import.meta.url)));
-const all = load("all"), NAMES = ["PLUS", "DRONE", "TECHNO", "TURING", "SAUDADE", "KOMETA"], PADS = [1, 2, 4, 8, 3, 5], FILES = ["plus", "drone", "techno", "turing"];
+const all = load("all"), NAMES = ["PLUS", "DRONE", "TECHNO", "TURING", "SAUDADE", "KOMETA", "MAREA"], PADS = [1, 2, 4, 8, 3, 5, 9], FILES = ["plus", "drone", "techno", "turing"];
 const run = (s, seconds) => { let e = 0; for (const end = s.samples + seconds * 44100; s.samples < end;) for (const v of s.block()) e += v * v; return e; };
 const status = (s) => { s.text(); s.key("s"); s.block(); s.block(); return s.text(); };
 const name = (s) => status(s).match(/^(\w+) gates/m)[1];
