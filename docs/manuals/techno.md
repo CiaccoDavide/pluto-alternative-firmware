@@ -4,6 +4,13 @@
 
 **[▶ Try it in your browser](https://ciaccodavide.github.io/pluto-alternative-firmware/techno/)**: the simulator has the five patches of this manual as buttons.
 
+> [!WARNING]
+> **Custom firmware: use it at your own risk.** This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.
+>
+> **Why it should not brick your Pluto:** the program that installs firmware (the bootloader) is in a [separate chip on the Teensy 4.1](https://www.pjrc.com/store/teensy41.html), which a firmware cannot overwrite. If an install fails or a firmware does not start, press the program button briefly and install again, or go back to the original firmware. This makes a permanent failure unlikely, not impossible.
+>
+> Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
+
 ![Techno panel](../images/panel-techno.svg)
 
 ## First sound in 60 seconds

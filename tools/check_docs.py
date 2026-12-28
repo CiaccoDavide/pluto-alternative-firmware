@@ -18,5 +18,13 @@ for md in [root / "README.md", *root.glob("docs/**/*.md")]:
         elif anchor and anchor not in [slug(h) for h in re.findall(r"^#+ (.+)$", target.read_text(), re.M)]:
             bad.append(f"{md.relative_to(root)}: no heading {link}")
 bad += [f"unused picture {p.name}" for p in root.glob("docs/images/*.svg") if p not in used]
+# the warning must be in the README, every manual and the website, in the same words
+plain = lambda t: re.sub(r"\s+", " ", re.sub(r"<[^>]+>|\]\([^)]*\)|^> ?|[*\[]", "", t, flags=re.M))
+part = lambda t, a, z: t[t.index(a):t.index(z, t.index(a)) + len(z)] if a in t and z in t else ""
+said = {str(p.relative_to(root)): plain(part(p.read_text(), "Custom firmware: use", "Start with the volume low."))
+        for p in [root / "README.md", *root.glob("docs/manuals/*.md"), root / "web/build.mjs"]}
+bad += [f"{p}: warning missing or different" for p, t in said.items() if not t or t.strip() != said["README.md"].strip()]
+if (root / "web/build.mjs").read_text().count("${warning}") != 2:
+    bad.append("web/build.mjs: the warning must be on the home page and the firmware pages")
 print("\n".join(bad) or "docs ok")
 sys.exit(bool(bad))

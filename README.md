@@ -4,7 +4,14 @@
 
 Four new personalities for the [Modern Sounds Pluto](https://www.modernsounds.co/pluto), a small patchable synthesizer. Install one over USB in about a minute, and go back to the original whenever you like.
 
-> **Unofficial.** This project is not affiliated with, or supported by, Modern Sounds. All code and pictures here are original.
+> [!WARNING]
+> **Custom firmware: use it at your own risk.** This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.
+>
+> **Why it should not brick your Pluto:** the program that installs firmware (the bootloader) is in a [separate chip on the Teensy 4.1](https://www.pjrc.com/store/teensy41.html), which a firmware cannot overwrite. If an install fails or a firmware does not start, press the program button briefly and install again, or go back to the original firmware. This makes a permanent failure unlikely, not impossible.
+>
+> Only for units from **2023 or later**. Press the program button briefly, **never hold it**: about 15 seconds erases the whole memory. Start with the volume low.
+
+All code and pictures here are original.
 
 ## Try them in your browser
 
@@ -88,7 +95,7 @@ All four firmwares have been played by hand on one real Pluto, with the [checkli
 
 ## Safety
 - Start with the volume low, above all with headphones. Drone is continuous and Techno is loud.
-- Installing firmware is at your own risk. Pluto can always be started in its install mode with the program button, even after a failed install.
+- Read the [warning](#alternative-firmwares-for-pluto) at the top of this page before you install anything.
 - Do not touch the pads while Pluto starts: it measures them at that moment.
 
 ## For developers

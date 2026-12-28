@@ -13,6 +13,10 @@ const ABOUT = {
   turing: ["Two random melodies that change slowly, or lock into a loop.", "Melodies that mutate"],
 };
 const list = Object.keys(data.firmwares);
+// The same words as in the README and the manuals; tools/check_docs.py compares them.
+const warning = `<aside class="warning" aria-label="Warning"><p><b>Custom firmware: use it at your own risk.</b> This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.</p>
+<p><b>Why it should not brick your Pluto:</b> the program that installs firmware (the bootloader) is in a <a href="https://www.pjrc.com/store/teensy41.html">separate chip on the Teensy 4.1</a>, which a firmware cannot overwrite. If an install fails or a firmware does not start, press the program button briefly and install again, or go back to the original firmware. This makes a permanent failure unlikely, not impossible.</p>
+<p>Only for units from <b>2023 or later</b>. Press the program button briefly, <b>never hold it</b>: about 15 seconds erases the whole memory. Start with the volume low.</p></aside>`;
 const csp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
 const page = (up, title, text, colour, body, fw) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,17 +30,19 @@ const page = (up, title, text, colour, body, fw) => `<!doctype html>
 const home = `<img class="banner" src="banner.svg" alt="Alternative firmwares for Pluto" width="1200" height="300">
 <h1>Play them here, then put one on your Pluto</h1>
 <p>Each simulator runs the same firmware code as the synthesizer, in your browser. Turn knobs, patch cables, press pads.</p>
+${warning}
 <div class="cards">${list.map((f) => `<section class="card" style="--accent:${data.firmwares[f].colour}"><h2>${data.firmwares[f].title}</h2><img src="panel-${f}.svg" alt=""><p>${ABOUT[f][0]}</p><div class="row"><a class="button main" href="${f}/">Play ${data.firmwares[f].title}</a><a href="${REPO}/blob/main/docs/manuals/${f}.md">Manual</a></div></section>`).join("")}</div>
 <h2>Which Pluto do I need?</h2><p>To play here: none. To install a firmware: a unit from <b>2023 or later</b>, with a Teensy 4.1 inside, and Chrome or Edge on a computer.</p>
 <h2>How close is the simulator?</h2><p>The sound, sequencing, cables, lights and memory are the real code. Pad feel and headphone sound depend on the hardware, so they can differ.</p>`;
 const app = (f) => { const { title } = data.firmwares[f]; return `<h1>${title}</h1><p class="soft">${ABOUT[f][0]} <a href="${REPO}/blob/main/docs/manuals/${f}.md">Read the manual</a></p>
+${warning}
 <div class="row"><button id="power" class="main" type="button" aria-pressed="false">Switch on</button><label>Volume <input id="volume" type="range" min="0" max="100" value="45"></label><label>Outside clock <input id="clock" type="range" min="1" max="20" step="0.5" value="8"></label><button id="share" type="button">Share</button><button id="reset" type="button">Reset panel</button><button id="forget" type="button">Clear memory</button><button id="install" type="button">Install on Pluto (beta)</button></div>
 <div id="info" role="status"><b>Ready.</b> Press Switch on. Start with a low volume.</div>
 <div class="scroll" id="panel"></div>
 <h2>Patches from the manual</h2><div class="row" id="patches"></div>
 <h2>How to use the panel</h2><ul><li><b>Knobs:</b> drag up or down, scroll, or use the arrow keys. Hold Shift for fine steps. Double-click for noon.</li><li><b>Cables:</b> drag from an output to an input, or click one and then the other. Click a connected input to unplug it.</li><li><b>Pads:</b> press them, or use keys 1 to 4. Hold several keys for combinations.</li><li><b>Memory:</b> patterns are kept in this browser, about 3 seconds after a change.</li></ul>
 <dialog id="flash" aria-labelledby="flash-title"><h2 id="flash-title">Install on Pluto</h2>
-<p class="note"><b>Beta.</b> Tested by simulation and played by hand on one Pluto. Install at your own risk.</p>
+<p class="note"><b>Custom firmware, at your own risk.</b> A personal hobby project, not supported by Modern Sounds, without warranty or responsibility for damage. It is a beta: tested by simulation and played by hand on one Pluto. If an install fails, press the program button briefly and try again: the installer in Pluto is in a separate chip, which a firmware cannot overwrite.</p>
 <ul><li>Only for Pluto units from <b>2023 or later</b>. Older ones have a different processor.</li><li>Turn the volume <b>down</b> before you start.</li><li><b>Press the program button briefly, never hold it.</b> Holding it for about 15 seconds can erase the whole memory.</li><li>Your original Pluto settings are kept.</li></ul>
 <p><b id="what">Loading…</b></p>
 <div class="only-can"><p><label><input id="own" type="checkbox"> My Pluto is from 2023 or later, connected by USB and switched on</label></p>
