@@ -135,7 +135,7 @@ Everything here is beta. What is new in each version: **[Changelog](CHANGELOG.md
 | Choosing a firmware with one pad | ✅ | ✅ | ✅ |
 | Saudade, Kometa, Marea, Prisma, Velluto, Orbita | ✅ | ✅ | not yet |
 | MIDI notes and clock over USB | ✅ | ✅ | Pluto+, Techno and Turing with notes and clock; Velluto and Saudade with notes |
-| Audio in, through the effects | ✅ | input level and noise, with a test firmware; processor load with an empty jack | not yet |
+| Audio in, through the effects | ✅ | input level, noise and processor load | Saudade, with sound from a computer |
 | MIDI IN and MIDI OUT jacks | ✅ | only with a test firmware, cable from OUT to IN | not yet |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.
