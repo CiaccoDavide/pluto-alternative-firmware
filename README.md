@@ -69,7 +69,7 @@ Each manual starts with "First sound in 60 seconds" and has five patches to try.
 2. Hold the pad, or both pads, and switch Pluto on. Keep holding until the lights above them blink.
 3. Let go. The firmware starts after about half a second.
 
-Pluto remembers your choice, also without power: next time, just switch it on. The first start is Pluto+. The first four firmwares keep their own patterns; the synths save nothing.
+Pluto remembers your choice, also without power: next time, just switch it on. The first start is Pluto+. The first four firmwares keep their own patterns, and Orbita your favourite notes; the other synths save nothing.
 
 If all four lights flicker quickly, no firmware uses those pads. Let go, and the last one used starts.
 
@@ -123,7 +123,7 @@ Your original settings stay in place: these firmwares never write to the memory 
 
 ## Status
 
-Everything here is beta. The first four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). **The six synths are new and have not been played by hand yet.**
+Everything here is beta. What is new in each version: **[Changelog](CHANGELOG.md)**. The first four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). **The six synths are new and have not been played by hand yet.**
 
 | | Simulated tests | Automatic check on a real Pluto | Played by hand |
 |---|---|---|---|
@@ -134,7 +134,7 @@ Everything here is beta. The first four firmwares have been played by hand on on
 | Turing | ✅ | ✅ | ✅ |
 | Choosing a firmware with one pad | ✅ | ✅ | ✅ |
 | Saudade, Kometa, Marea, Prisma, Velluto, Orbita | ✅ | ✅ | not yet |
-| MIDI notes and clock over USB | ✅ | ✅ | notes only, with Velluto and Saudade |
+| MIDI notes and clock over USB | ✅ | ✅ | Pluto+, Techno and Turing with notes and clock; Velluto and Saudade with notes |
 | MIDI IN and MIDI OUT jacks | ✅ | only with a test firmware, cable from OUT to IN | not yet |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.

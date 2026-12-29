@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 const root = new URL("../", import.meta.url), at = (p) => new URL(p, root), read = (p) => readFileSync(at(p), "utf8"), D = "web/dist/";
 const REPO = "https://github.com/CiaccoDavide/pluto-alternative-firmware", STOCK = "https://github.com/vanslembrouck/pluto/releases";
-const data = JSON.parse(read("docs/images/panel.json")), version = execSync("git describe --always --dirty", { cwd: root }).toString().trim();
+const data = JSON.parse(read("docs/images/panel.json")), version = `${read("firmware/lib/pluto/src/version.h").toString().match(/PLUTO_VERSION "([\d.]+)"/)[1]} (${execSync("git describe --always --dirty --exclude='*'", { cwd: root }).toString().trim()})`;
 const ABOUT = {
   plus: ["Pluto as you know it, with 16-step sequences, repeats, chance and memory.", "16-step sequencing"],
   drone: ["Two four-note chords and a huge reverb. The moons are smooth LFOs.", "Endless chords"],
@@ -35,7 +35,7 @@ const page = (up, title, text, colour, body, fw) => `<!doctype html>
 <body style="--accent:${colour}"${fw ? ` data-fw="${fw}"` : ""}>
 <header><strong><a href="${up}">Pluto firmwares</a></strong><nav aria-label="Firmwares">${list.map((f) => `<a href="${up}${f}/"${f === fw ? ' aria-current="page"' : ""}>${all[f].title}</a>`).join("")}<a href="${REPO}">Source code</a></nav></header>
 <main>${body}</main>
-<footer>Unofficial. Not affiliated with, or supported by, Modern Sounds. No cookies, no tracking. Version ${version}. <a href="${REPO}/blob/main/LICENSE">MIT licence</a> · <a href="${up}notices.txt">Third-party notices</a></footer></body></html>
+<footer>Unofficial. Not affiliated with, or supported by, Modern Sounds. No cookies, no tracking. <a href="${REPO}/blob/main/CHANGELOG.md">Version ${version}</a>. <a href="${REPO}/blob/main/LICENSE">MIT licence</a> · <a href="${up}notices.txt">Third-party notices</a></footer></body></html>
 `;
 const cards = (some) => `<div class="cards">${some.map((f) => `<section class="card" style="--accent:${all[f].colour}"><h2>${all[f].title}</h2><img src="panel-${f}.svg" alt=""><p>${ABOUT[f][0]}</p><div class="row"><a class="button main" href="${f}/">Play ${all[f].title}</a><a href="${REPO}/blob/main/docs/manuals/${f}.md">Manual</a>${watch(f, "Video")}</div></section>`).join("")}</div>`;
 const home = `<img class="banner" src="banner.svg" alt="Alternative firmwares for Pluto" width="1200" height="410">

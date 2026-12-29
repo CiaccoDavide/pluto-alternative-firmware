@@ -5,7 +5,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 bad, used = [], set()
 slug = lambda h: re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-")
-for md in [root / "README.md", *root.glob("docs/**/*.md")]:
+for md in [root / "README.md", root / "CHANGELOG.md", *root.glob("docs/**/*.md")]:
     text = md.read_text()
     for link in re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'src="([^"]+)"', text):
         if link.startswith("http"):
@@ -42,5 +42,9 @@ for fw, on in pads.items():
     hold = "Hold **pad" + ("s " if len(on) > 1 else " ") + " and ".join(map(str, on)) + "** while switching"
     if starts.get(fw) != on or hold not in (root / f"docs/manuals/{fw}.md").read_text():
         bad.append(f"{fw}: pads {on} in select.h, but not in panel.json or the manual")
+version = re.search(r'PLUTO_VERSION "([\d.]+)"', (root / "firmware/lib/pluto/src/version.h").read_text())[1]
+newest = re.search(r"^## ([\d.]+) ", (root / "CHANGELOG.md").read_text(), re.M)[1]
+if version != newest:
+    bad.append(f"version.h says {version}, but the newest entry in CHANGELOG.md is {newest}")
 print("\n".join(bad) or "docs ok")
 sys.exit(bool(bad))

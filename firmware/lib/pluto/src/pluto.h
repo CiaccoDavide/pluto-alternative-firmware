@@ -7,6 +7,7 @@
 #include <EEPROM.h>
 #include <SPI.h>
 #include <Wire.h>
+#include "version.h"
 #include "seq.h"
 
 // ---------------------------------------------------------------- controls
@@ -316,6 +317,7 @@ static void serialCommands(const char *name, void (*extra)()) {
 #endif
   Serial.printf("%s gates %02x patched %02x pads %x switches %d %d volume %.2f\n", name, gates, patched, pads, voiceSwitch(0),
                 voiceSwitch(1), volume);
+  Serial.println("version " PLUTO_VERSION);
   Serial.printf("pads raw %lu %lu %lu %lu base %lu %lu %lu %lu\n", padRaw[0], padRaw[1], padRaw[2], padRaw[3], padBase[0],
                 padBase[1], padBase[2], padBase[3]);
   Serial.printf("cpu max %.1f%% loops/s %lu peak %.3f bad %lu uptime %lu s\n", AudioProcessorUsageMax(),
