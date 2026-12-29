@@ -93,6 +93,13 @@ In this firmware the moons are **LFOs**: slow waves that rise and fall. Pluto re
 
 ![Lights](../images/leds-prisma.svg)
 
+## Audio in
+Connect a phone, a synth or a drum machine to **AUDIO IN** with a stereo 3.5 mm cable. The sound goes through the **wavefolder, the filter and the echoes**, and you can play along.
+
+- Turn **VOICE 1** up for new overtones, then move the cutoff.
+- There is no input knob: **set the level on the other device**. Start low.
+- An empty jack is silent and changes nothing. More: **[Audio in](../audio-in.md)**.
+
 ## MIDI
 Prisma listens to all MIDI channels, on the **MIDI IN** jack and over USB. In your music software, choose **Teensy MIDI** as the output.
 
@@ -152,7 +159,7 @@ Set the VOICE 1 switch to the bottom (digital), and hold four keys.
 Nothing. The sound is always what the knobs show, except for knobs moved over MIDI.
 
 ## Not supported yet
-Audio input, SYNC and the CV outputs.
+The SYNC jack and the CV outputs.
 
 ## Troubleshooting
 | Problem | Try this |

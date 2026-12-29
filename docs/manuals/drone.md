@@ -70,6 +70,13 @@ Pluto recognises which moon is at the other end of each cable, and applies the e
 | THRESHOLD | On while CHARON is higher than STYX |
 | TOUCH | On while any pad is touched |
 
+## Audio in
+Connect a phone, a synth or a drum machine to **AUDIO IN** with a stereo 3.5 mm cable. The sound goes through the **shimmer reverb or the ping-pong delay**, and you can play along.
+
+- Turn **INTENSITY** up. TIME chooses reverb (left) or delay (right). To hear only the outside sound, tap the pads until all notes are off.
+- There is no input knob: **set the level on the other device**. Start low.
+- An empty jack is silent and changes nothing. More: **[Audio in](../audio-in.md)**.
+
 ## MIDI
 Works on the MIDI jacks and over USB, on all channels. More about the clock, cables and controllers: **[MIDI and clock](../midi.md)**.
 

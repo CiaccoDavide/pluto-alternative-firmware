@@ -96,6 +96,13 @@ In this firmware the moons are **LFOs**: slow waves that rise and fall. With SPR
 
 ![Lights](../images/leds-orbita.svg)
 
+## Audio in
+Connect a phone, a synth or a drum machine to **AUDIO IN** with a stereo 3.5 mm cable. The sound goes through the **room**, and you can play along.
+
+- Turn **INTENSITY** up. The tones of Orbita are single sine waves, so its other effects cannot work on outside sound.
+- There is no input knob: **set the level on the other device**. Start low.
+- An empty jack is silent and changes nothing. More: **[Audio in](../audio-in.md)**.
+
 ## MIDI
 Orbita listens to all MIDI channels, on the **MIDI IN** jack and over USB. In your music software, choose **Teensy MIDI** as the output.
 
@@ -155,7 +162,7 @@ Play a slow melody around one note for a minute, then let go and listen: the clo
 Only how often you played each key. Orbita saves it at most every five minutes, because the memory chip wears out with use. So up to five minutes of learning can be lost when you switch off. Knobs are not saved: the sound is what they show, except for knobs moved over MIDI.
 
 ## Not supported yet
-Audio input, SYNC and the CV outputs.
+The SYNC jack and the CV outputs.
 
 ## Troubleshooting
 | Problem | Try this |

@@ -146,7 +146,7 @@ export class Film {
     else {
       this.header(i, f, b); this.drawPanel(i);
       rect(g, SIDE.x, SIDE.y, SIDE.w, SIDE.h, C.cell, 14, this.colour, 2);
-      if (b.side) { const keys = this.played && b.side.kind !== "choose"; g.save(); g.beginPath(); g.roundRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h, 14); g.clip(); text(g, b.side.title, SIDE.x + 28, SIDE.y + 50, 28, this.colour, "left", 700); KIND[b.side.kind](this, g, SIDE.x + 28, SIDE.y + 80, SIDE.w - 56, SIDE.h - 108 - (keys ? 104 : 0), i, f, b); if (keys) keyboard(this, g, SIDE.x + 20, SIDE.y + SIDE.h - 100, SIDE.w - 40, 80, f); g.restore(); }
+      if (b.side) { const keys = this.played && b.side.kind !== "choose" && b.side.keys !== false; g.save(); g.beginPath(); g.roundRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h, 14); g.clip(); text(g, b.side.title, SIDE.x + 28, SIDE.y + 50, 28, this.colour, "left", 700); KIND[b.side.kind](this, g, SIDE.x + 28, SIDE.y + 80, SIDE.w - 56, SIDE.h - 108 - (keys ? 104 : 0), i, f, b); if (keys) keyboard(this, g, SIDE.x + 20, SIDE.y + SIDE.h - 100, SIDE.w - 40, 80, f); g.restore(); }
       this.caption(f, b);
     }
     this.drawSpectrum(i, demo);
@@ -158,6 +158,10 @@ export class Film {
 // ------------------------------------------------------------------ icons of the banner, moving
 export const padsOf = (fw) => everything[fw].pads ?? [everything[fw].pad];
 export function icon(g, fw, x, y, w, h, t, col) {
+  if (fw === "connected") { // two boxes and a cable: a wave travels from one to the other
+    const q = h * 0.42, a = x + q, b = x + w - q, cy = y + h / 2; line(g, Array.from({ length: 80 }, (_, n) => { const u = n / 79; return [a + (b - a) * u, cy + Math.sin(u * 22 - t * 6) * h * 0.2 * Math.sin(Math.PI * u)]; }), WIRE[1], 5);
+    for (const cx of [a, b]) { rect(g, cx - q, cy - q, 2 * q, 2 * q, C.dark, 18, col, 5); circle(g, cx, cy, q * 0.34, "#05060a", C.text, 5); }
+  }
   if (fw === "overview") { // the four pads, choosing one firmware after the other
     const list = Object.keys(everything), k = list[Math.floor(t / 1.1) % list.length], on = t % 1.1 < 0.85, q = Math.min(w / 4.4, h * 0.6);
     for (let n = 0; n < 4; n++) { const lit = on && padsOf(k).includes(n + 1); rect(g, x + n * q * 1.12, y + (h - q) / 2, q, q, lit ? everything[k].colour : C.off, q * 0.2, C.line, 2); text(g, String(n + 1), x + n * q * 1.12 + q / 2, y + h / 2 + q * 0.13, q * 0.36, lit ? C.bg : C.soft, "center", 700); }
@@ -192,7 +196,7 @@ export function icon(g, fw, x, y, w, h, t, col) {
 }
 const FULL = {
   title(S, g, i, f, b) {
-    const t = f.t, whole = S.fw === "overview", a = S.played || whole ? everything : panel.firmwares, show = (d) => ease((t - d) / 0.6);
+    const t = f.t, whole = !everything[S.fw], a = S.played || whole ? everything : panel.firmwares, show = (d) => ease((t - d) / 0.6);
     alpha(g, show(0.2), () => { text(g, S.title, 120, 310, 150, S.colour, "left", 700); text(g, b.line, 126, 395, 42, C.text); text(g, whole ? "Unofficial firmwares for the Modern Sounds Pluto synthesizer" : "An unofficial firmware for the Modern Sounds Pluto synthesizer", 126, 452, 28, C.soft); });
     alpha(g, show(0.5), () => icon(g, S.fw, 1200, 190, 600, 270, t, S.colour));
     const every = 1712 / Object.keys(a).length, wide = every - 24;
@@ -332,4 +336,26 @@ KIND.swarm = (S, g, x, y, w, h, i, f, b) => {
   const spot = (q, a, r) => { if (q.loud > 0 && q.note > lo - 2 && q.note < hi + 2) alpha(g, a, () => circle(g, x + 16 + q.side * (w - 32), at(q.note), r, C.text)); };
   for (let k = 5; k > 0; k--) { const old = S.rec.frames[i - k]; if (old && S.tl.beats[old.beat].at >= (S.tl.beats[f.beat].setup ? S.tl.beats[f.beat].at : 0)) swarmOf(old).forEach((q) => spot(q, 0.05 * (6 - k), 1.5 + 3 * q.loud)); }
   tones.forEach((q) => spot(q, 0.35 + 0.65 * Math.min(1, q.loud * 1.6), 1.8 + 9 * q.loud));
+};
+
+// The loudness of the last seconds, as bars around a middle line. For showing two sounds next to each other.
+function bars(S, g, x, y, w, h, i, sound, col, f, b) {
+  rect(g, x, y, w, h, C.dark, 8); const n = 4 * FPS, stop = b.setup ? Math.round(b.at * FPS) : 0, d = (w - 16) / n;
+  for (let q = Math.max(stop, i - n + 1); q <= i; q++) { let p = 0; for (let k = 0; k < 1470; k += 2) p = Math.max(p, Math.abs(sound[q * 1470 + k])); const e = Math.min(1, Math.pow(p / 0.6, 0.7)) * (h - 12); rect(g, x + w - 8 - (i - q + 1) * d, y + h / 2 - e / 2, Math.max(1.5, d - 0.6), Math.max(2, e), col, 1); }
+}
+// side: {kind: "clock", guest: "Drum machine"}: the tempo that Pluto follows, the beat, and both sounds
+KIND.clock = (S, g, x, y, w, h, i, f, b) => {
+  const m = f.log.match(/clock (\w+) ([\d.]+) bpm at (-?[\d.]+)/), on = m && (m[1] === "jack" || m[1] === "usb"), beat = on ? Math.floor(+m[3] / 4) % 4 : -1, hh = Math.min(100, (h - 206) / 2);
+  text(g, on ? Math.round(+m[2]) : m?.[1] === "stopped" ? "STOP" : "\u2013", x, y + 66, 76, on ? C.text : C.amber, "left", 700); text(g, on ? "BPM, followed" : m?.[1] === "stopped" ? "waits for Start" : "no clock", x + w, y + 60, 22, C.soft, "right");
+  for (let k = 0; k < 4; k++) rect(g, x + k * w / 4, y + 88, w / 4 - 10, 18, k === beat ? S.colour : C.off, 9);
+  [[b.side.guest, S.rec.outside, C.amber], [everything[S.fw]?.title ?? "PLUTO", S.rec.left, S.colour]].forEach(([l, snd, col], k) => { const top = y + 132 + k * (hh + 42); text(g, l, x, top + 18, 18, C.soft, "left", 700); bars(S, g, x, top + 28, w, hh, i, snd, col, f, b); });
+};
+// side: {kind: "through", guest: "Piano", steps: [[time in the demo, "what the sound goes through"], ...]}
+KIND.through = (S, g, x, y, w, h, i, f, b) => {
+  const hh = 112, t = f.t - b.talk, now = b.side.steps.findLast(([a]) => t >= a)?.[1] ?? b.side.steps[0][1];
+  text(g, `Into AUDIO IN: ${b.side.guest}`, x, y + 20, 19, C.amber, "left", 700); bars(S, g, x, y + 32, w, hh, i, S.rec.outside, C.amber, f, b);
+  g.beginPath(); g.moveTo(x + w / 2 - 14, y + 160); g.lineTo(x + w / 2 + 14, y + 160); g.lineTo(x + w / 2, y + 180); g.fillStyle = C.soft; g.fill();
+  rect(g, x, y + 192, w, 92, tint(S.colour, 0.25), 12, S.colour, 2); const rows = wrap(g, now, w - 24, 24, 700); if (rows.length > 2) throw new Error("too long: " + now); rows.forEach((r, k) => text(g, r, x + w / 2, y + 246 + (k - (rows.length - 1) / 2) * 30, 24, C.text, "center", 700));
+  g.beginPath(); g.moveTo(x + w / 2 - 14, y + 296); g.lineTo(x + w / 2 + 14, y + 296); g.lineTo(x + w / 2, y + 316); g.fillStyle = C.soft; g.fill();
+  text(g, "Out of AUDIO OUT", x, y + 346, 19, S.colour, "left", 700); bars(S, g, x, y + 358, w, hh, i, S.rec.left, S.colour, f, b);
 };

@@ -2,6 +2,15 @@
 
 All ten firmwares and the website share one version number. Everything is still beta. To update, [install again](README.md#install): your saved patterns stay.
 
+## 1.2.0 (29 December 2026): Audio in
+**New**
+- **Every firmware is now an effect too.** Sound at AUDIO IN goes through its delay, reverb, tape, filter, wavefolder, strings or chorus. See [Audio in](docs/audio-in.md).
+- The simulators can play a drum loop or your own audio file into AUDIO IN. The file stays on your computer.
+
+**Good to know**
+- With nothing connected, all ten sound the same as in 1.1.0.
+- There is no input knob: set the level on the other device.
+
 ## 1.1.0 (29 December 2026): MIDI everywhere
 **New**
 - **All ten firmwares follow a MIDI clock**, over USB or the MIDI IN jack. CLOCK then chooses the note value. See [MIDI and clock](docs/midi.md).

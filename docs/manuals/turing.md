@@ -87,6 +87,13 @@ The magenta knobs belong to loop 1 and Voice 1, the cyan knobs to loop 2 and Voi
 | THRESHOLD | High while loop 1 is in the upper half of its range |
 | TOUCH | High while any pad is touched |
 
+## Audio in
+Connect a phone, a synth or a drum machine to **AUDIO IN** with a stereo 3.5 mm cable. The sound goes through the **delay and reverb**, and you can play along.
+
+- Turn **INTENSITY** up. TIME chooses reverb (left) or delay (right). The melodies play along.
+- There is no input knob: **set the level on the other device**. Start low.
+- An empty jack is silent and changes nothing. More: **[Audio in](../audio-in.md)**.
+
 ## MIDI
 Works on the MIDI jacks and over USB, on all channels. More about the clock, cables and controllers: **[MIDI and clock](../midi.md)**.
 

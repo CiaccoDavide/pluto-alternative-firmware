@@ -37,7 +37,7 @@ Then one video per firmware shows every feature, in chapters. Sound and picture 
 
 One pad starts a firmware that plays by itself. Two pads start a synth that you play over MIDI.
 
-All ten follow a MIDI clock, over USB or the MIDI IN jack, and Pluto+, Techno and Turing can play your other gear: **[MIDI and clock](docs/midi.md)**.
+All ten follow a MIDI clock, over USB or the MIDI IN jack, and Pluto+, Techno and Turing can play your other gear: **[MIDI and clock](docs/midi.md)**. All ten also work as an effect for sound from outside: **[Audio in](docs/audio-in.md)**.
 
 ### One pad: they play by themselves
 | | Firmware | What it is | Cables needed? | Pad |
@@ -135,6 +135,7 @@ Everything here is beta. What is new in each version: **[Changelog](CHANGELOG.md
 | Choosing a firmware with one pad | ✅ | ✅ | ✅ |
 | Saudade, Kometa, Marea, Prisma, Velluto, Orbita | ✅ | ✅ | not yet |
 | MIDI notes and clock over USB | ✅ | ✅ | Pluto+, Techno and Turing with notes and clock; Velluto and Saudade with notes |
+| Audio in, through the effects | ✅ | input level and noise, with a test firmware; processor load with an empty jack | not yet |
 | MIDI IN and MIDI OUT jacks | ✅ | only with a test firmware, cable from OUT to IN | not yet |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.
@@ -143,7 +144,7 @@ Everything here is beta. What is new in each version: **[Changelog](CHANGELOG.md
 - **Only simulated so far:** Techno following an outside clock through a cable, and some of the example patches in the manuals.
 - **Installed a firmware before 28 December 2026, 11:25 UTC?** Install it again. Older files have no sound after Pluto has been switched off and unplugged, and Drone kept losing its cables.
 
-**Not supported yet:** audio in, the SYNC jack and the CV outputs. See the [open issues](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues).
+**Not supported yet:** the SYNC jack and the CV outputs. See the [open issues](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues).
 
 ## Safety
 - Start with the volume low, above all with headphones. Drone is continuous and Techno is loud.

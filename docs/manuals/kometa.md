@@ -91,6 +91,13 @@ In this firmware the moons are **LFOs**: slow waves that rise and fall. Pluto re
 
 ![Lights](../images/leds-kometa.svg)
 
+## Audio in
+Connect a phone, a synth or a drum machine to **AUDIO IN** with a stereo 3.5 mm cable. The sound goes through the **filter, the distortion and the crossed echoes**, and you can play along.
+
+- Turn **cutoff** up if you hear nothing: the filter also closes on outside sound. With a high resonance it rings, but it never sings by itself. The envelope of the first voice opens it when you play.
+- There is no input knob: **set the level on the other device**. Start low.
+- An empty jack is silent and changes nothing. More: **[Audio in](../audio-in.md)**.
+
 ## MIDI
 Kometa listens to all MIDI channels, on the **MIDI IN** jack and over USB. In your music software, choose **Teensy MIDI** as the output.
 
@@ -150,7 +157,7 @@ Play single high notes, into a delay that has lost its way.
 Nothing. The sound is always what the knobs show, except for knobs moved over MIDI.
 
 ## Not supported yet
-Audio input, SYNC and the CV outputs.
+The SYNC jack and the CV outputs.
 
 ## Troubleshooting
 | Problem | Try this |

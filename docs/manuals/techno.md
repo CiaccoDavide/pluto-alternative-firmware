@@ -75,6 +75,13 @@ Four drums and one bass line share a 16-step bar. Each kick pushes the bass and 
 | THRESHOLD | High while a bass note is held |
 | TOUCH | High while any pad is touched |
 
+## Audio in
+Connect a phone, a synth or a drum machine to **AUDIO IN** with a stereo 3.5 mm cable. The sound goes through the **reverb or the dub delay**, and you can play along.
+
+- Turn **INTENSITY** up. TIME chooses reverb (left) or delay (right). The kick pushes the echoes down, so they pump with the groove.
+- There is no input knob: **set the level on the other device**. Start low.
+- An empty jack is silent and changes nothing. More: **[Audio in](../audio-in.md)**.
+
 ## MIDI
 Works on the MIDI jacks and over USB, on all channels. More about the clock, cables and controllers: **[MIDI and clock](../midi.md)**.
 
