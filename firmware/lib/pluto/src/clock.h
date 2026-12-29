@@ -15,7 +15,7 @@ struct Grid {
 
 // Turns unevenly arriving pulses into a steady position. Ports: 0 the jack, 1 USB. The first one that sends leads.
 struct Follower {
-  static constexpr double LOST = 0.5, ECHO = 0.004; // seconds
+  static constexpr double LOST = 0.75, ECHO = 0.004; // seconds. Macs were seen to hold a clock back for 0.51 s: that is not the end of it
   static constexpr float FASTEST = 170;             // pulses per second, about 400 bpm
   double t = 0, pos = 0;  // pos: pulses since the start, smoothed
   float rate = 0;         // pulses per second
@@ -30,7 +30,7 @@ struct Follower {
   void tick(double dt) {
     t += dt;
     if (source < 0) return;
-    if (t - last[source] > LOST) { source = -1; pending = resume = false; return; }
+    if (t - last[source] > LOST) { source = -1; return; } // a Start that has just arrived still counts
     if (halted || !known) return;
     est = fmin(est + rate * dt, fmax(est, n + 1.75)); // the next pulse is late: wait for it
     pos = fmax(pos, est);

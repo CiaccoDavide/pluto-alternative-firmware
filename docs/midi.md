@@ -28,7 +28,7 @@ Send MIDI clock to Pluto and it follows by itself. **CLOCK** then chooses the sp
 
 - **Start** begins at step 1. **Stop** silences the sequences, and the echoes ring out. Moons that work as LFOs swing on.
 - A clock without Start also works.
-- **The clock disappears** without a Stop: after half a second Pluto continues with its own tempo.
+- **The clock disappears** without a Stop: after about a second Pluto continues with its own tempo.
 - **After Stop, Pluto waits.** Send Start or Continue, or turn CLOCK to play without the other gear.
 - Echoes keep to note values in Pluto+, Techno, Turing, Kometa and Prisma. Marea's loop keeps to whole beats.
 - A cable in a STEP input still decides when that sequence moves.

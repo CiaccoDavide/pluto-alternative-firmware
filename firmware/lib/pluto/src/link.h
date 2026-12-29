@@ -16,6 +16,8 @@ static midi::ClockOut clockOut;
 static uint32_t fromJack = 0, fromUsb = 0, notesOut = 0, clocksOut = 0, dropped = 0;
 
 // ---------------------------------------------------------------- sending
+// Never call usbMIDI.send_now(): with it, incoming clock was often held back for up to half a second (measured on
+// Pluto: 5 of 5 runs, and 0 of 5 without). The library sends by itself within about a millisecond.
 // Notes for the jack wait here, so that at most 6 bytes are ahead of a clock byte. Nothing ever waits for the cable.
 static uint8_t waiting[256], waitIn = 0, waitOut = 0;
 static void flushJack() { while (waitIn != waitOut && Serial8.availableForWrite() >= 34) Serial8.write(waiting[waitOut++]); }
@@ -32,7 +34,6 @@ static bool isEcho(const midi::Message &m) { // our own note, back through a cab
   uint8_t status = (velocity ? midi::ON : midi::OFF) | (channel - 1), room = waitOut - waitIn - 1;
   sentNotes[next++ & 31] = {status, (uint8_t)note, follow.t};
   if (velocity) usbMIDI.sendNoteOn(note, velocity, channel); else usbMIDI.sendNoteOff(note, 0, channel);
-  usbMIDI.send_now();
   notesOut++;
   if (room < (velocity ? 100 : 3)) { dropped++; return; } // keep room for the ends of notes
   waiting[waitIn++] = status;
@@ -44,7 +45,6 @@ static void sendSystem(int port, uint8_t type, int song = 0) {
   if (type == midi::START) follow.sentStart(port);
   if (port == USB) {
     if (type == midi::SONG) usbMIDI.sendSongPosition(song); else usbMIDI.sendRealTime(type);
-    usbMIDI.send_now();
   } else if (type != midi::SONG) { if (Serial8.availableForWrite() > 0) Serial8.write(type); }
   else if (waitIn == waitOut) { waiting[waitIn++] = type; waiting[waitIn++] = song & 127; waiting[waitIn++] = song >> 7; flushJack(); }
 }
