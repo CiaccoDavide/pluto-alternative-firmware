@@ -16,6 +16,7 @@ struct Grid {
 // Turns unevenly arriving pulses into a steady position. Ports: 0 the jack, 1 USB. The first one that sends leads.
 struct Follower {
   static constexpr double LOST = 0.5, ECHO = 0.004; // seconds
+  static constexpr float FASTEST = 170;             // pulses per second, about 400 bpm
   double t = 0, pos = 0;  // pos: pulses since the start, smoothed
   float rate = 0;         // pulses per second
   int source = -1;        // port that leads
@@ -38,6 +39,8 @@ struct Follower {
     double since = t - last[port];
     last[port] = t;
     if (source >= 0 && port != source) return;
+    double two = since + before; // the last two gaps
+    before = since;
     if (source < 0) {
       if (since > LOST || seen[port] == 12) seen[port] = foreign[port] = 0;
       seen[port]++;
@@ -57,22 +60,24 @@ struct Follower {
       return;
     }
     if (!known) { known = 1; first = t; if (!halted) n += 1; return; }
-    if (halted) { if (since > 0.002) rate += 0.1f * ((float)(1 / since) - rate); return; }
+    if (halted) { if (since > 1 / FASTEST) rate += 0.1f * ((float)(1 / since) - rate); return; }
     n += 1;
     if (known < 7) { // measure first
-      rate = known / fmax(t - first, 0.002 * known);
+      rate = fmin(known / fmax(t - first, 0.001), FASTEST);
       known++;
       est = n;
     } else {
       double err = n - est;
       wobble += 0.15 * (err - wobble);
-      if (fabs(err) > 4) { est = n; rate = 1 / fmax(since, 0.002); wobble = 0; }
+      if (fabs(err) > 4) { est = n; rate = fmin(2 / fmax(two, 0.001), FASTEST); wobble = 0; }
       else {
         bool jump = fabs(wobble) > 0.5; // not just uneven: another tempo
         est += (jump ? 0.35 : 0.1) * err;
-        rate += (jump ? 0.07 : 0.0053) * err * rate;
+        rate = fmin(rate + (jump ? 0.07 : 0.0053) * err * rate, FASTEST);
       }
     }
+    // Computers sometimes hold pulses back and then send them all at once. That is not a tempo: the next even gaps correct it.
+    if (rate * two > 3.2) { rate = 2 / two; est = n; wobble = 0; }
     pos = fmax(pos, est);
   }
   bool start(int port) { // false: our own, or not from the one that leads
@@ -91,7 +96,7 @@ struct Follower {
 
 private:
   double last[2] = {-9, -9}, sentAt[2] = {-9, -9}, startedAt[2] = {-9, -9};
-  double n = 0, est = 0, first = 0, wobble = 0;
+  double n = 0, est = 0, first = 0, wobble = 0, before = 0;
   int seen[2] = {}, foreign[2] = {}, known = 0, pendingPort = 0;
   bool pending = false, resume = false;
   bool mayLead(int port) const { return source < 0 || source == port; }
