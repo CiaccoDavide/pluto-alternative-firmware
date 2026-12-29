@@ -1,6 +1,6 @@
 # Pluto hardware reference (2023+ units, Teensy 4.1)
 
-Status: **M** = measured on the unit with `tools/probe`; **S** = read from the stock v1.5.5 binary, not yet tested; **L** = library default, assumed.
+Status: **M** = measured on the unit with `tools/probe` or `tools/jack-probe`; **S** = read from the stock v1.5.5 binary, not yet tested; **L** = library default, assumed.
 Raw measurements: `hardware-map.json`.
 
 | Function | Pins | Status |
@@ -15,11 +15,12 @@ Raw measurements: `hardware-map.json`.
 | LEDs under SEQ1 steps 1-4 (PWM capable) | 2, 3, 4, 5 | M |
 | Shift register data / clock / latch (24 bits) | 28 / 32 / 31 | M |
 | SYNC in / out | 22 / 14 | S |
-| TRS MIDI, Serial8 RX / TX | 34 / 35 | S |
+| TRS MIDI, Serial8 RX / TX. Two jacks; measured with a cable from OUT to IN: 12,578 bytes at full speed, no errors | 34 / 35 | M |
 | CV DAC, MCP4822-style commands, SPI MOSI 11, SCK 13, 14 MHz | CS 17 | S |
 | Audio out I2S: OUT 7, LRCLK 20, BCLK 21, MCLK 23 | | M |
 | Audio chip SGTL5000 on I2C (Wire): SDA 18, SCL 19. **Must be configured at every start**: it forgets its settings without power | | M |
-| Audio in I2S: IN 8 | | L |
+| Audio in I2S: IN 8, line input, left and right not swapped. With `lineInLevel(0)`: noise -86 dB with an empty jack, full scale about 3.1 V peak to peak, distortion below -75 dB. Empty jack and silent source look the same | | M |
+| Delay from audio out to audio in, through a cable: 7.8 ms | | M |
 | Battery voltage | 40 | S |
 
 ## Mux channels
