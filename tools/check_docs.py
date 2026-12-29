@@ -31,6 +31,9 @@ for fw, video in re.findall(r'(\w+): \["([\w-]{11})", "\d+:\d+"\]', (root / "web
     for p in [root / "README.md", root / f"docs/manuals/{fw}.md"]:
         if not re.search(rf'video-{fw}\.jpg[^\n]*{video}|{video}[^\n]*video-{fw}\.jpg', p.read_text()):
             bad.append(f"{p.relative_to(root)}: video of {fw} missing or different")
+# the video about MIDI and audio in is not about one firmware
+connected = re.search(r'CONNECTED = "([\w-]{11})"', (root / "web/build.mjs").read_text())[1]
+bad += [f"{p}: video about MIDI and audio in missing or different" for p in ["README.md", "CHANGELOG.md", "docs/midi.md", "docs/audio-in.md"] if connected not in (root / p).read_text()]
 # the pads that start each firmware: select.h decides, panel.json (website), README picture and manuals must agree
 import json
 panel = json.loads((root / "docs/images/panel.json").read_text())

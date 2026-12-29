@@ -7,6 +7,8 @@ Every firmware can work as an effect: sound at the **AUDIO IN** jack goes throug
 3. Raise the level on the other device. Pluto has no input knob. If the sound is rough, it is too loud.
 4. Turn up the effects of the firmware.
 
+[![Watch the video about MIDI, clock and audio in on YouTube](images/video-connected.jpg)](https://youtu.be/zSgypGReFiw)
+
 ## What each firmware does with it
 | Firmware | Outside sound goes through |
 |---|---|

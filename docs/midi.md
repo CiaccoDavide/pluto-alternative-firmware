@@ -4,6 +4,8 @@ Pluto uses the **MIDI IN** and **MIDI OUT** jacks and **USB** at the same time. 
 
 The jacks need a stereo 3.5 mm cable. Gear with round 5-pin MIDI plugs needs a "Type A" adapter.
 
+[![Watch the video about MIDI, clock and audio in on YouTube](images/video-connected.jpg)](https://youtu.be/zSgypGReFiw)
+
 ## What each firmware does
 | Firmware | Notes in | Notes out | Follows and sends a clock |
 |---|---|---|---|

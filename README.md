@@ -23,7 +23,11 @@ Start with the overview: how to choose a firmware, and what each of the ten does
 
 <a href="https://youtu.be/_g9L2O2a1T8"><img src="docs/images/video-overview.jpg" width="600" alt="Watch the overview of all ten firmwares on YouTube"></a>
 
-Then one video per firmware shows every feature, in chapters. Sound and picture come from the simulators, and the voice is synthetic. The pictures open YouTube.
+New in 1.1 and 1.2: follow a clock, play over MIDI, and send outside sound through the effects (9:10).
+
+<a href="https://youtu.be/zSgypGReFiw"><img src="docs/images/video-connected.jpg" width="600" alt="Watch the video about MIDI, clock and audio in on YouTube"></a>
+
+Then one video per firmware shows every feature, in chapters. Sound and picture come from the simulators, and the voice is synthetic. The pictures open YouTube. **[All videos in one playlist](https://www.youtube.com/playlist?list=PLGAglfFpVSAk)**.
 
 | | |
 |---|---|

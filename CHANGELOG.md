@@ -7,6 +7,8 @@ All ten firmwares and the website share one version number. Everything is still 
 - **Every firmware is now an effect too.** Sound at AUDIO IN goes through its delay, reverb, tape, filter, wavefolder, strings or chorus. See [Audio in](docs/audio-in.md).
 - The simulators can play a drum loop or your own audio file into AUDIO IN. The file stays on your computer.
 
+**[Watch what is new in 1.1 and 1.2](https://youtu.be/zSgypGReFiw)** (9:10): MIDI, clock and audio in.
+
 **Good to know**
 - With nothing connected, all ten sound the same as in 1.1.0.
 - There is no input knob: set the level on the other device.
