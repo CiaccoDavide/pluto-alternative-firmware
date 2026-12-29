@@ -70,6 +70,17 @@ Pluto recognises which moon is at the other end of each cable, and applies the e
 | THRESHOLD | On while CHARON is higher than STYX |
 | TOUCH | On while any pad is touched |
 
+## MIDI
+Works on the MIDI jacks and over USB, on all channels. More about the clock, cables and controllers: **[MIDI and clock](../midi.md)**.
+
+| Connect | What happens |
+|---|---|
+| A keyboard | The keys that you hold become the chords, and stay when you let go. Up to four notes go to both chords; the fifth to eighth go to chord B |
+| Pitch bend, CC 7, CC 11 | Bends everything, volume |
+| MIDI clock | The moons lock to the bar. With CLOCK at noon, one wave takes one bar |
+
+Turn a sequence knob to give that chord back to the knobs.
+
 ## Pads and lights
 ![Pads](../images/pads-drone.svg)
 
@@ -116,6 +127,7 @@ Which notes are on, about 3 seconds after your last tap. Everything else follows
 | A moon seems to do nothing | Turn CLOCK right to speed it up |
 | Changes come in steps | Turn WIDTH to noon |
 | Too muddy | Turn some low notes up, or turn INTENSITY down |
+| The moons move at a strange speed | A MIDI clock may be arriving: see [MIDI and clock](../midi.md) |
 
 ## Quick reference
 - **Tap:** note on or off · **Hold:** swell

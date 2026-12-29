@@ -37,13 +37,15 @@ Then one video per firmware shows every feature, in chapters. Sound and picture 
 
 One pad starts a firmware that plays by itself. Two pads start a synth that you play over MIDI.
 
+All ten follow a MIDI clock, over USB or the MIDI IN jack, and Pluto+, Techno and Turing can play your other gear: **[MIDI and clock](docs/midi.md)**.
+
 ### One pad: they play by themselves
 | | Firmware | What it is | Cables needed? | Pad |
 |---|---|---|---|---|
 | <img src="docs/images/panel-plus.svg" width="260" alt="Pluto+ panel"> | **[Pluto+](docs/manuals/plus.md)** | Pluto as you know it, with 16-step sequences, repeats, chance and memory | Yes, to run the sequences | 1 |
 | <img src="docs/images/panel-drone.svg" width="260" alt="Drone panel"> | **[Drone](docs/manuals/drone.md)** | Two four-note chords and a huge reverb. The moons are smooth LFOs | No | 2 |
 | <img src="docs/images/panel-techno.svg" width="260" alt="Techno panel"> | **[Techno](docs/manuals/techno.md)** | Drum machine and acid bass line with live mutes, rolls and fills | No | 3 |
-| <img src="docs/images/panel-turing.svg" width="260" alt="Turing panel"> | **[Turing](docs/manuals/turing.md)** | Two random melodies that change slowly, or lock into a loop. Sends USB MIDI | No | 4 |
+| <img src="docs/images/panel-turing.svg" width="260" alt="Turing panel"> | **[Turing](docs/manuals/turing.md)** | Two random melodies that change slowly, or lock into a loop | No | 4 |
 
 ### Two pads: synths that you play
 Play them from a keyboard or a computer, over MIDI. The moons and cables add movement, and the pads are performance effects. Five are inspired by real instruments: each manual says which. Orbita is a new idea.
@@ -132,15 +134,16 @@ Everything here is beta. The first four firmwares have been played by hand on on
 | Turing | ✅ | ✅ | ✅ |
 | Choosing a firmware with one pad | ✅ | ✅ | ✅ |
 | Saudade, Kometa, Marea, Prisma, Velluto, Orbita | ✅ | ✅ | not yet |
-| MIDI IN jack | ✅ | not yet | not yet |
+| MIDI notes and clock over USB | ✅ | ✅ | notes only, with Velluto and Saudade |
+| MIDI IN and MIDI OUT jacks | ✅ | only with a test firmware, cable from OUT to IN | not yet |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.
 - **Automatic checks** run on the device with the output muted: processor load, audio errors, knob noise and saving.
 - **Installing from the browser** worked on a real Pluto with Drone, in Chrome on a Mac. Saved patterns and original settings were unchanged.
-- **Only simulated so far:** the MIDI IN jack, choosing with two pads, Techno following an outside clock, and some of the example patches in the manuals.
+- **Only simulated so far:** Techno following an outside clock through a cable, and some of the example patches in the manuals.
 - **Installed a firmware before 28 December 2026, 11:25 UTC?** Install it again. Older files have no sound after Pluto has been switched off and unplugged, and Drone kept losing its cables.
 
-**Not supported yet:** audio in, MIDI out through the jack, the SYNC jack and the CV outputs. The first four firmwares ignore MIDI input. See the [open issues](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues).
+**Not supported yet:** audio in, the SYNC jack and the CV outputs. See the [open issues](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues).
 
 ## Safety
 - Start with the volume low, above all with headphones. Drone is continuous and Techno is loud.

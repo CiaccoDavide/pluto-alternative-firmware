@@ -30,7 +30,7 @@ const say = (title, text) => { $("info").replaceChildren(Object.assign(document.
 const send = (part) => node?.port.postMessage(part);
 const panel = new Panel($("panel"), { controls: data.controls, ...me }, fw, state, { change: send, info: say });
 
-const keys = synth ? new Keys($("keys"), { send: (midi) => send({ midi }), info: say }) : null;
+const keys = new Keys($("keys"), { send: (midi) => send({ midi }), info: say });
 
 async function start() {
   $("power").disabled = true;
@@ -47,7 +47,7 @@ async function start() {
     };
     node.onprocessorerror = () => { stop(); say("The simulator stopped.", "Reload the page and try again."); };
     node.connect(ctx.destination);
-    keys?.sync();
+    keys.sync();
     say("Pluto is on.", synth ? "Now play the keys: on the screen, or A to L on your computer. Keys 1 to 4 are the pads." : "Drag knobs up and down, drag cables between jacks, press keys 1 to 4 for the pads.");
   } catch (e) {
     modulePromise = null; node = null;
@@ -68,13 +68,13 @@ $("reset").onclick = () => { load(fresh()); say("Reset.", "Knobs, switches and c
 if ($("forget")) $("forget").onclick = () => { store.del(KEY); const was = !!node; if (was) stop(); say("Memory cleared.", "Everything that the simulated Pluto had saved is gone."); if (was) start(); };
 $("share").onclick = async () => { const url = `${location.href.split("#")[0]}#${encode(state)}`; history.replaceState(null, "", url); try { await navigator.clipboard.writeText(url); say("Link copied.", "It holds the knobs, switches and cables."); } catch { say("Link ready.", "Copy it from the address bar."); } };
 $("patches").append(...patches.map((p, n) => Object.assign(document.createElement("button"), { type: "button", textContent: `${n + 1}. ${p.name}`, onclick: () => { load(fresh(p)); say(`${n + 1}. ${p.name}`, synth ? `${p.pads.length ? `Tap ${p.pads.map((x) => `pad ${x[1]}`).join(", then ")}, and play the keys.` : "Now play the keys."} The manual explains what to try.` : p.pads.length ? `Now use ${p.pads.map((x) => `pad ${x[1]}`).join(", then ")}. The manual explains how.` : "The manual explains what to listen for."); } })));
-if (keys) {
+{
   $("lower").onclick = () => keys.octave(-1); $("higher").onclick = () => keys.octave(1);
   $("hold").onchange = (e) => keys.control(64, e.target.checked ? 127 : 0);
-  $("wheel").oninput = (e) => keys.control(1, +e.target.value); $("pressure").oninput = (e) => keys.control("pressure", +e.target.value);
+  if (synth) { $("wheel").oninput = (e) => keys.control(1, +e.target.value); $("pressure").oninput = (e) => keys.control("pressure", +e.target.value); }
   $("midi").hidden = !navigator.requestMIDIAccess;
   $("midi").onclick = async () => {
-    try { const names = await keys.connect(); say("MIDI.", names.length ? `Connected: ${names.join(", ")}. Switch Pluto on and play.` : "No MIDI keyboard found yet. Connect one now: it works at once."); } catch { say("MIDI.", "The browser did not allow access to MIDI keyboards."); }
+    try { const names = await keys.connect(); say("MIDI.", names.length ? `Connected: ${names.join(", ")}. Switch Pluto on and play.` : "No MIDI gear found yet. Connect it now: it works at once."); } catch { say("MIDI.", "The browser did not allow access to MIDI gear."); }
   };
 }
 flashDialog(fw, me.title, me.pads ? `pads ${me.pads.join(" and ")}` : `pad ${me.pad}`, () => node && stop());

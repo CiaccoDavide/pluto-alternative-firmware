@@ -115,3 +115,9 @@ test("Knob controllers and bend work in the first four", () => {
   for (const fw of ["plus", "drone", "techno", "turing"]) { const r = new Rig(fw); r.send(0xe0, 0, 0x60); r.run(0.1); assert.match(r.status(), /bend 1\.00/, fw); }
   const r = new Rig("techno"); r.send(0xb0, 102, 127); r.run(0.3); near(+r.status().match(/bpm ([\d.]+)/)[1], 180, 1); r.s.knob("CLOCK", 0.3); r.run(0.5); near(+r.status().match(/bpm ([\d.]+)/)[1], 96, 1, "the knob takes over");
 });
+
+test("the web page lets notes, controls and the clock through, and nothing else", async () => {
+  const { useful } = await import("../src/keys.js");
+  for (const s of [0x80, 0x90, 0xb0, 0xe0, 0xf2, 0xf8, 0xfa, 0xfb, 0xfc]) assert.ok(useful([s]), s.toString(16));
+  for (const s of [0x40, 0xf0, 0xf1, 0xf7, 0xfe, 0xff]) assert.ok(!useful([s]), s.toString(16));
+});

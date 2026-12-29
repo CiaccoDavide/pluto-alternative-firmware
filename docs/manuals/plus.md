@@ -66,6 +66,19 @@ Each sequence has up to 16 steps, in **4 pages of 4 steps**. The four knobs of a
 | THRESHOLD | High while Sequence 1 plays a step in the upper half of its knob |
 | TOUCH | High while any pad is touched |
 
+## MIDI
+Works on the MIDI jacks and over USB, on all channels. More about the clock, cables and controllers: **[MIDI and clock](../midi.md)**.
+
+| Connect | What happens |
+|---|---|
+| A keyboard | Plays every voice whose STEP input is empty. One key plays both, two keys play two notes. Harder is louder |
+| A keyboard, with SCALE **fully right** | The sequences play only the notes that you hold |
+| Pitch bend, sustain pedal, CC 7, CC 11 | Bend, hold, volume |
+| MIDI clock | The moons follow. With CLOCK at noon, CHARON sends one pulse per 16th note |
+| Other synths | Sequence 1 plays them on channel 1, Sequence 2 on channel 2 |
+
+A pad, a cable in STEP, or a turn of the step's knob gives the voice back to the panel.
+
 ## Pads and lights
 These work while **SEQ 1 STEP is patched**. The reset works at any time.
 
@@ -125,6 +138,7 @@ Notes, repeats, chance, lengths and reverse points, about 3 seconds after your l
 | Pads do not choose pages | Patch SEQ 1 STEP |
 | Pads react by themselves | Switch off and on without touching them |
 | Start again | Hold all four pads for 3 seconds. This clears both sequences |
+| It stopped, and pads and cables are fine | Your music software sent Stop. Turn CLOCK a little |
 
 ## Quick reference
 - **Tap:** reverse point · **Hold:** page · **Hold two:** second layer · **Hold four, 3 s:** reset

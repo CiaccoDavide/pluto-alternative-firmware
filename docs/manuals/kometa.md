@@ -103,6 +103,8 @@ Kometa listens to all MIDI channels, on the **MIDI IN** jack and over USB. In yo
 | CC 7, CC 11 | Volume, expression |
 | CC 64 | Sustain pedal |
 
+**MIDI clock:** the moons lock to it. With CLOCK at noon, one wave takes one bar. The echoes keep to note values. See [MIDI and clock](../midi.md).
+
 Every knob also has a controller number, the same as in the original firmware. A knob on the panel takes over again as soon as you turn it.
 
 | CC | Knob | CC | Knob |
@@ -148,7 +150,7 @@ Play single high notes, into a delay that has lost its way.
 Nothing. The sound is always what the knobs show, except for knobs moved over MIDI.
 
 ## Not supported yet
-Audio input, MIDI clock, SYNC and the CV outputs.
+Audio input, SYNC and the CV outputs.
 
 ## Troubleshooting
 | Problem | Try this |

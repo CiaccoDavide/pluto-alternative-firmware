@@ -75,6 +75,18 @@ Four drums and one bass line share a 16-step bar. Each kick pushes the bass and 
 | THRESHOLD | High while a bass note is held |
 | TOUCH | High while any pad is touched |
 
+## MIDI
+Works on the MIDI jacks and over USB, on all channels. More about the clock, cables and controllers: **[MIDI and clock](../midi.md)**.
+
+| Connect | What happens |
+|---|---|
+| A keyboard | Transposes the bass line. Middle C is the original pitch. It stays after you let go |
+| Pitch bend | Bends the bass |
+| MIDI clock | The groove follows, with swing. CLOCK chooses half, normal or double speed |
+| Other synths and drum machines | The bass plays on channel 1. The drums play on channel 10: kick 36, snare 38, hats 42, percussion 56 |
+
+A cable in SEQ 2 STEP is stronger than MIDI clock.
+
 ## Pads and lights
 Pad 1 is the kick, 2 the snare, 3 the hats, 4 the percussion.
 
@@ -119,8 +131,9 @@ The bass line, the previous one and the mutes, about 3 seconds after your last c
 | Nothing plays | Unplug SEQ 2 STEP. Turn the cyan knobs right. Check the volume wheel |
 | One drum is missing | Tap its pad: it may be muted |
 | The bass does not move | Unplug SEQ 1 STEP |
-| No swing | Swing needs Pluto's own clock: unplug SEQ 2 STEP |
+| No swing | Unplug SEQ 2 STEP: swing works with Pluto's own clock and with MIDI clock |
 | Drums or bass sound weak | Unplug the LEVEL jacks |
+| It stopped, and pads and cables are fine | Your music software sent Stop. Turn CLOCK a little |
 
 ## Quick reference
 - **Tap:** mute · **Hold:** roll · **1+2:** new bass line · **3+4:** previous bass line

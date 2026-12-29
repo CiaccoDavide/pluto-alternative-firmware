@@ -2,7 +2,7 @@
 const LOW = 48, COUNT = 37, CODES = ["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT", "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK", "KeyO", "KeyL"];
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], black = (n) => [1, 3, 6, 8, 10].includes(n % 12);
 export const noteName = (n) => `${NAMES[n % 12]}${Math.floor(n / 12) - 1}`;
-export const useful = ([s]) => s >= 0x80 && s < 0xf0; // notes and controls; no clock, no system messages
+export const useful = ([s]) => (s >= 0x80 && s < 0xf0) || [0xf2, 0xf8, 0xfa, 0xfb, 0xfc].includes(s); // notes, controls and the clock
 
 export class Keys {
   constructor(root, { send, info }) {
@@ -44,7 +44,7 @@ export class Keys {
   sync() { for (const n in this.cc) if (this.cc[n]) this.control(n === "pressure" ? n : +n, this.cc[n]); } // Pluto was switched on again
   receive(bytes) { // from a MIDI keyboard
     if (!useful(bytes)) return;
-    const [s, a = 0, b = 0] = bytes, kind = s & 0xf0, who = `midi ${s & 15} ${a}`;
+    const [s, a = 0, b = 0] = bytes, kind = s < 0xf0 ? s & 0xf0 : s, who = `midi ${s & 15} ${a}`;
     if (kind === 0x90 && b) { this.down.set(who, a); this.draw(); } else if (kind === 0x80 || kind === 0x90) { this.down.delete(who); this.draw(); }
     this.send([s, a, b]);
   }

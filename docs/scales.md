@@ -16,6 +16,6 @@ The three lights beside the knob show the position as a pattern, first light fir
 | 9 | A minor chord | C E A | ● ○ ○ |
 | 10 | D minor chord | D F A | ○ ● ○ |
 | 11 | E minor chord | E G B | ● ● ○ |
-| 12 | Chromatic: every note | C C♯ D D♯ E F F♯ G G♯ A A♯ B | ○ ○ ● |
+| 12 | Chromatic: every note. In Pluto+, held MIDI keys replace it: [see there](manuals/plus.md#midi) | C C♯ D D♯ E F F♯ G G♯ A A♯ B | ○ ○ ● |
 
 Positions 9 to 12 repeat earlier light patterns. Use the direction of the knob to tell them apart.

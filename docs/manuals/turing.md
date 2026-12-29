@@ -87,7 +87,15 @@ The magenta knobs belong to loop 1 and Voice 1, the cyan knobs to loop 2 and Voi
 | THRESHOLD | High while loop 1 is in the upper half of its range |
 | TOUCH | High while any pad is touched |
 
-**USB MIDI:** connect Pluto to a computer. Voice 1 sends notes on channel 1, Voice 2 on channel 2. In your music software, choose **Teensy MIDI** as the input.
+## MIDI
+Works on the MIDI jacks and over USB, on all channels. More about the clock, cables and controllers: **[MIDI and clock](../midi.md)**.
+
+| Connect | What happens |
+|---|---|
+| A keyboard | Transposes both melodies. Middle C is the original pitch. It stays after you let go |
+| Pitch bend | Bends both voices |
+| MIDI clock | Loop 1 follows. With CLOCK at noon it moves once per 16th note |
+| Other synths | Voice 1 plays them on channel 1, Voice 2 on channel 2 |
 
 ## Pads and lights
 ![Pads](../images/pads-turing.svg)
@@ -132,6 +140,7 @@ Four memories, the current loops and the lock, about 3 seconds after your last p
 | All notes are the same | Turn the range knob right |
 | Recall does nothing | That memory is empty: save to it first |
 | Loop 1 stops when patched | Clock SEQ 1 STEP from HYDRA, STEP INVERT or other gear. The other moons wait for loop 1 |
+| It stopped, and pads and cables are fine | Your music software sent Stop. Turn CLOCK a little |
 
 ## Quick reference
 - **Tap:** 1 lock · 2 write 1 · 3 write 0 · 4 change one bit

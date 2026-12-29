@@ -108,6 +108,8 @@ Orbita listens to all MIDI channels, on the **MIDI IN** jack and over USB. In yo
 | CC 7, CC 11 | Volume, expression |
 | CC 64 | Sustain pedal |
 
+**MIDI clock:** the moons lock to it. With CLOCK at noon, CHARON takes one bar for one orbit. See [MIDI and clock](../midi.md).
+
 Every knob also has a controller number, the same as in the original firmware. A knob on the panel takes over again as soon as you turn it.
 
 | CC | Knob | CC | Knob |
@@ -153,7 +155,7 @@ Play a slow melody around one note for a minute, then let go and listen: the clo
 Only how often you played each key. Orbita saves it at most every five minutes, because the memory chip wears out with use. So up to five minutes of learning can be lost when you switch off. Knobs are not saved: the sound is what they show, except for knobs moved over MIDI.
 
 ## Not supported yet
-Audio input, MIDI clock, SYNC and the CV outputs.
+Audio input, SYNC and the CV outputs.
 
 ## Troubleshooting
 | Problem | Try this |
