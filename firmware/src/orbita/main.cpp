@@ -9,7 +9,7 @@ static synth::Player player(&inst.keys);
 static Store<orbita::Habit> store(2048);
 static uint32_t savedAt = 0, wipedAt = 0;
 
-void renderAudio(float *left, float *right, int n) { inst.render(left, right, n); }
+void renderAudio(float *left, float *right, int n) { inst.outside = outside(); inst.render(left, right, n); }
 
 static void save() {
   memset(store.image, 0, sizeof store.image);

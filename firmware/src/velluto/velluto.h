@@ -73,6 +73,7 @@ struct Voice {
 
 struct Instrument {
   static constexpr int STEP = 32;
+  Outside outside, heard; // from AUDIO IN: for the whole call, and for the part at work
   Play play;
   midi::Keys keys;
   Memory *m;
@@ -101,7 +102,7 @@ struct Instrument {
   }
 
   void render(float *left, float *right, int n) {
-    for (int i = 0; i < n; i += STEP) part(left + i, right + i, n - i < STEP ? n - i : STEP);
+    for (int i = 0; i < n; i += STEP) { heard = outside.from(i); part(left + i, right + i, n - i < STEP ? n - i : STEP); }
   }
   static float rate(float seconds) { return 1 - expf(-1 / (SR * seconds)); }
 
@@ -211,6 +212,7 @@ struct Instrument {
         right[s] += x * toR;
       }
     }
+    if (heard) for (int i = 0; i < n; i++) { left[i] += 1.2f * heard.l[i]; right[i] += 1.2f * heard.r[i]; }
     finish(left, right, n);
   }
 

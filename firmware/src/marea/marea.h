@@ -120,6 +120,7 @@ struct Memory { static constexpr int LOOP = 88200; int16_t loop[2][LOOP]; int16_
 
 struct Instrument {
   static constexpr int STEP = 32;
+  Outside outside, heard; // from AUDIO IN: for the whole call, and for the part at work
   Play play;
   midi::Keys keys;
   Memory *m;
@@ -149,7 +150,7 @@ struct Instrument {
   }
 
   void render(float *left, float *right, int n) {
-    for (int i = 0; i < n; i += STEP) part(left + i, right + i, n - i < STEP ? n - i : STEP);
+    for (int i = 0; i < n; i += STEP) { heard = outside.from(i); part(left + i, right + i, n - i < STEP ? n - i : STEP); }
   }
 
   void part(float *left, float *right, int n) {
@@ -226,10 +227,12 @@ struct Instrument {
     for (int i = 0; i < n; i++) {
       sympathy += 0.001f * (sympathyTo - sympathy);
       amp += 0.002f * (swell - amp);
-      float in = soft((out[i] + wide[i]) * 0.5f) * into * sympathy, a = 0, b = 0;
+      float ol = heard ? heard.l[i] * 0.75f : 0, or_ = heard ? heard.r[i] * 0.75f : 0; // outside sound sets the strings ringing too
+      float in = soft((out[i] + wide[i]) * 0.5f + ol + or_) * into * sympathy, a = 0, b = 0;
       for (int k = 0; k < 6; k++) { float y = sister[k].tick(in); (k & 1 ? a : b) += y; }
       out[i] = (out[i] * 0.55f + (a + 0.35f * b) * 1.3f * sympathy) * amp;
       wide[i] = (wide[i] * 0.55f + (b + 0.35f * a) * 1.3f * sympathy) * amp;
+      if (heard) { out[i] += ol * amp; wide[i] += or_ * amp; }
     }
     wash(out, wide, left, right, n);
     room(left, right, n);

@@ -190,6 +190,36 @@ struct Tape {
   }
 };
 
+// Outside sound on a short piece of tape that runs at the speed of the machine: wow, flutter and STOP bend it like the voices.
+// The play head may fall back or catch up. When it comes too close to an end of the piece, it moves over to another place.
+struct Strip {
+  static constexpr int N = 4096, JUMP = 1800, FADE = 700; // 93 ms
+  int16_t d[2][N] = {};
+  int w = 0, fade = 0;
+  float back = 500, other = 500; // samples behind the recording head
+  float at(int c, float b) const {
+    int i = (int)b;
+    float f = b - i, a = d[c][(w - i) & (N - 1)], z = d[c][(w - i - 1) & (N - 1)];
+    return (a + (z - a) * f) * (1 / 24000.0f);
+  }
+  void clear() { memset(d, 0, sizeof d); back = 500; fade = 0; }
+  void add(const float *l, const float *r, float speed, float gain, float *L, float *R, int n) {
+    for (int i = 0; i < n; i++) {
+      w = (w + 1) & (N - 1);
+      d[0][w] = (int16_t)(clamp(l[i], -1.3f, 1.3f) * 24000);
+      d[1][w] = (int16_t)(clamp(r[i], -1.3f, 1.3f) * 24000);
+      back += 1 - speed;
+      other += 1 - speed;
+      if (!fade && (back > 2900 || back < 120)) { other = back; back += back > 2000 ? -JUMP : JUMP; fade = FADE; }
+      back = clamp(back, 2, N - 3);
+      other = clamp(other, 2, N - 3);
+      float x = fade ? (float)fade-- / FADE : 0, in = 1 - x * x * (3 - 2 * x);
+      L[i] += gain * (at(0, back) * in + (fade ? at(0, other) * (1 - in) : 0));
+      R[i] += gain * (at(1, back) * in + (fade ? at(1, other) * (1 - in) : 0));
+    }
+  }
+};
+
 // Voices and tape together. BLOCK samples at a time.
 struct Instrument {
   Bank bank;
@@ -200,6 +230,9 @@ struct Instrument {
   Tape tape;
   volatile float swell = 1; // LEVEL 1, MIDI volume and expression
   float swellNow = 1;
+  Outside outside; // from AUDIO IN
+  Strip strip;
+  bool wasHeard = false;
   explicit Instrument(Tape::Memory *m) : tape(m) {
     static const float PAN[5] = {-0.2f, 0.35f, -0.6f, 0.7f, 0};
     for (int i = 0; i < 5; i++) { voice[i].pan = PAN[i]; voice[i].rng.s += 7919 * i; }
@@ -211,6 +244,8 @@ struct Instrument {
       tape.move(knobs);
       for (int i = 0; i < midi::Keys::VOICES; i++) voice[i].render(bank, keys.voice[i], play, tape.speed, L, R);
       for (int i = 0; i < Voice::BLOCK; i++) { swellNow += 0.002f * (swell - swellNow); L[i] *= swellNow; R[i] *= swellNow; }
+      if (Outside o = outside.from(at)) { if (!wasHeard) strip.clear(); strip.add(o.l, o.r, tape.speed, 0.9f, L, R, Voice::BLOCK); }
+      wasHeard = (bool)outside;
       tape.render(L, R, knobs);
     }
   }

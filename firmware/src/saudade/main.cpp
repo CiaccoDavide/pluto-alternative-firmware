@@ -19,6 +19,7 @@ static Space space(&memory.space);
 static synth::Player player(&inst.keys);
 
 void renderAudio(float *left, float *right, int n) {
+  inst.outside = outside();
   inst.render(left, right, n);
   space.render(left, right, n);
 }

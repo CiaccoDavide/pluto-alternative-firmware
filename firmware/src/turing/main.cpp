@@ -12,8 +12,7 @@ void renderAudio(float *left, float *right, int n) {
   voice[0].render(left, n);
   voice[1].render(right, n);
   for (int i = 0; i < n; i++) left[i] = (left[i] + right[i]) * 0.5f;
-  fx.render(left, n);
-  memcpy(right, left, n * sizeof *left);
+  fx.render(left, right, n, outside());
 }
 
 struct TuringSave { // four memories, which are used, current registers, lock

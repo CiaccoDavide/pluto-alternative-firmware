@@ -228,7 +228,7 @@ struct Techno {
   }
   explicit Techno(float *mem) : space(mem) {}
 
-  void render(float *L, float *R, int n) {
+  void render(float *L, float *R, int n, Outside o = {}) { // the kick pushes the echoes of outside sound down too
     kit.prepare();
     groove.steer(n);
     space.beat = groove.interval;
@@ -266,9 +266,10 @@ struct Techno {
         kit.next(k, r);
         duck *= 0.99978f; // recovers in about 100 ms
         float open = 1 - 0.75f * duck, b = bass[i] * bassLevel * 0.55f * open;
-        space.next(r * 0.6f + b * 0.5f, open, l2, r2);
+        space.next(r * 0.6f + b * 0.5f + (o ? 0.5f * (o.l[s + i] + o.r[s + i]) : 0), open, l2, r2);
         L[s + i] = k * 0.75f + r * 0.55f + b + l2;
         R[s + i] = k * 0.75f + r * 0.55f + b + r2;
+        if (o) { L[s + i] += 0.9f * o.l[s + i]; R[s + i] += 0.9f * o.r[s + i]; }
       }
     }
   }

@@ -51,6 +51,7 @@ ${cards(Object.keys(data.firmwares))}
 ${cards(Object.keys(data.synths))}
 <h2>Which Pluto do I need?</h2><p>To play here: none. To install a firmware: a unit from <b>2023 or later</b>, with a Teensy 4.1 inside, and Chrome or Edge on a computer.</p>
 <h2>How close is the simulator?</h2><p>The sound, sequencing, cables, lights and memory are the real code. Pad feel and headphone sound depend on the hardware, so they can differ.</p>`;
+const THROUGH = { plus: "Outside sound goes through the delay and reverb.", drone: "Outside sound goes through the large space.", techno: "Outside sound goes through the dub delay and reverb.", turing: "Outside sound goes through the delay and reverb.", saudade: "Outside sound goes through the whole tape machine. The four pads work on it too.", kometa: "Outside sound goes through the filter, the distortion and the crossed echoes.", marea: "Outside sound sets the sympathetic strings ringing, and goes through the loop and the room.", prisma: "Outside sound goes through the wavefolder, the filter and the echoes.", velluto: "Outside sound goes through the ensemble, the rotating speaker and the room.", orbita: "Outside sound goes through the room." };
 const KEYS = { plus: "The keys play the voices that have no cable in STEP. With SCALE fully right, sequences use only the notes you hold.", drone: "The keys become the chords. Turn a sequence knob to go back to the knobs.", techno: "The keys transpose the bass.", turing: "The keys transpose both melodies." };
 const app = (f) => { const { title } = all[f], synth = f in data.synths; return `<h1>${title}</h1><p class="soft">${ABOUT[f][0]} <a href="${REPO}/blob/main/docs/manuals/${f}.md">Read the manual</a>${VIDEO[f] ? ` · ${watch(f, "Watch the video")}` : ""}</p>
 ${warning}
@@ -59,7 +60,9 @@ ${warning}
 <div class="scroll" id="panel"></div>
 <div id="keys" role="group" aria-label="Keyboard, three octaves. On a computer, play with the keys A to L"></div>
 <div class="row"><button id="lower" type="button">Octave down</button><button id="higher" type="button">Octave up</button><label><input id="hold" type="checkbox"> Hold notes</label>${synth ? `<label>Mod wheel <input id="wheel" type="range" min="0" max="127" value="0"></label><label>Aftertouch <input id="pressure" type="range" min="0" max="127" value="0"></label>` : ""}<button id="midi" type="button">Connect MIDI gear</button></div>
-${synth ? "" : `<p class="soft">${KEYS[f]}</p>\n`}<h2>Patches from the manual</h2><div class="row" id="patches"></div>
+${synth ? "" : `<p class="soft">${KEYS[f]}</p>\n`}<div class="row"><b>AUDIO IN</b><button id="audio-loop" type="button">Play a drum loop into it</button><button id="audio-choose" type="button">Play your own file</button><input id="audio-file" type="file" accept="audio/*" hidden><label>Level <input id="audio-level" type="range" min="0" max="100" value="60"></label><button id="audio-stop" type="button" disabled>Unplug</button></div>
+<p class="soft">${THROUGH[f]} Your file stays in this browser.</p>
+<h2>Patches from the manual</h2><div class="row" id="patches"></div>
 ${VIDEO[f] ? `<h2>Watch all features</h2><a class="video" href="https://youtu.be/${VIDEO[f][0]}"><img src="../video-${f}.jpg" alt="Watch the ${title} video on YouTube" width="960" height="540" loading="lazy"></a><p class="soft">${VIDEO[f][1]}, with chapters. Opens YouTube.</p>` : ""}
 <h2>How to use the panel</h2><ul><li><b>Knobs:</b> drag up or down, scroll, or use the arrow keys. Hold Shift for fine steps. Double-click for noon.</li><li><b>Cables:</b> drag from an output to an input, or click one and then the other. Click a connected input to unplug it.</li><li><b>Pads:</b> press them, or use keys 1 to 4. Hold several keys for combinations.</li><li><b>Keyboard:</b> play it with the mouse or your fingers; lower on a key is louder. On a computer, A to L are the white keys, W to O the black ones, Z and X change the octave.</li><li><b>MIDI gear:</b> connect it to your computer and press the button. Pluto also follows its clock. Not available in Safari.</li>${synth ? "" : "<li><b>Memory:</b> patterns are kept in this browser, about 3 seconds after a change.</li>"}</ul>
 <dialog id="flash" aria-labelledby="flash-title"><h2 id="flash-title">Install on Pluto</h2>
@@ -75,7 +78,7 @@ ${VIDEO[f] ? `<h2>Watch all features</h2><a class="video" href="https://youtu.be
 
 rmSync(at(D), { recursive: true, force: true });
 mkdirSync(at(D + "firmware"), { recursive: true });
-for (const f of ["app.js", "panel.js", "sim.js", "flash.js", "halfkay.js", "keys.js", "start.js", "style.css"]) cpSync(at(`web/src/${f}`), at(D + f));
+for (const f of ["app.js", "panel.js", "sim.js", "flash.js", "halfkay.js", "keys.js", "start.js", "audio-in.js", "style.css"]) cpSync(at(`web/src/${f}`), at(D + f));
 writeFileSync(at(D + "worklet.js"), read("web/src/sim.js").replace(/^export /gm, "") + read("web/src/worklet.js"));
 for (const f of ["banner.svg", "choose.svg", "panel.json", ...list.map((f) => `panel-${f}.svg`), "video-overview.jpg", ...Object.keys(VIDEO).map((f) => `video-${f}.jpg`)]) cpSync(at(`docs/images/${f}`), at(D + f));
 cpSync(at("NOTICES.txt"), at(D + "notices.txt"));

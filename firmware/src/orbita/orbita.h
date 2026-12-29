@@ -60,6 +60,7 @@ struct Planet { float note = 60, loud = 0, off = 0, mass = 1; bool live = false;
 
 struct Instrument {
   static constexpr int STEP = 64, HALF = 32;
+  Outside outside, heard; // from AUDIO IN: for the whole call, and for the part at work
   Play play;
   midi::Keys keys;
   Memory *m;
@@ -219,7 +220,7 @@ struct Instrument {
   }
 
   // ---- sound
-  void render(float *left, float *right, int n) { for (int i = 0; i < n; i += STEP) part(left + i, right + i, n - i < STEP ? n - i : STEP); }
+  void render(float *left, float *right, int n) { for (int i = 0; i < n; i += STEP) { heard = outside.from(i); part(left + i, right + i, n - i < STEP ? n - i : STEP); } }
   void part(float *left, float *right, int n) {
     memset(left, 0, n * sizeof(float));
     memset(right, 0, n * sizeof(float));
@@ -378,6 +379,7 @@ struct Instrument {
       wet += 0.001f * (k - wet);
       panNow += 0.002f * (pan - panNow);
       float in[2] = {left[i] * amp * 0.42f * fminf(1, 2 - 2 * panNow), right[i] * amp * 0.42f * fminf(1, 2 * panNow)}, y[2];
+      if (heard) { in[0] += 0.9f * heard.l[i]; in[1] += 0.9f * heard.r[i]; }
       room.tick(in[0], in[1], LENGTH, fb, 0.45f, y[0], y[1]);
       for (int c = 0; c < 2; c++) {
         float v = in[c] * (1 - 0.35f * wet) + y[c] * wet * 0.9f, o = v - dcIn[c] + 0.9985f * dcOut[c];

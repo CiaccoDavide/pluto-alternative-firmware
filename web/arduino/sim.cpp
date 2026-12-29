@@ -26,7 +26,8 @@ uint64_t timerPeriod = 0, timerDue = 0;
 bool inTimer = false, locked = false;
 
 AudioStream *source = nullptr;
-int16_t sound[2][AUDIO_BLOCK_SAMPLES];
+int16_t sound[2][AUDIO_BLOCK_SAMPLES], heard[2 * AUDIO_BLOCK_SAMPLES]; // what comes out, and what plays into AUDIO IN
+bool playing = false;
 audio_block_t pool[4];
 bool taken[4] = {};
 
@@ -146,6 +147,11 @@ audio_block_t *AudioStream::allocate() {
   for (int i = 0; i < 4; i++) if (!taken[i]) { taken[i] = true; return &pool[i]; }
   return nullptr;
 }
+audio_block_t *AudioStream::receiveReadOnly(unsigned int c) { // nothing at all: the firmware takes it as an empty jack
+  audio_block_t *b = playing ? allocate() : nullptr;
+  if (b) memcpy(b->data, heard + c * AUDIO_BLOCK_SAMPLES, sizeof b->data);
+  return b;
+}
 void AudioStream::transmit(audio_block_t *b, int c) { memcpy(sound[c], b->data, sizeof sound[c]); }
 void AudioStream::release(audio_block_t *b) { taken[b - pool] = false; }
 
@@ -177,6 +183,7 @@ API(sim_start) void sim_start(uint32_t seed) { // fill the EEPROM and set the co
   setup();
   lightFrom = lightAt = sim::cycles;
 }
+API(sim_audio_in) int16_t *sim_audio_in(int on) { playing = on; return heard; } // 128 left samples, then 128 right, for the next block
 static double blockEnd = 0;
 API(sim_block) int16_t *sim_block() { // 128 stereo samples: 128 left, then 128 right
   if (!blockEnd) blockEnd = (double)sim::cycles;

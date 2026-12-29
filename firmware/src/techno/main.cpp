@@ -7,7 +7,7 @@
 BIG_MEMORY(float[DubSpace::N], delayMem);
 static Techno techno(delayMem);
 
-void renderAudio(float *left, float *right, int n) { techno.render(left, right, n); }
+void renderAudio(float *left, float *right, int n) { techno.render(left, right, n, outside()); }
 
 struct TechnoSave { // mutes, current bass line, previous bass line
   static constexpr int LINE = 12, SIZE = frame::HEAD + 1 + 2 * LINE + 3 + frame::TAIL;

@@ -7,7 +7,7 @@ BIG_MEMORY(kometa::Memory, memory);
 static kometa::Instrument inst(&memory);
 static synth::Player player(&inst.keys);
 
-void renderAudio(float *left, float *right, int n) { inst.render(left, right, n); }
+void renderAudio(float *left, float *right, int n) { inst.outside = outside(); inst.render(left, right, n); }
 
 static synth::Latch latch[4];
 static synth::Rise nextNote, again, hydra;

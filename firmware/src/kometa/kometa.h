@@ -102,6 +102,7 @@ struct Memory { static constexpr int N = 32000; float line[2][N]; }; // 0.73 s e
 
 struct Instrument {
   static constexpr int STEP = 32; // samples between looks at the controls
+  Outside outside, heard; // from AUDIO IN: for the whole call, and for the part at work
   Play play;
   midi::Keys keys;
   Memory *m;
@@ -152,7 +153,7 @@ struct Instrument {
   }
 
   void render(float *left, float *right, int n) {
-    for (int i = 0; i < n; i += STEP) part(left + i, right + i, n - i < STEP ? n - i : STEP);
+    for (int i = 0; i < n; i += STEP) { heard = outside.from(i); part(left + i, right + i, n - i < STEP ? n - i : STEP); }
   }
 
   void part(float *left, float *right, int n) {
@@ -225,7 +226,24 @@ struct Instrument {
       left[i] = (a * 0.8f + b * 0.45f) * amp * calm;
       right[i] = (a * 0.45f + b * 0.8f) * amp * calm;
     }
+    if (heard) through(left, right, n, gGoal[0], fmaxf(dampGoal[0], 0.06f), in); // it may ring, but not sing by itself
     echo(left, right, n);
+  }
+
+  // Outside sound: the filter of the first voice, open or closed by its envelope, then distortion and echoes with everything else.
+  Filter outer[2];
+  float outerG = 0.1f, outerDamp = 1;
+  void through(float *left, float *right, int n, float g, float damp, float push) {
+    for (int i = 0; i < n; i++) {
+      outerG += 0.01f * (g - outerG);
+      outerDamp += 0.01f * (damp - outerDamp);
+      for (int c = 0; c < 2; c++) {
+        Filter &f = outer[c];
+        float x = (c ? heard.r : heard.l)[i] * push * 0.6f, y = 0;
+        for (int k = 0; k < 2; k++) { f.tick(x, outerG, outerDamp); y += 0.5f * (play.mode == BAND_PASS || (play.mode == ONE_EACH && c == 1) ? f.band : f.low); }
+        (c ? right : left)[i] += y * amp * calm * 1.1f;
+      }
+    }
   }
 
   // Two delays that feed each other. What comes out changes their length, and distortion ends the chain.

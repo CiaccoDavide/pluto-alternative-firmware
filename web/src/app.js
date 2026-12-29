@@ -3,6 +3,7 @@ import { KNOBS } from "./sim.js";
 import { flashDialog } from "./flash.js";
 import { Keys } from "./keys.js";
 import { NOTES, SWITCHES } from "./start.js";
+import { drumLoop, audioFile } from "./audio-in.js";
 
 const fw = document.body.dataset.fw, $ = (id) => document.getElementById(id), KEY = `pluto-${fw}`;
 const data = await (await fetch("../panel.json")).json(), me = data.firmwares[fw] ?? data.synths[fw], patches = me.patches, synth = fw in data.synths;
@@ -48,6 +49,7 @@ async function start() {
     node.onprocessorerror = () => { stop(); say("The simulator stopped.", "Reload the page and try again."); };
     node.connect(ctx.destination);
     keys.sync();
+    if (audio) send({ audio, audioLevel: +$("audio-level").value / 100 });
     say("Pluto is on.", synth ? "Now play the keys: on the screen, or A to L on your computer. Keys 1 to 4 are the pads." : "Drag knobs up and down, drag cables between jacks, press keys 1 to 4 for the pads.");
   } catch (e) {
     modulePromise = null; node = null;
@@ -77,5 +79,15 @@ $("patches").append(...patches.map((p, n) => Object.assign(document.createElemen
     try { const names = await keys.connect(); say("MIDI.", names.length ? `Connected: ${names.join(", ")}. Switch Pluto on and play.` : "No MIDI gear found yet. Connect it now: it works at once."); } catch { say("MIDI.", "The browser did not allow access to MIDI gear."); }
   };
 }
+let audio = null; // plays into AUDIO IN, also after switching off and on
+async function plug(title, get) {
+  try { audio = get ? await get() : null; send({ audio, audioLevel: +$("audio-level").value / 100 }); say("AUDIO IN.", audio ? `${title} plays into Pluto.${node ? "" : " Switch Pluto on to hear it."} Try INTENSITY and TIME.` : "Nothing is connected."); $("audio-stop").disabled = !audio; }
+  catch { say("AUDIO IN.", "This file could not be read. Try a WAV or MP3 file."); }
+}
+$("audio-loop").onclick = () => plug("A drum loop from our Techno", () => drumLoop("../techno.wasm"));
+$("audio-choose").onclick = () => $("audio-file").click();
+$("audio-file").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) plug(f.name, () => audioFile(f)); };
+$("audio-stop").onclick = () => plug();
+$("audio-level").oninput = (e) => send({ audioLevel: +e.target.value / 100 });
 flashDialog(fw, me.title, me.pads ? `pads ${me.pads.join(" and ")}` : `pad ${me.pad}`, () => node && stop());
 document.body.dataset.ready = "1";

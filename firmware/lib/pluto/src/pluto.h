@@ -173,10 +173,25 @@ static volatile bool ready = false; // audio interrupts start before setup()
 static uint32_t testUntil = 0;      // muted self-test
 static bool testing() { return millis() < testUntil; }
 
+static float audioIn[2][AUDIO_BLOCK_SAMPLES]; // AUDIO IN jack
+static InputGate inputGate;
+static bool hearing = false; // something plays into the jack
+static volatile float inPeak = 0;
+static Outside outside() { return hearing ? Outside{audioIn[0], audioIn[1]} : Outside{}; } // call it in renderAudio()
+
+static AudioInputI2S lineIn; // before the engine: the library runs them in this order
+static audio_block_t *inQueue[2];
 class Engine : public AudioStream {
 public:
-  Engine() : AudioStream(0, nullptr) {}
+  Engine() : AudioStream(2, inQueue) {}
   void update() override {
+    audio_block_t *in[2] = {receiveReadOnly(0), receiveReadOnly(1)};
+    if (ready) {
+      static const int16_t none[AUDIO_BLOCK_SAMPLES] = {};
+      hearing = inputGate.take(in[0] ? in[0]->data : none, in[1] ? in[1]->data : none, audioIn[0], audioIn[1], AUDIO_BLOCK_SAMPLES);
+      inPeak = fmaxf(inPeak, inputGate.peak);
+    }
+    for (auto b : in) if (b) release(b);
     if (!ready) return;
     static float ch[2][AUDIO_BLOCK_SAMPLES], g = 0;
     renderAudio(ch[0], ch[1], AUDIO_BLOCK_SAMPLES);
@@ -198,7 +213,7 @@ public:
 };
 static Engine engine;
 static AudioOutputI2S i2s;
-static AudioConnection leftOut(engine, 0, i2s, 0), rightOut(engine, 1, i2s, 1);
+static AudioConnection leftIn(lineIn, 0, engine, 0), rightIn(lineIn, 1, engine, 1), leftOut(engine, 0, i2s, 0), rightOut(engine, 1, i2s, 1);
 
 // Silent start, then fade in. The self-test always stays muted.
 // Building with -D MUTED keeps the output silent for good, for unattended checks (tools/check.sh).
@@ -277,6 +292,8 @@ struct Codec : AudioControlSGTL5000 {
     before = read(0x30);
     for (int i = 0; i < 3 && after != 0x40FF; i++)
       if (enable()) after = read(0x30);
+    inputSelect(AUDIO_INPUT_LINEIN);
+    lineInLevel(0); // the least sensitive: full scale at 3.1 V peak to peak, so a phone at full volume fits
 #ifndef MUTED
     volume(0.8f);
 #endif
@@ -285,7 +302,7 @@ struct Codec : AudioControlSGTL5000 {
 static Codec codec;
 
 static void beginAudio() { // last step of setup(), once everything the audio code uses is initialised
-  AudioMemory(12);
+  AudioMemory(20);
   codec.begin();
   ready = true;
 }
@@ -320,6 +337,8 @@ static void serialCommands(const char *name, void (*extra)()) {
   Serial.println("version " PLUTO_VERSION);
   Serial.printf("pads raw %lu %lu %lu %lu base %lu %lu %lu %lu\n", padRaw[0], padRaw[1], padRaw[2], padRaw[3], padBase[0],
                 padBase[1], padBase[2], padBase[3]);
+  Serial.printf("audio in %s peak %.4f\n", hearing ? "on" : "off", inPeak);
+  inPeak = 0;
   Serial.printf("cpu max %.1f%% loops/s %lu peak %.3f bad %lu uptime %lu s\n", AudioProcessorUsageMax(),
                 (uint32_t)(loops * 1000ull / max(1ul, now - since)), peak, badSamples, now / 1000);
   Serial.printf("audio chip %04x at start, %04x now\n", codec.before, codec.after);

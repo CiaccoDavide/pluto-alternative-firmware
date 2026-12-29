@@ -130,6 +130,7 @@ struct Voice {
 
 struct Instrument {
   static constexpr int STEP = 32, SIZE = 32768;
+  Outside outside, heard; // from AUDIO IN: for the whole call, and for the part at work
   Play play;
   midi::Keys keys;
   Memory *m;
@@ -142,7 +143,7 @@ struct Instrument {
   explicit Instrument(Memory *mem) : m(mem) {} // call build() before the first note
 
   void render(float *left, float *right, int n) {
-    for (int i = 0; i < n; i += STEP) part(left + i, right + i, n - i < STEP ? n - i : STEP);
+    for (int i = 0; i < n; i += STEP) { heard = outside.from(i); part(left + i, right + i, n - i < STEP ? n - i : STEP); }
   }
 
   static int levelFor(float hz) { // the highest harmonic stays below 24 kHz: what folds back is above 20 kHz
@@ -245,7 +246,26 @@ struct Instrument {
         }
       }
     }
+    if (heard) through(left, right, n, clamp(play.cutoff + 0.3f * play.pressure + 0.35f * rise, 0, 1), damp, foldTo, type);
     finish(left, right, n);
+  }
+
+  // Outside sound: folded, filtered, then into the echoes with everything else.
+  Fold outerFold[2];
+  Svf outerFilter[2];
+  float outerCut = 0.1f, outerDamp = 1, outerFolded = 0;
+  void through(float *left, float *right, int n, float c, float damp, float fold, int type) {
+    float g = tanf(3.14159265f * clamp(28 * powf(640, c), 20, 17000) / SR);
+    for (int s = 0; s < n; s++) {
+      outerCut += 0.01f * (g - outerCut);
+      outerDamp += 0.01f * (damp - outerDamp);
+      outerFolded += 0.002f * (fold - outerFolded);
+      float drive = 1 + 9 * outerFolded * outerFolded + 3 * outerFolded, dry = 1 - fminf(1, outerFolded * 4);
+      for (int k = 0; k < 2; k++) {
+        float x = (k ? heard.r : heard.l)[s] * 0.85f, y = outerFold[k](x * drive * 1.6f) * 0.3f;
+        (k ? right : left)[s] += outerFilter[k].tick(y + (x - y) * dry, outerCut, outerDamp, type);
+      }
+    }
   }
 
   // Pad 3 chops with the moon; then echoes that cross over and blur into a wash.

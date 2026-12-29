@@ -14,7 +14,9 @@ class PlutoProcessor extends AudioWorkletProcessor {
     this.calls = this.busy = 0;
     this.port.onmessage = ({ data }) => (data === "stop" ? (this.stopped = true) : this.apply(data));
   }
-  apply({ knobs, switches, cables, pads, clock, midi }) {
+  apply({ knobs, switches, cables, pads, clock, midi, audio, audioLevel }) {
+    if (audio !== undefined) { this.audio = audio; this.audioAt = 0; if (!audio) this.sim.audioIn(null); } // what plays into AUDIO IN, round and round
+    if (audioLevel !== undefined) this.audioLevel = audioLevel;
     if (midi) this.sim.midi(...midi);
     for (const k in knobs) this.sim.knob(k, knobs[k]);
     switches?.forEach((v, i) => this.sim.switch(i, v));
@@ -23,12 +25,21 @@ class PlutoProcessor extends AudioWorkletProcessor {
     if (clock !== undefined) this.hz = clock;
     this.sim.outside = new Map((this.wires ?? []).filter(([o]) => o === "EXT").map(([, i]) => [i, this.hz ?? 0]));
   }
+  feed() {
+    const { l, r } = this.audio, x = this.heard ??= new Int16Array(2 * BLOCK), g = 32767 * (this.audioLevel ?? 0.6);
+    for (let i = 0; i < BLOCK; i++) {
+      x[i] = Math.max(-1, Math.min(1, l[this.audioAt])) * g; x[BLOCK + i] = Math.max(-1, Math.min(1, r[this.audioAt])) * g;
+      if (++this.audioAt >= l.length) this.audioAt = 0;
+    }
+    this.sim.audioIn(x);
+  }
   process(_, [out]) {
     if (this.stopped) return false;
     const t = Date.now(), [l, r = l] = out;
     for (let i = 0; i < l.length; i++) {
       while (this.at >= BLOCK) {
         this.prev = [this.block[BLOCK - 1], this.block[2 * BLOCK - 1]];
+        if (this.audio) this.feed();
         this.block = this.sim.block().slice();
         this.at -= BLOCK;
       }

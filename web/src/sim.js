@@ -50,6 +50,10 @@ export class Sim {
     this.samples += BLOCK;
     return new Int16Array(this.x.memory.buffer, this.x.sim_block(), 2 * BLOCK);
   }
+  audioIn(samples) { // for the next blocks: 256 numbers, 128 left and then 128 right, or null for an empty jack
+    const p = this.x.sim_audio_in(samples ? 1 : 0);
+    if (samples) new Int16Array(this.x.memory.buffer, p, 2 * BLOCK).set(samples);
+  }
   lights() { return new Float32Array(this.x.memory.buffer, this.x.sim_lights(), 28); }
   key(c) { this.x.sim_key(c.charCodeAt(0)); }
   midi(status, a = 0, b = 0) { this.x.sim_midi(status, a, b); } // as from a computer

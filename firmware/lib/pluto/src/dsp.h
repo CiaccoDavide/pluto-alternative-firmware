@@ -31,6 +31,33 @@ inline float blep(float t, float dt) { // rounds off the jump of a saw or pulse,
   return 0;
 }
 
+// Sound from the AUDIO IN jack, for one call of render(). Empty: nothing is connected or it is silent, and then nothing changes.
+struct Outside {
+  const float *l = nullptr, *r = nullptr;
+  explicit operator bool() const { return l != nullptr; }
+  Outside from(int i) const { return l ? Outside{l + i, r + i} : Outside{}; }
+};
+// Decides whether something plays into the jack. An empty jack has a noise of about 0.00005, with peaks of 0.0002.
+struct InputGate {
+  static constexpr float OPEN = 0.0015f, STAY = 0.0007f, HOLD = 1.5f; // peaks, seconds
+  float gain = 0, dc[2] = {}, peak = 0;
+  int hold = 0;
+  bool take(const int16_t *l, const int16_t *r, float *L, float *R, int n) { // false: treat it as silence
+    peak = 0;
+    for (int i = 0; i < n; i++) {
+      float x[2] = {l[i] * (1 / 32768.0f), r[i] * (1 / 32768.0f)};
+      for (int c = 0; c < 2; c++) { dc[c] += 0.0005f * (x[c] - dc[c]); x[c] -= dc[c]; peak = fmaxf(peak, fabsf(x[c])); }
+      L[i] = x[0];
+      R[i] = x[1];
+    }
+    if (peak > (hold > 0 ? STAY : OPEN)) hold = (int)(HOLD * SR); else hold = hold > n ? hold - n : 0;
+    if (!hold && gain < 0.001f) { gain = 0; return false; }
+    float goal = hold ? 1 : 0, speed = hold ? 0.02f : 0.0004f;
+    for (int i = 0; i < n; i++) { gain += speed * (goal - gain); L[i] *= gain; R[i] *= gain; }
+    return true;
+  }
+};
+
 enum VoiceMode { CLASSIC, FM, PLUCK };
 
 struct Voice {
@@ -116,6 +143,13 @@ struct Effects {
   int ci[4] = {}, ai[2] = {};
   explicit Effects(float *mem) : d(mem) {}
 
+  // The voices are in `left`. Outside sound joins them; what differs between its two sides stays outside the effects.
+  void render(float *left, float *right, int n, Outside o) {
+    if (o) for (int i = 0; i < n; i++) left[i] += 0.5f * (o.l[i] + o.r[i]);
+    render(left, n);
+    memcpy(right, left, n * sizeof *left);
+    if (o) for (int i = 0; i < n; i++) { float side = 0.5f * (o.l[i] - o.r[i]); left[i] += side; right[i] -= side; }
+  }
   void render(float *io, int n) {
     static const int CL[4] = {1116, 1277, 1422, 1617}, AL[2] = {556, 341};
     float t = clamp(time, 0, 1), in = clamp(intensity, 0, 1);

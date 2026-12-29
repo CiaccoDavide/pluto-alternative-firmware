@@ -13,6 +13,7 @@ void renderAudio(float *left, float *right, int n) {
   memset(left, 0, n * sizeof *left);
   memset(right, 0, n * sizeof *right);
   for (auto &c : chord) c.render(left, right, n);
+  if (Outside o = outside()) for (int i = 0; i < n; i++) { left[i] += 0.9f * o.l[i]; right[i] += 0.9f * o.r[i]; }
   space.render(left, right, n);
 }
 

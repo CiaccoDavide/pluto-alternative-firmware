@@ -10,11 +10,16 @@ protected:
   audio_block_t *allocate();
   void transmit(audio_block_t *b, int channel);
   void release(audio_block_t *b);
+  audio_block_t *receiveReadOnly(unsigned int channel); // what plays into the simulated AUDIO IN
 };
+struct AudioInputI2S {};
 struct AudioOutputI2S {};
+enum { AUDIO_INPUT_LINEIN = 0 };
 struct AudioControlSGTL5000 {
   bool enable() { delay(405); return true; }
   bool volume(float) { return true; }
+  bool inputSelect(int) { return true; }
+  bool lineInLevel(int) { return true; }
 protected:
   unsigned int read(unsigned int) { return 0x40FF; }
 };
