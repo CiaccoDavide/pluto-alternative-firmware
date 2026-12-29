@@ -70,7 +70,7 @@ ${warning}
 <div><h2>What you can connect</h2><ul><li><b>A clock:</b> all ten follow the tempo of your drum machine or computer.</li><li><b>A keyboard:</b> play Pluto+ and Drone too, or transpose Techno and Turing.</li><li><b>Another synth:</b> Pluto+, Techno and Turing send their notes and clock.</li><li><b>Any sound:</b> a phone or a drum machine, through the effects of every firmware.</li></ul><p><a href="${REPO}/blob/main/docs/midi.md">MIDI and clock</a> · <a href="${REPO}/blob/main/docs/audio-in.md">Audio in</a></p><p><a href="${PLAYLIST}">All videos in one playlist</a></p></div></div>
 <h2 id="play">One pad: they play by themselves</h2><p>Sequencers and drones, for knobs, pads and patch cables. No keyboard needed.</p>
 ${cards(Object.keys(data.firmwares))}
-<h2>Two pads: synths that you play</h2><p>Play them over MIDI, from a keyboard or a computer. Here you can use the keys on the screen, your computer's keys, or a MIDI keyboard. New: tested by simulation and automatically on one Pluto, not yet played by hand.</p>
+<h2>Two pads: synths that you play</h2><p>Play them over MIDI, from a keyboard or a computer. Here you can use the keys on the screen, your computer's keys, or a MIDI keyboard. New: tested by simulation and automatically on one Pluto, only partly tried by hand.</p>
 ${cards(Object.keys(data.synths))}
 <h2>How close is the simulator?</h2><p>The sound, sequencing, cables, lights and memory are the real code. Pad feel and headphone sound depend on the hardware, so they can differ.</p>
 ${dialog()}`;

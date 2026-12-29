@@ -127,7 +127,7 @@ Your original settings stay in place: these firmwares never write to the memory 
 
 ## Status
 
-Everything here is beta. What is new in each version: **[Changelog](CHANGELOG.md)**. The first four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). **The six synths are new and have not been played by hand yet.**
+Everything here is beta. What is new in each version: **[Changelog](CHANGELOG.md)**. The first four firmwares have been played by hand on one real Pluto, with the [checklist in issue 8](https://github.com/CiaccoDavide/pluto-alternative-firmware/issues/8). **The six synths are new and only partly tried by hand:** the table shows what has been heard so far.
 
 | | Simulated tests | Automatic check on a real Pluto | Played by hand |
 |---|---|---|---|
@@ -137,14 +137,14 @@ Everything here is beta. What is new in each version: **[Changelog](CHANGELOG.md
 | Techno | ✅ | ✅ | ✅ |
 | Turing | ✅ | ✅ | ✅ |
 | Choosing a firmware with one pad | ✅ | ✅ | ✅ |
-| Saudade, Kometa, Marea, Prisma, Velluto, Orbita | ✅ | ✅ | not yet |
+| Saudade, Kometa, Marea, Prisma, Velluto, Orbita | ✅ | ✅ | partly: see the next two rows |
 | MIDI notes and clock over USB | ✅ | ✅ | Pluto+, Techno and Turing with notes and clock; Velluto and Saudade with notes |
-| Audio in, through the effects | ✅ | input level, noise and processor load | Saudade, with sound from a computer |
+| Audio in, through the effects | ✅ | input level, noise and processor load | Saudade, Kometa and Marea, with outside sound |
 | MIDI IN and MIDI OUT jacks | ✅ | only with a test firmware, cable from OUT to IN | not yet |
 
 - **Simulated tests** run the real sound and sequencer code on a computer.
 - **Automatic checks** run on the device with the output muted: processor load, audio errors, knob noise and saving.
-- **Installing from the browser** worked on a real Pluto with Drone, in Chrome on a Mac. Saved patterns and original settings were unchanged.
+- **Installing from the browser** worked on a real Pluto, from the homepage with all ten firmwares, and earlier with Drone alone in Chrome on a Mac. After the Drone install, saved patterns and original settings were unchanged.
 - **Only simulated so far:** Techno following an outside clock through a cable, and some of the example patches in the manuals.
 - **Installed a firmware before 28 December 2026, 11:25 UTC?** Install it again. Older files have no sound after Pluto has been switched off and unplugged, and Drone kept losing its cables.
 
