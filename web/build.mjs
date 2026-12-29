@@ -27,29 +27,30 @@ const watch = (f, text) => (VIDEO[f] ? `<a href="https://youtu.be/${VIDEO[f][0]}
 const warning = `<aside class="warning" aria-label="Warning"><p><b>Custom firmware: use it at your own risk.</b> This is a personal hobby project. It is not made, tested or supported by Modern Sounds. It comes with no warranty, and as far as the law allows, the author accepts no responsibility for any damage, data loss or other problem caused by installing or using it.</p>
 <p><b>Why it should not brick your Pluto:</b> the program that installs firmware (the bootloader) is in a <a href="https://www.pjrc.com/store/teensy41.html">separate chip on the Teensy 4.1</a>, which a firmware cannot overwrite. If an install fails or a firmware does not start, press the program button briefly and install again, or go back to the original firmware. This makes a permanent failure unlikely, not impossible.</p>
 <p>Only for units from <b>2023 or later</b>. Press the program button briefly, <b>never hold it</b>: about 15 seconds erases the whole memory. Start with the volume low.</p></aside>`;
-const csp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
+const csp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'";
 const page = (up, title, text, colour, body, fw) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer">
-<title>${title}</title><meta name="description" content="${text}"><link rel="icon" href="${up}icon.svg"><link rel="stylesheet" href="${up}style.css">${fw ? `<script type="module" src="${up}app.js"></script>` : ""}</head>
+<title>${title}</title><meta name="description" content="${text}"><link rel="icon" href="${up}icon.svg"><link rel="stylesheet" href="${up}style.css">${fw ? `<script type="module" src="${up}app.js"></script>` : ""}<script type="module" src="${up}video.js"></script></head>
 <body style="--accent:${colour}"${fw ? ` data-fw="${fw}"` : ""}>
 <header><strong><a href="${up}">Pluto firmwares</a></strong><nav aria-label="Firmwares">${list.map((f) => `<a href="${up}${f}/"${f === fw ? ' aria-current="page"' : ""}>${all[f].title}</a>`).join("")}<a href="${REPO}">Source code</a></nav></header>
 <main>${body}</main>
-<footer>Unofficial. Not affiliated with, or supported by, Modern Sounds. No cookies, no tracking. <a href="${REPO}/blob/main/CHANGELOG.md">Version ${version}</a>. <a href="${REPO}/blob/main/LICENSE">MIT licence</a> · <a href="${up}notices.txt">Third-party notices</a></footer></body></html>
+<footer>Unofficial. Not affiliated with, or supported by, Modern Sounds. No cookies, no tracking; the videos load from YouTube only when you press play. <a href="${REPO}/blob/main/CHANGELOG.md">Version ${version}</a>. <a href="${REPO}/blob/main/LICENSE">MIT licence</a> · <a href="${up}notices.txt">Third-party notices</a></footer></body></html>
 `;
-const cards = (some) => `<div class="cards">${some.map((f) => `<section class="card" style="--accent:${all[f].colour}"><h2>${all[f].title}</h2><img src="panel-${f}.svg" alt=""><p>${ABOUT[f][0]}</p><div class="row"><a class="button main" href="${f}/">Play ${all[f].title}</a><a href="${REPO}/blob/main/docs/manuals/${f}.md">Manual</a>${watch(f, "Video")}</div></section>`).join("")}</div>`;
+const cards = (some) => `<div class="cards ${some.length % 3 ? "four" : "three"}">${some.map((f) => `<section class="card" style="--accent:${all[f].colour}"><h2>${all[f].title}</h2><img src="panel-${f}.svg" alt=""><p>${ABOUT[f][0]}</p><div class="row"><a class="button main" href="${f}/">Play ${all[f].title}</a><span class="links"><a href="${REPO}/blob/main/docs/manuals/${f}.md">Manual</a>${watch(f, "Video")}</span></div></section>`).join("")}</div>`;
+const player = (id, img, title, length) => `<a class="video" href="https://youtu.be/${id}" data-title="${title}"><img src="${img}" alt="${title}" width="960" height="540" loading="lazy"><span class="play" aria-hidden="true"></span></a><p class="soft">${length}, with chapters. Plays here, from YouTube. <a href="https://youtu.be/${id}">Open on YouTube</a></p>`;
 const home = `<img class="banner" src="banner.svg" alt="Alternative firmwares for Pluto" width="1200" height="410">
 <h1>Play them here, then put one on your Pluto</h1>
 <p>Each simulator runs the same firmware code as the synthesizer, in your browser. Turn knobs, patch cables, press pads, play the keys.</p>
 <p><b>One install contains all ten.</b> Hold one or two pads while switching Pluto on to choose. Without a pad, the last one used starts.</p>
-<img class="choose" src="choose.svg" alt="${list.map((f) => `${hold(f)}: ${all[f].title}`).join(", ")}" width="900" height="708">
+<div class="start"><div><h2>Choose with the pads</h2><img class="choose" src="choose.svg" alt="${list.map((f) => `${hold(f)}: ${all[f].title}`).join(", ")}" width="900" height="708"></div>
+<div><h2>Watch the overview</h2>${player(OVERVIEW, "video-overview.jpg", "Watch the overview of all ten firmwares", "6:54")}
+<h2>Which Pluto do I need?</h2><p>To play here: none. To install a firmware: a unit from <b>2023 or later</b>, with a Teensy 4.1 inside, and Chrome or Edge on a computer.</p></div></div>
 ${warning}
-<h2>Watch the overview</h2><a class="video" href="https://youtu.be/${OVERVIEW}"><img src="video-overview.jpg" alt="Watch the overview of all ten firmwares on YouTube" width="960" height="540" loading="lazy"></a><p class="soft">6:54, with chapters. Opens YouTube.</p>
 <h2>One pad: they play by themselves</h2><p>Sequencers and drones, for knobs, pads and patch cables. No keyboard needed.</p>
 ${cards(Object.keys(data.firmwares))}
 <h2>Two pads: synths that you play</h2><p>Play them over MIDI, from a keyboard or a computer. Here you can use the keys on the screen, your computer's keys, or a MIDI keyboard. New: tested by simulation and automatically on one Pluto, not yet played by hand.</p>
 ${cards(Object.keys(data.synths))}
-<h2>Which Pluto do I need?</h2><p>To play here: none. To install a firmware: a unit from <b>2023 or later</b>, with a Teensy 4.1 inside, and Chrome or Edge on a computer.</p>
 <h2>How close is the simulator?</h2><p>The sound, sequencing, cables, lights and memory are the real code. Pad feel and headphone sound depend on the hardware, so they can differ.</p>`;
 const THROUGH = { plus: "Outside sound goes through the delay and reverb.", drone: "Outside sound goes through the large space.", techno: "Outside sound goes through the dub delay and reverb.", turing: "Outside sound goes through the delay and reverb.", saudade: "Outside sound goes through the whole tape machine. The four pads work on it too.", kometa: "Outside sound goes through the filter, the distortion and the crossed echoes.", marea: "Outside sound sets the sympathetic strings ringing, and goes through the loop and the room.", prisma: "Outside sound goes through the wavefolder, the filter and the echoes.", velluto: "Outside sound goes through the ensemble and the room.", orbita: "Outside sound goes through the room." };
 const KEYS = { plus: "The keys play the voices that have no cable in STEP. With SCALE fully right, sequences use only the notes you hold.", drone: "The keys become the chords. Turn a sequence knob to go back to the knobs.", techno: "The keys transpose the bass.", turing: "The keys transpose both melodies." };
@@ -63,7 +64,7 @@ ${warning}
 ${synth ? "" : `<p class="soft">${KEYS[f]}</p>\n`}<div class="row"><b>AUDIO IN</b><button id="audio-loop" type="button">Play a drum loop into it</button><button id="audio-choose" type="button">Play your own file</button><input id="audio-file" type="file" accept="audio/*" hidden><label>Level <input id="audio-level" type="range" min="0" max="100" value="60"></label><button id="audio-stop" type="button" disabled>Unplug</button></div>
 <p class="soft">${THROUGH[f]} Your file stays in this browser.</p>
 <h2>Patches from the manual</h2><div class="row" id="patches"></div>
-${VIDEO[f] ? `<h2>Watch all features</h2><a class="video" href="https://youtu.be/${VIDEO[f][0]}"><img src="../video-${f}.jpg" alt="Watch the ${title} video on YouTube" width="960" height="540" loading="lazy"></a><p class="soft">${VIDEO[f][1]}, with chapters. Opens YouTube.</p>` : ""}
+${VIDEO[f] ? `<h2>Watch all features</h2>${player(VIDEO[f][0], `../video-${f}.jpg`, `Watch the ${title} video`, VIDEO[f][1])}` : ""}
 <h2>How to use the panel</h2><ul><li><b>Knobs:</b> drag up or down, scroll, or use the arrow keys. Hold Shift for fine steps. Double-click for noon.</li><li><b>Cables:</b> drag from an output to an input, or click one and then the other. Click a connected input to unplug it.</li><li><b>Pads:</b> press them, or use keys 1 to 4. Hold several keys for combinations.</li><li><b>Keyboard:</b> play it with the mouse or your fingers; lower on a key is louder. On a computer, A to L are the white keys, W to O the black ones, Z and X change the octave.</li><li><b>MIDI gear:</b> connect it to your computer and press the button. Pluto also follows its clock. Not available in Safari.</li>${synth ? "" : "<li><b>Memory:</b> patterns are kept in this browser, about 3 seconds after a change.</li>"}</ul>
 <dialog id="flash" aria-labelledby="flash-title"><h2 id="flash-title">Install on Pluto</h2>
 <p class="note"><b>Custom firmware, at your own risk.</b> A personal hobby project, not supported by Modern Sounds, without warranty or responsibility for damage. It is a beta: tested by simulation and on one Pluto${synth ? `. ${title} has not been played by hand yet` : ", and played by hand"}. If an install fails, press the program button briefly and try again: the installer in Pluto is in a separate chip, which a firmware cannot overwrite.</p>
@@ -78,7 +79,7 @@ ${VIDEO[f] ? `<h2>Watch all features</h2><a class="video" href="https://youtu.be
 
 rmSync(at(D), { recursive: true, force: true });
 mkdirSync(at(D + "firmware"), { recursive: true });
-for (const f of ["app.js", "panel.js", "sim.js", "flash.js", "halfkay.js", "keys.js", "start.js", "audio-in.js", "style.css"]) cpSync(at(`web/src/${f}`), at(D + f));
+for (const f of ["app.js", "panel.js", "sim.js", "flash.js", "halfkay.js", "keys.js", "start.js", "audio-in.js", "video.js", "style.css"]) cpSync(at(`web/src/${f}`), at(D + f));
 writeFileSync(at(D + "worklet.js"), read("web/src/sim.js").replace(/^export /gm, "") + read("web/src/worklet.js"));
 for (const f of ["banner.svg", "choose.svg", "panel.json", ...list.map((f) => `panel-${f}.svg`), "video-overview.jpg", ...Object.keys(VIDEO).map((f) => `video-${f}.jpg`)]) cpSync(at(`docs/images/${f}`), at(D + f));
 cpSync(at("NOTICES.txt"), at(D + "notices.txt"));
