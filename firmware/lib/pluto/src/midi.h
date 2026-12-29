@@ -4,26 +4,29 @@
 #include <string.h>
 
 namespace midi {
-enum Type : uint8_t { OFF = 0x80, ON = 0x90, KEY_PRESSURE = 0xA0, CONTROL = 0xB0, PROGRAM = 0xC0, PRESSURE = 0xD0, BEND = 0xE0 };
-struct Message { uint8_t type = 0, channel = 0, a = 0, b = 0; }; // channel 0-15; type 0 = none
+enum Type : uint8_t { OFF = 0x80, ON = 0x90, KEY_PRESSURE = 0xA0, CONTROL = 0xB0, PROGRAM = 0xC0, PRESSURE = 0xD0, BEND = 0xE0,
+                      SONG = 0xF2, CLOCK = 0xF8, START = 0xFA, CONTINUE = 0xFB, STOP = 0xFC };
+struct Message { uint8_t type = 0, channel = 0, a = 0, b = 0; }; // channel 0-15; type 0 = none; from 0xF0 no channel
 
-// Turns the bytes of a MIDI cable into messages. Handles running status, and clock bytes in the middle of a message.
+// Turns the bytes of a MIDI cable into messages. Handles running status, and clock bytes in the middle of a message:
+// those (0xF8 and up) are single bytes, so whoever reads the cable looks at them first.
 struct Parser {
   uint8_t status = 0, first = 0;
   bool have = false;
   uint32_t strays = 0; // data bytes that belong to nothing
   bool feed(uint8_t x, Message &m) {
     if (x >= 0xF8) return false; // clock, start, stop, active sensing
-    if (x >= 0x80) { status = x < 0xF0 ? x : x == 0xF0 ? 0xF0 : 0; have = false; return false; }
+    if (x >= 0x80) { status = x < 0xF0 || x == 0xF0 || x == SONG ? x : 0; have = false; return false; }
     if (status == 0xF0) return false; // system exclusive
     if (!status) { strays++; return false; }
-    uint8_t type = status & 0xF0;
+    uint8_t type = status < 0xF0 ? status & 0xF0 : status;
     if (type != PROGRAM && type != PRESSURE && !have) { first = x; have = true; return false; }
     m.type = type;
-    m.channel = status & 15;
+    m.channel = type < 0xF0 ? status & 15 : 0;
     m.a = have ? first : x;
     m.b = have ? x : 0;
     have = false;
+    if (type == SONG) status = 0;
     if (m.type == ON && m.b == 0) m.type = OFF;
     return true;
   }

@@ -18,8 +18,8 @@ static bool used(int jack) { return (patched >> jack & 1) || mods[jack].lfo; }
 static void instrument(float dt) {
   uint32_t now = millis();
   readMods(dt);
-  moons.tick(dt, value(K_CLOCK), value(K_SPREAD), value(K_WIDTH), 0);
-  readMidi(player, 0);
+  moons.tick(dt, value(K_CLOCK), value(K_SPREAD), value(K_WIDTH), 0, cycleGrid());
+  readMidi(player, 0, dt);
 
   bool step = used(J_STEP1);
   noInterrupts();
@@ -95,6 +95,7 @@ static void status() {
   Serial.print(" cables");
   for (auto &s : finder.source) Serial.printf(" %d", s);
   Serial.println();
+  linkStatus();
 }
 
 void setup() {
@@ -107,7 +108,7 @@ void setup() {
   moons.rng.s ^= seed;
   streams.rng.s ^= seed * 31;
   inst.rng.s ^= seed * 7;
-  Serial8.begin(31250); // MIDI IN jack
+  Serial8.begin(31250); // MIDI jacks
   beginAudio();
   scanTimer.begin(scanTick, 31.25f);
 }

@@ -35,6 +35,8 @@ int textLen = 0, inputLen = 0;
 uint8_t notes[3 * 256];
 int noteBytes = 0;
 uint8_t fromUsb[1024], fromJack[1024]; // rings: what is played on the simulated Pluto
+uint8_t toJack[4096];
+int toJackLen = 0;
 uint32_t usbIn = 0, usbOut = 0, jackIn = 0, jackOut = 0;
 
 const int TOUCH_PIN[4] = {30, 29, 1, 0}, PAD_LIGHT[4] = {2, 3, 4, 5}, SWITCH_PIN[4] = {15, 33, 24, 25};
@@ -130,6 +132,7 @@ bool midiIn(uint8_t *m) {
 }
 int jackWaiting() { return jackIn - jackOut; }
 int jackRead() { return jackIn == jackOut ? -1 : fromJack[jackOut++ & 1023]; }
+void jackWrite(uint8_t b) { if (toJackLen < (int)sizeof toJack) toJack[toJackLen++] = b; }
 } // namespace sim
 
 bool IntervalTimer::begin(void (*f)(), float us) {
@@ -166,6 +169,8 @@ API(sim_jack) void sim_jack(int b) { if (jackIn - jackOut < 1024) fromJack[jackI
 API(sim_text) char *sim_text() { text[textLen] = 0; textLen = 0; return text; }
 API(sim_notes) uint8_t *sim_notes() { return notes; }
 API(sim_note_bytes) int sim_note_bytes() { int n = noteBytes; noteBytes = 0; return n; }
+API(sim_jack_out) uint8_t *sim_jack_out() { return toJack; }
+API(sim_jack_out_bytes) int sim_jack_out_bytes() { int n = toJackLen; toJackLen = 0; return n; }
 API(sim_jacks) int sim_jacks() { return latched >> 16; }
 API(sim_start) void sim_start(uint32_t seed) { // fill the EEPROM and set the controls first
   sim::seed = seed;

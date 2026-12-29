@@ -167,6 +167,27 @@ struct Space {
   }
 };
 
+// Keys that become the chords, and stay after they are let go. Up to four notes are for both chords, more go to the second.
+struct HeldChord {
+  uint8_t note[8] = {}, down = 0;
+  int count = 0;
+  bool active[2] = {false, false}; // false: the knobs choose
+  void press(int n) {
+    if (!down) count = 0; // a new chord
+    down++;
+    active[0] = active[1] = true;
+    for (int i = 0; i < count; i++) if (note[i] == n) return;
+    if (count < 8) note[count++] = n;
+  }
+  void lift() { if (down) down--; }
+  float at(int chord, int i) const { // notes that are missing repeat an octave higher
+    int from = chord && count > 4 ? 4 : 0, n = from ? count - 4 : count < 4 ? count : 4;
+    float x = note[from + i % n] + 12 * (i / n);
+    while (x > 96) x -= 12;
+    return x;
+  }
+};
+
 // Pads: tap switches note 1-4 of both chords on or off, holding swells it.
 struct DronePads {
   uint8_t on = 15, last = 0, swell = 0;

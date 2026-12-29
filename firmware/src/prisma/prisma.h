@@ -41,6 +41,7 @@ inline float place(int i, float bloom, int chord) {
 struct Play { // set by the control loop, 0..1 unless noted
   volatile float bloom = 0.3f, mix = 0.7f, wave = 0, prism = 0;
   volatile float attack = 0.1f, release = 0.4f, cutoff = 0.8f, resonance = 0.1f;
+  volatile float sixteenth = 0; // seconds; with an outside clock the echoes keep to note values
   volatile float fold = 0, sync = 0, time = 0.6f, intensity = 0.2f, swell = 1, bend = 0, pressure = 0;
   volatile float moon[5] = {0.5f, 0.5f, 0.5f, 0.5f, 0.5f}; // they move the oscillators along the row of waves
   volatile int chord = 0, row = 0, filter = LOW_PASS;
@@ -251,6 +252,7 @@ struct Instrument {
   void finish(float *left, float *right, int n) {
     float gateTo = play.gate ? (play.moon[4] > 0.5f ? 1 : 0) : 1, swell = clamp(play.swell, 0, 1), k = clamp(play.intensity, 0, 1);
     float to = 900 * powf(34, clamp(play.time, 0, 1)), fb = 0.25f + 0.62f * k;
+    if (play.sixteenth > 0) to = midi::snapTime(to / SR, play.sixteenth, 30600 / SR) * SR;
     for (int i = 0; i < n; i++) {
       gateNow += 0.006f * (gateTo - gateNow);
       amp += 0.002f * (swell - amp);

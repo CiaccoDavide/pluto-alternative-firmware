@@ -216,10 +216,21 @@ struct Techno {
   volatile bool bassAccent = false, drumAccent = false;
   volatile uint32_t hits[5] = {}; // counters for the moons: four drums and the bar
   float duck = 0;
+  // What was played, for MIDI OUT. The audio code fills it, the control loop empties it.
+  struct Played { uint8_t drum, velocity; float hz, gate; }; // drum 4: the bass
+  static constexpr uint32_t PLAYED = 32;
+  Played played[PLAYED];
+  volatile uint32_t playedIn = 0, playedOut = 0;
+  void tell(uint8_t drum, float velocity, float hz = 0, float gate = 0) {
+    if (playedIn - playedOut >= PLAYED) return;
+    played[playedIn % PLAYED] = {drum, (uint8_t)clamp(velocity * 120, 1, 127), hz, gate};
+    playedIn = playedIn + 1;
+  }
   explicit Techno(float *mem) : space(mem) {}
 
   void render(float *L, float *R, int n) {
     kit.prepare();
+    groove.steer(n);
     space.beat = groove.interval;
     float bass[16];
     for (int s = 0; s < n; s += 16) { // events are placed within 16 samples, a third of a millisecond
@@ -235,6 +246,7 @@ struct Techno {
           bool loud = e.accent >> d & 1 || drumAccent;
           kit.hit((Drum)d, (loud ? 1 : 0.72f) * drumLevel, (groove.step & 3) == 2 && !(groove.rolls >> d & 1));
           hits[d] = hits[d] + 1;
+          tell(d, (loud ? 1 : 0.72f) * drumLevel);
           if (d == KICK) duck = 1;
         }
       if (e.bar) hits[4] = hits[4] + 1;
@@ -245,6 +257,7 @@ struct Techno {
           bool slide = (b.slide >> k & 1) && width > 0.12f;
           float gate = groove.interval * (slide ? 1.1f : 0.15f + 0.8f * width);
           acid.play(bassHz[b.note(k)] * (b.octave >> k & 1 ? 2 : 1), gate, (b.accent >> k & 1) || bassAccent, slide);
+          tell(4, (b.accent >> k & 1) || bassAccent ? 1 : 0.72f, bassHz[b.note(k)] * (b.octave >> k & 1 ? 2 : 1), gate);
         }
       }
       acid.render(bass, m);

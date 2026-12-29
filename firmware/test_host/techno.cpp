@@ -12,6 +12,14 @@ static void timing() {
   { Groove g; g.external = true; int n = 0; for (int i = 0; i < 100000; i++) { if (i % 5000 == 0) g.pulses = g.pulses + 1; uint32_t s = g.steps; g.tick(1 / SR); n += g.steps != s; } CHECK(n == 20 && fabsf(g.interval - 5000 / SR) < .0002f, "outside clock %d steps, interval %.4f", n, g.interval); }
   { Groove g; g.bassExternal = true; int n = 0; for (int i = 0; i < 100000; i++) { if (i % 20000 == 0) g.bassPulses = g.bassPulses + 1; n += g.tick(1 / SR).bass; } CHECK(n == 5, "bass clock %d", n); }
 }
+// Led by an outside clock: blocks of 128 samples, and a control loop that tells the target every 0.6 ms with some error.
+static void led() {
+  for (float hz : {2.f, 8.f, 20.f}) for (float sp : {.5f, 1.f}) { Groove g; g.spread = sp; g.led = true; g.ledHz = hz; g.starts = 1; std::vector<double> at; double t = 0; Rng r;
+    for (int b = 0; b < 30 * SR / 128; b++) { g.target = fmax(0, t * hz + (r.uni() - .5) * .002 * hz); g.steer(128); for (int i = 0; i < 128; i++) { uint32_t s = g.steps; g.tick(1 / SR); if (g.steps != s) at.push_back(t + i / SR); } t += 128 / SR; }
+    CHECK(fabs(at.size() - 30 * hz) <= 1.5, "led %.0f Hz: %zu steps", hz, at.size()); double worst = 0; float sw = sp > .9f ? .33f : 0; for (size_t i = 8; i < at.size(); i++) worst = std::max(worst, fabs(at[i] - (i + (i & 1 ? sw : 0)) / hz)); CHECK(worst < .003, "led %.0f Hz swing %.1f: %.2f ms off", hz, sp, worst * 1000); CHECK(fabs(g.straight() - t * hz) < .1, "straight %.2f of %.2f", g.straight(), t * hz); }
+  { Groove g; for (int i = 0; i < 30000; i++) g.tick(1 / SR); g.led = true; g.ledHz = 8; g.target = 0; g.starts = 5; g.steer(128); uint32_t s = g.steps; auto e = g.tick(1 / SR); CHECK(g.steps == s + 1 && g.step == 0 && e.bar, "Start plays step 1 at once"); g.halted = true; int n = 0; for (int i = 0; i < 90000; i++) { if (i % 128 == 0) g.steer(128); auto x = g.tick(1 / SR); n += x.hit || x.bass; } CHECK(!n, "Stop"); g.halted = g.led = false; int before = g.steps; for (int i = 0; i < 44118; i++) g.tick(1 / SR); CHECK(abs((int)g.steps - before - 8) <= 1, "own tempo again: %d", (int)g.steps - before); }
+  { Groove g; for (int i = 0; i < 3 * SR; i++) { double a = g.straight(); g.tick(1 / SR); double b = g.straight(); CHECK(i < 2 || (b >= a - 1e-4 && b - a < .01), "position jumps %.3f to %.3f", a, b); if (fails) break; } }
+}
 static int bar(Groove &g, int d) { int n = 0; uint32_t s = g.steps; while (g.steps < s + 16) n += g.tick(1 / SR).hit >> d & 1; return n; }
 static void patterns() {
   for (int d = 0; d < 4; d++) { int last = 0; for (int k = 0; k <= 100; k++) { Groove g; g.density[d] = k / 100.f; int n = 0; for (int s = 0; s < 16; s++) n += g.plays(d, s); CHECK(n >= last && n - last <= 2, "drum %d density %d: %d to %d", d, k, last, n); last = n; if (k == 0) CHECK(n == 0, "zero is silent"); } CHECK(last >= 12, "drum %d busy end %d", d, last); }
@@ -40,4 +48,4 @@ static void sound() {
   for (int k = 0; k < 3; k++) { Techno t = fresh(); float D[4] = {.35f, .1f, .45f, .25f}; for (int d = 0; d < 4; d++) t.groove.density[d] = D[d]; t.kit.kit = k; t.acid.wave = k; t.groove.bpm = 122 + 8 * k; t.groove.spread = k == 1 ? .75f : .5f; t.space.time = k == 2 ? .1f : .75f; t.space.intensity = .45f; auto a = play(t, 30); wav((std::string("techno-") + names[k]).c_str(), a); Stats s = measure(a.l, SR); CHECK(s.finite && s.peak < 2 && s.rms > .08f && fabsf(s.dc) < .02f, "%s peak %.2f rms %.3f dc %.3f", names[k], s.peak, s.rms, s.dc); CHECK(t.hits[KICK] > 50 && t.hits[4] > 10, "moons count hits"); }
   for (float time : {0.f, .3f, .6f, 1.f}) { Techno t = fresh(); t.space.time = time; t.space.intensity = 1; for (int d = 0; d < 4; d++) t.groove.density[d] = 1; auto a = play(t, 60); t.groove.mutes = 15; t.groove.line.on = 0; auto z = play(t, 25); Stats s = measure(a.l), e = measure(z.l, SR * 22); CHECK(s.finite && s.peak < 4 && e.rms < .1f, "effects at %.1f: peak %.2f, tail %.3f", time, s.peak, e.rms); }
 }
-int main() { timing(); patterns(); sound(); return finish(); }
+int main() { timing(); led(); patterns(); sound(); return finish(); }

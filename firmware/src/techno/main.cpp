@@ -1,6 +1,7 @@
 // Pluto Techno: drum machine and acid bass that need no cables. Manual: docs/manuals/techno.md
 #include "pluto.h"
 #include "frame.h"
+#include "playing.h"
 #include "sound.h"
 
 BIG_MEMORY(float[DubSpace::N], delayMem);
@@ -28,6 +29,57 @@ static TechnoPads technoPads;
 static bool dirty = false;
 static uint32_t editedAt = 0;
 
+static midi::Keys keys; // a keyboard transposes the bass
+static synth::Player player(&keys);
+static int transpose = 0;
+
+static constexpr float DOUBLE[3] = {0.5f, 1, 2}; // CLOCK while an outside clock leads: half, normal, double
+static void clocks(float dt) {
+  static synth::Steps position;
+  static double lead = 0;
+  Groove &g = techno.groove;
+  midi::Grid grid = follow.grid(DOUBLE[position.get(value(K_CLOCK), 3)]);
+  noInterrupts(); // the audio reads them
+  g.target = grid.at;
+  g.ledHz = grid.hz;
+  g.starts = grid.epoch;
+  g.led = grid.on && grid.hz > 0;
+  g.halted = grid.halted;
+  double at = g.straight();
+  float hz = 1 / g.interval;
+  interrupts();
+  // the audio moves in blocks of 3 ms; the clock we send moves evenly
+  lead += dt * hz;
+  if (fabs(at - lead) > 1) lead = at; else lead += (at - lead) * fminf(1, dt * 20);
+  leadClock(lead, hz);
+}
+// Drums on channel 10 with the usual General MIDI notes, bass on channel 1.
+static void sendPlayed() {
+  static const uint8_t DRUM[4] = {36, 38, 42, 56};
+  static double off[5];
+  static int bass = -1;
+  static uint8_t on = 0;
+  while (techno.playedOut != techno.playedIn) {
+    Techno::Played p = techno.played[techno.playedOut % Techno::PLAYED];
+    techno.playedOut = techno.playedOut + 1;
+    if (p.drum < 4) {
+      if (on >> p.drum & 1) sendNote(10, DRUM[p.drum], 0);
+      sendNote(10, DRUM[p.drum], p.velocity);
+      off[p.drum] = follow.t + 0.03;
+    } else {
+      int n = (int)clamp(lroundf(69 + 12 * log2f(p.hz / 440)), 0, 127), was = on >> 4 & 1 ? bass : -1;
+      if (was == n) sendNote(1, was, 0);
+      sendNote(1, n, p.velocity);
+      if (was >= 0 && was != n) sendNote(1, was, 0); // a slide: the notes overlap
+      bass = n;
+      off[4] = follow.t + p.gate;
+    }
+    on |= 1 << p.drum;
+  }
+  for (int i = 0; i < 5; i++)
+    if (on >> i & 1 && follow.t >= off[i]) { on &= ~(1 << i); sendNote(i < 4 ? 10 : 1, i < 4 ? DRUM[i] : bass, 0); }
+}
+
 static void instrument(float dt) {
   static uint8_t lastGates = 0;
   static float mod[2];
@@ -38,6 +90,11 @@ static void instrument(float dt) {
   auto in = [](Jack j) { return (bool)(gates >> j & 1); };
   auto plug = [](Jack j) { return (bool)(patched >> j & 1); };
   Groove &g = techno.groove;
+  readPorts(dt, [](const midi::Message &m) {
+    if (m.channel == 9) return; // channel 10 is for drums
+    take(player, m, 0);
+    if (m.type == midi::ON) transpose = m.a - 60; // stays after the key is let go
+  });
 
   TechnoPads::Action act = technoPads.update(now, pads);
   if (act != TechnoPads::NONE) {
@@ -52,8 +109,10 @@ static void instrument(float dt) {
   }
   g.mutes = technoPads.mutes;
   g.rolls = technoPads.rolls;
-  g.bpm = 60 + 120 * knob[K_CLOCK];
-  g.spread = knob[K_SPREAD];
+  g.bpm = 60 + 120 * value(K_CLOCK);
+  g.spread = value(K_SPREAD);
+  clocks(dt);
+  sendPlayed();
   g.external = plug(J_STEP2);
   g.bassExternal = plug(J_STEP1);
   if (rise >> J_STEP2 & 1) g.pulses = g.pulses + 1;
@@ -64,24 +123,24 @@ static void instrument(float dt) {
   g.shift = shift.tick(in(J_SHUFFLE), steps, 4);
   bool loud[2] = {accent[0].tick(in(J_LEVEL1), steps, 1), accent[1].tick(in(J_LEVEL2), steps, 1)};
 
-  int scale = scaleNow();
+  int scale = scaleNow(value(K_SCALE));
   for (int i = 0; i < 4; i++) {
-    g.density[i] = knob[SEQ2[i]];
-    techno.bassHz[i] = noteHz(quantize(24 + 36 * knob[SEQ1[i]], scale)); // C1 to C4
+    g.density[i] = value(SEQ2[i]);
+    techno.bassHz[i] = noteHz(clamp(quantize(24 + 36 * value(SEQ1[i]), scale) + transpose, 12, 84) + player.bend); // C1 to C4
   }
   const Jack MOD[2] = {J_MOD1, J_MOD2};
   for (int v = 0; v < 2; v++) mod[v] += (in(MOD[v]) - mod[v]) * fminf(1, dt * (in(MOD[v]) ? 80 : 10));
-  techno.acid.cutoff = clamp(knob[K_VOICE1] + 0.45f * mod[0], 0, 1);
-  techno.kit.tone = clamp(knob[K_VOICE2] + 0.45f * mod[1], 0, 1);
+  techno.acid.cutoff = clamp(value(K_VOICE1) + 0.45f * mod[0], 0, 1);
+  techno.kit.tone = clamp(value(K_VOICE2) + 0.45f * mod[1], 0, 1);
   techno.acid.wave = voiceSwitch(0);
   techno.kit.kit = voiceSwitch(1);
-  techno.width = knob[K_WIDTH];
+  techno.width = value(K_WIDTH);
   techno.bassAccent = loud[0];
   techno.drumAccent = loud[1];
   techno.bassLevel = plug(J_LEVEL1) && !loud[0] ? 0.6f : 1;
   techno.drumLevel = plug(J_LEVEL2) && !loud[1] ? 0.7f : 1;
-  techno.space.time = knob[K_TIME];
-  techno.space.intensity = knob[K_INTENSITY];
+  techno.space.time = value(K_TIME);
+  techno.space.intensity = value(K_INTENSITY);
   cvOut(0, 69 + 12 * log2f(techno.acid.target / 440));
   updateVolume();
 
@@ -99,7 +158,7 @@ static void instrument(float dt) {
   }
   padLeds(lit);
   if (g.step >= 0) bits |= 1u << SEQ2_LED[g.step / 4]; // which beat of the bar
-  if (knob[K_TIME] < 0.48f) bits |= 1u << 3;           // TIME LED: reverb side
+  if (value(K_TIME) < 0.48f) bits |= 1u << 3;           // TIME LED: reverb side
   if (!in(J_STEP1)) bits |= 1u << 21;                  // STEP INVERT
   if (techno.acid.gateLeft > 0) bits |= 1u << 22;      // THRESHOLD: bass gate
   if (pads) bits |= 1u << 23;                          // TOUCH
@@ -125,6 +184,8 @@ static void status() {
                 techno.hits[0], techno.hits[1], techno.hits[2], techno.hits[3], techno.hits[4], store.serial, dirty ? " (pending)" : "");
   Serial.printf("line %04x %04x %04x %04x %08lx previous %04x density %.2f %.2f %.2f %.2f bass %.1f Hz\n", g.line.on, g.line.accent,
                 g.line.slide, g.line.octave, g.line.notes, g.previous.on, g.density[0], g.density[1], g.density[2], g.density[3], techno.acid.target);
+  Serial.printf("transpose %d keys %d bend %.2f place %.2f\n", transpose, keys.count, player.bend, g.straight());
+  linkStatus();
 }
 
 void setup() {
@@ -138,6 +199,7 @@ void setup() {
     TechnoSave::get(p + 1 + TechnoSave::LINE, techno.groove.previous);
   }
   instrument(0); // knob settings before the first step
+  Serial8.begin(31250); // MIDI jacks
   beginAudio();
 }
 
@@ -148,6 +210,5 @@ void loop() {
   instrument((now - last) * 1e-6f);
   last = now;
   save();
-  while (usbMIDI.read()) {}
   serialCommands("TECHNO", status);
 }

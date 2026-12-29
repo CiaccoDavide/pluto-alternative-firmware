@@ -79,5 +79,9 @@ int main() {
     memset(b, 255, sizeof b); CHECK(!Save::check(b), "blank slot accepted");
     run(15, 3100); CHECK(p.track[0].length == 4 && p.track[0].mod[9] == .5f && p.page == 0 && p.show == Plus::RESET, "reset"); run(15, 200); run(0, 50); CHECK(p.track[0].mod[0] == .5f && p.track[0].reverseAt == 0, "reset stays clean"); CHECK(p.track[0].note[0] == k[0], "reset takes the knobs");
     run(8, 400); run(0, 9); run(0, 9, false); CHECK(p.page == 0, "unpatched returns to page 1"); run(1, 100, false); run(0, 9, false); CHECK(p.track[0].reverseAt == 0, "keyboard is not a tap"); }
+  { Duo d; bool down[128] = {}; int last = -1; auto held = [&](int n) { return down[n]; }; auto on = [&](int n) { down[n] = true; last = n; d.press(n, 90); }; auto off = [&](int n) { down[n] = false; if (last == n) { last = -1; for (int i = 0; i < 128; i++) if (down[i]) last = i; } d.release(held, last, 90); };
+    on(60); CHECK(d.key[0] == 60 && d.key[1] == 60, "one key, both voices"); on(64); CHECK(d.key[0] == 60 && d.key[1] == 64, "two keys"); on(67); CHECK(d.key[0] == 67 && d.key[1] == 64, "the third takes the older voice"); off(64); CHECK(d.key[1] < 0 && d.key[0] == 67, "release"); on(50); CHECK(d.key[1] == 50, "free voice first"); off(60); off(67); off(50); CHECK(d.key[0] < 0 && d.key[1] < 0, "all off");
+    d.use(0, false); on(60); on(62); CHECK(d.key[0] < 0 && d.key[1] == 62, "one voice: the latest key"); off(62); CHECK(d.key[1] == 60, "back to the key still held"); d.use(1, false); CHECK(d.key[1] < 0, "a cable ends it"); on(61); CHECK(d.key[0] < 0 && d.key[1] < 0, "no free voice");
+    Rng r; for (int i = 0; i < 200000; i++) { int n = 40 + r.next() % 20; if (r.next() % 50 == 0) d.use(r.next() % 2, r.next() % 2); down[n] ? off(n) : on(n); for (int v = 0; v < 2; v++) CHECK(d.key[v] < 0 || (down[d.key[v]] && d.open[v]), "stuck note"); if (fails) break; } }
   puts(fails ? "HOST TESTS FAILED" : "HOST TESTS PASS"); return fails != 0;
 }

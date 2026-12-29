@@ -1,6 +1,7 @@
 // Two looping shift registers in the spirit of the Music Thing Modular Turing Machine, written from
 // scratch. No Arduino dependency.
 #pragma once
+#include "clock.h"
 #include "dsp.h"
 
 struct Register {
@@ -42,12 +43,23 @@ inline uint8_t moonBits(const Register &g, float spread, Rng &r) {
 }
 
 struct TuringClock { // steps for both registers; register 2 runs at half speed
-  float phase = 0;
+  float phase = 0, hz = 1;
   uint32_t count = 0;
+  midi::Stepper stepper;
   static float rate(float knob) { return 0.5f * powf(2, 6 * knob); } // 0.5 to 32 steps a second
   static float gateLength(float width, float seconds) { return clamp(fmaxf((0.05f + 0.9f * width) * seconds, 0.005f), 0, 0.95f * seconds); }
-  bool tick(float dt, float knob) {
-    phase += dt * rate(knob);
+  bool tick(float dt, float knob, const midi::Grid &grid = {}) {
+    hz = rate(knob);
+    if (grid.halted) return false;
+    if (grid.on) {
+      hz = fmaxf(grid.hz, 0.01f);
+      phase = (float)(grid.at - floor(grid.at));
+      uint32_t starts = stepper.epoch;
+      if (!stepper.tick(grid)) return false;
+      count = stepper.epoch != starts ? 0 : count + 1; // register 2 plays with the first step after Start
+      return true;
+    }
+    phase += dt * hz;
     if (phase < 1) return false;
     phase -= floorf(phase);
     count++;

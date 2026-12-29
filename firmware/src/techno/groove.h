@@ -1,6 +1,7 @@
 // Techno clock, drum patterns and bass line. Runs inside the audio code, so timing is exact to the sample.
 // No Arduino dependency.
 #pragma once
+#include "clock.h"
 #include "dsp.h"
 
 enum Drum { KICK, SNARE, HAT, PERC };
@@ -51,6 +52,15 @@ struct Groove {
   volatile uint32_t pulses = 0, bassPulses = 0; // outside clock edges
   volatile uint8_t mutes = 0, rolls = 0;        // bit per drum
   BassLine line, previous;
+  // with an outside MIDI clock; steer() is called before every block of audio
+  volatile bool led = false, halted = false;
+  volatile float ledHz = 8;      // steps per second
+  volatile double target = 0;    // where the groove should be, in steps since the start
+  volatile uint32_t starts = 0;  // changes when it begins again
+  double place = 0;
+  float move = 0;
+  long index = -1;
+  uint32_t started = 0;
   // state
   int step = -1, bassStep = -1;
   float pos = 1, halfAt = -1, since = 0;
@@ -71,10 +81,39 @@ struct Groove {
   void newLine() { previous = line; line.randomize(rng); }
   void undo() { BassLine t = line; line = previous; previous = t; }
 
+  float swing() const { return clamp((spread - 0.54f) / 0.46f, 0, 1) * 0.33f; } // up to a triplet feel
+  // Swing makes every even step longer and every odd one shorter. Step and progress for a place on the straight grid, and back.
+  static long warp(double place, float sw, float &progress) {
+    double pair = floor(place / 2), u = place - 2 * pair;
+    bool odd = u >= 1 + sw;
+    progress = (float)(odd ? (u - 1 - sw) / (1 - sw) : u / (1 + sw));
+    return (long)pair * 2 + odd;
+  }
+  double straight() const { // position for the clock that we send
+    if (step < 0) return 0;
+    float sw = swing();
+    return (double)(steps - 1 - (step & 1)) + (step & 1 ? 1 + sw + pos * (1 - sw) : pos * (1 + sw));
+  }
+  // Follows the outside clock by running slightly faster or slower, so timing inside a block stays exact.
+  void steer(int n) {
+    if (!led || halted) return;
+    float hz = fmaxf(ledHz, 0.1f), p;
+    double off = target - place;
+    bool again = starts != started;
+    if (again || off > 0.5 || off < -0.5) {
+      started = starts;
+      place = target;
+      index = warp(place, swing(), p) - (again ? 1 : 0);
+      off = 0;
+    }
+    move = hz / SR * (1 + clamp((float)off * SR / hz / n * 0.08f, -0.4f, 0.4f));
+  }
+
   // One sample. dt in seconds.
   Events tick(float dt) {
     Events e;
     bool go = false;
+    if (halted) { seen = pulses; bassSeen = bassPulses; halfAt = -1; return e; }
     since += dt;
     if (external) {
       if (pulses != seen) {
@@ -82,12 +121,18 @@ struct Groove {
         go = true;
         if (since > 0.02f && since < 2) interval = since;
       }
+    } else if (led) {
+      seen = pulses;
+      interval = 1 / fmaxf(ledHz, 0.1f);
+      place += move;
+      long now = warp(place, swing(), pos);
+      if (now > index) { index = now; go = true; step = (int)((now - 1) & 15); }
     } else {
       seen = pulses;
       float base = 15.0f / bpm;
       interval = base;
-      float swing = clamp((spread - 0.54f) / 0.46f, 0, 1) * 0.33f; // up to a triplet feel
-      pos += dt / (base * (step & 1 ? 1 - swing : 1 + swing));
+      float sw = swing();
+      pos += dt / (base * (step & 1 ? 1 - sw : 1 + sw));
       if (pos >= 1) { pos -= 1; go = true; }
     }
     if (go) {

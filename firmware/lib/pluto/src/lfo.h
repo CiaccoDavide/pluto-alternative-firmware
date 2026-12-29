@@ -1,6 +1,7 @@
 // Five LFO "moons" sent through on/off jacks as 1-bit streams, and the logic that recognises which
 // moon a cable brings to which input. No Arduino dependency.
 #pragma once
+#include "clock.h"
 #include "dsp.h"
 
 struct MoonLfos {
@@ -29,16 +30,18 @@ struct MoonLfos {
     return 0.5f + 0.5f * sin1(p);
   }
   // rotate 0..1 slides every moon towards its left neighbour
-  void tick(float dt, float clock, float spread, float width, float rotate) {
-    move(dt, clock, clamp((spread - 0.54f) / 0.46f, 0, 1), clamp((0.46f - spread) / 0.4f, 0, 1), width, rotate);
+  void tick(float dt, float clock, float spread, float width, float rotate, const midi::Grid &grid = {}) {
+    move(dt, clock, clamp((spread - 0.54f) / 0.46f, 0, 1), clamp((0.46f - spread) / 0.4f, 0, 1), width, rotate, grid);
   }
   // far 0: together, evenly spaced; 1: each at its own rate. chance 0: regular; 1: random
-  void move(float dt, float clock, float far, float chance, float width, float rotate) {
-    float hz = rate(clock);
-    master = wrap1(master + fminf(dt * hz, 0.5f));
+  // With an outside clock, `grid` replaces the clock knob, and the first moon locks to it. After Stop they swing on.
+  void move(float dt, float clock, float far, float chance, float width, float rotate, const midi::Grid &grid = {}) {
+    bool timed = grid.on && grid.hz > 0, locked = timed && !grid.halted;
+    float hz = timed ? grid.hz : rate(clock);
+    master = locked ? (float)(grid.at - floor(grid.at)) : wrap1(master + fminf(dt * hz, 0.5f));
     for (int i = 0; i < 5; i++) {
       phase[i] += fminf(dt * hz * (1 + far * (ratio[i] - 1)), 0.5f);
-      if (far == 0) { // glide back to an even spacing instead of jumping
+      if (far == 0 || (locked && i == 0)) { // glide back to an even spacing instead of jumping
         float e = wrap1(master + i * 0.2f) - phase[i];
         e -= floorf(e + 0.5f);
         phase[i] += e * fminf(1, dt * 1.5f);

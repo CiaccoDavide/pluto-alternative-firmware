@@ -15,6 +15,7 @@ struct Play { // set by the control loop, 0..1 unless noted
   volatile float structure = 0.3f, bright = 0.6f, damping = 0.6f, position = 0.3f; // damping: long to the right
   volatile float length = 0.7f, fading = 0.5f, blur = 0.3f, drift = 0.2f;          // the loop
   volatile float bow = 0, sympathy = 0.2f, tuning = 0;                             // tuning: 0..5, chord of the sympathetic strings
+  volatile float sixteenth = 0; // seconds; with an outside clock the loop keeps to whole beats
   volatile float time = 0.3f, intensity = 0.3f, swell = 1, bend = 0, pressure = 0;
   volatile float send = 0.7f, balance = 0, warp = 0;                               // what goes into the loop; -1 dry, 1 loop; warp in semitones
   volatile int body = STRING, direction = FORWARD;
@@ -245,6 +246,10 @@ struct Instrument {
   }
   void wash(const float *a, const float *b, float *left, float *right, int n) {
     float sizeTo = SR / 2 * 0.25f * powf(15.9f, clamp(play.length, 0, 1)); // 0.25 to 3.97 s
+    if (play.sixteenth > 0) {
+      float beat = play.sixteenth * 4 * SR / 2, most = floorf(3.97f * SR / 2 / beat);
+      if (most >= 1) sizeTo = beat * clamp(roundf(sizeTo / beat), 1, most);
+    }
     float fade = clamp(play.fading, 0, 1), feedTo = play.freeze ? 1 : play.ring ? 0.97f : 0.35f + 0.63f * sqrtf(fade), sendTo = play.freeze ? 0 : play.record ? 1.15f : clamp(play.send, 0, 1);
     bool back = play.back != (play.direction == BACKWARD);
     float sec = n / SR, drift = clamp(play.drift, 0, 1);

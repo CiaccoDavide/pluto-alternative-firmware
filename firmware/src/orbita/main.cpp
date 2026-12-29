@@ -36,8 +36,10 @@ static void instrument(float dt) {
   uint32_t now = millis();
   readMods(dt);
   float spread = value(K_SPREAD); // left: random. Noon: the real orbits. Right: in step
-  moons.move(dt * inst.warp, value(K_CLOCK), spread > 0.98f ? 0 : clamp(1 - (spread - 0.54f) / 0.46f, 0, 1), clamp((0.46f - spread) / 0.4f, 0, 1), value(K_WIDTH), 0);
-  readMidi(player, 0);
+  midi::Grid grid = cycleGrid();
+  if (inst.warp < 0.99f) grid.halted = true; // slow time: at the tempo of the clock, but not in step
+  moons.move(dt * inst.warp, value(K_CLOCK), spread > 0.98f ? 0 : clamp(1 - (spread - 0.54f) / 0.46f, 0, 1), clamp((0.46f - spread) / 0.4f, 0, 1), value(K_WIDTH), 0, grid);
+  readMidi(player, 0, dt);
 
   bool step = used(J_STEP1);
   noInterrupts();
@@ -139,6 +141,7 @@ static void status() {
   Serial.print(" cables");
   for (auto &s : finder.source) Serial.printf(" %d", s);
   Serial.println();
+  linkStatus();
 }
 
 void setup() {
@@ -151,7 +154,7 @@ void setup() {
   moons.rng.s ^= seed;
   streams.rng.s ^= seed * 31;
   inst.rng.s ^= seed * 7;
-  Serial8.begin(31250); // MIDI IN jack
+  Serial8.begin(31250); // MIDI jacks
   beginAudio();
   scanTimer.begin(scanTick, 31.25f);
 }

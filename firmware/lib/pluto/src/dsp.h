@@ -1,5 +1,6 @@
 // Voices and effects. No Arduino dependency, so test_host can render them on a computer.
 #pragma once
+#include "clock.h"
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -38,7 +39,9 @@ struct Voice {
   volatile bool gate = false;
   volatile uint32_t trigs = 0; // increment to retrigger
   volatile int mode = CLASSIC;
+  volatile float loud = 1; // velocity
   // audio state
+  float level = 1;
   float ph = 0, mph = 0, env = 0, tim = 0, last = 0;
   uint32_t seen = 0;
   int cur = CLASSIC, w = 0;
@@ -95,10 +98,15 @@ struct Voice {
       }
       out[i] = s * env * 0.8f;
     }
+    if (level != 1 || loud != 1) {
+      if (fabsf(loud - level) < 0.001f) level = loud;
+      for (int i = 0; i < n; i++) { level += 0.01f * (loud - level); out[i] *= level; }
+    }
   }
 };
 
 struct Effects {
+  volatile float sixteenth = 0; // seconds; with an outside clock the echoes keep to note values
   static constexpr int N = 52000; // about 1.18 s
   volatile float intensity = 0, time = 0.7f;
   float *d; // N floats supplied by the caller
@@ -112,6 +120,7 @@ struct Effects {
     static const int CL[4] = {1116, 1277, 1422, 1617}, AL[2] = {556, 341};
     float t = clamp(time, 0, 1), in = clamp(intensity, 0, 1);
     float want = 600 + (N - 1000) * (t > 0.5f ? (t - 0.5f) * 2 : 0.25f);
+    if (sixteenth > 0) want = midi::snapTime(want / SR, sixteenth, (N - 10) / SR) * SR;
     float revT = clamp((0.48f - t) * 4, 0, 1), fb = in * 0.92f;
     float rfb = 0.78f + 0.19f * in;
     for (int i = 0; i < n; i++) {

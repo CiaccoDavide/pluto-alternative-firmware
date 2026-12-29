@@ -31,6 +31,7 @@ void midi(int status, int a, int b);
 bool midiIn(uint8_t *m); // next message from the computer
 int jackWaiting();        // bytes at the MIDI IN jack
 int jackRead();
+void jackWrite(uint8_t b);   // MIDI OUT jack
 void lock(bool on);
 } // namespace sim
 
@@ -74,12 +75,14 @@ inline SimSerial Serial;
 struct SimMidi {
   uint8_t in[3];
   bool read() { return sim::midiIn(in); }
-  uint8_t getType() { return in[0] & 0xF0; }
+  uint8_t getType() { return in[0] < 0xF0 ? in[0] & 0xF0 : in[0]; }
   uint8_t getChannel() { return (in[0] & 15) + 1; }
   uint8_t getData1() { return in[1]; }
   uint8_t getData2() { return in[2]; }
   void sendNoteOn(int n, int v, int ch) { sim::midi(0x90 | (ch - 1), n, v); }
   void sendNoteOff(int n, int v, int ch) { sim::midi(0x80 | (ch - 1), n, v); }
+  void sendRealTime(int type) { sim::midi(type, 0, 0); }
+  void sendSongPosition(int n) { sim::midi(0xF2, n & 127, n >> 7); }
   void send_now() {}
 };
 inline SimMidi usbMIDI;
@@ -87,6 +90,8 @@ struct SimJack {
   void begin(int) {}
   int available() { return sim::jackWaiting(); }
   int read() { return sim::jackRead(); }
+  int availableForWrite() { return 39; }
+  void write(uint8_t b) { sim::jackWrite(b); }
 };
 inline SimJack Serial8;
 

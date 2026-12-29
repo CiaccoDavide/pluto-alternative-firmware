@@ -128,10 +128,10 @@ static void dacOut(int ch, int v) {
 [[maybe_unused]] static void cvOut(int ch, float note) { dacOut(ch, (int)clamp((note - 36) * (1000.0f / 12), 0, 4095)); }
 
 // SCALE knob position 0-11. It has to move clearly into the next position, so it cannot flicker between two.
-[[maybe_unused]] static int scaleNow() {
+[[maybe_unused]] static int scaleNow(float scale) {
   static int at = -1;
-  float k = knob[K_SCALE] * SCALES;
-  if (at < 0 || k < at - 0.12f || k > at + 1.12f) at = scaleIndex(knob[K_SCALE]);
+  float k = scale * SCALES;
+  if (at < 0 || k < at - 0.12f || k > at + 1.12f) at = scaleIndex(scale);
   return at;
 }
 static int voiceSwitch(int v) { // 0 top, 1 middle, 2 bottom

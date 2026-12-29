@@ -1,6 +1,7 @@
 // Pluto Turing: two random looping sequencers. Manual: docs/manuals/turing.md
 #include "pluto.h"
 #include "frame.h"
+#include "playing.h"
 #include "turing.h"
 
 BIG_MEMORY(float[Effects::N], delayMem);
@@ -29,11 +30,13 @@ static bool locked = false, dirty = false;
 static uint32_t editedAt = 0;
 static float note[2] = {48, 48};
 static int midiNote[2] = {-1, -1};
+static midi::Keys keys;             // a keyboard transposes both registers
+static synth::Player player(&keys);
+static int transpose = 0;
 
-static void midi(int v, bool on) {
-  if (midiNote[v] >= 0) { usbMIDI.sendNoteOff(midiNote[v], 0, v + 1); midiNote[v] = -1; }
-  if (on) usbMIDI.sendNoteOn(midiNote[v] = (int)lroundf(note[v]), 100, v + 1);
-  usbMIDI.send_now();
+static void send(int v, bool on) { // registers 1 and 2 on channels 1 and 2
+  if (midiNote[v] >= 0) { sendNote(v + 1, midiNote[v], 0); midiNote[v] = -1; }
+  if (on) sendNote(v + 1, midiNote[v] = (int)lroundf(note[v]), 100);
 }
 
 static void instrument(float dt) {
@@ -45,6 +48,11 @@ static void instrument(float dt) {
   uint32_t now = millis();
   uint8_t rise = gates & ~lastGates;
   lastGates = gates;
+  readPorts(dt, [](const midi::Message &m) {
+    if (m.channel == 9) return; // channel 10 is for drums
+    take(player, m, 0);
+    if (m.type == midi::ON) transpose = m.a - 60; // stays after the key is let go
+  });
   auto in = [](Jack j) { return (bool)(gates >> j & 1); };
   auto plug = [](Jack j) { return (bool)(patched >> j & 1); };
 
@@ -64,34 +72,35 @@ static void instrument(float dt) {
   static const uint8_t *KNOBS[2] = {SEQ1, SEQ2};
   static const Jack STEP[2] = {J_STEP1, J_STEP2}, LEVEL[2] = {J_LEVEL1, J_LEVEL2}, MOD[2] = {J_MOD1, J_MOD2};
   back |= in(J_DIR2); // remembered until register 2 steps: moon pulses are over by then
-  bool tick = beat.tick(dt, knob[K_CLOCK]);
-  float width = knob[K_WIDTH], seconds = 1 / TuringClock::rate(knob[K_CLOCK]);
+  bool tick = beat.tick(dt, value(K_CLOCK), stepGrid());
+  leadClock(beat.count + (double)beat.phase, beat.hz);
+  float width = value(K_WIDTH), seconds = 1 / beat.hz;
   for (int v = 0; v < 2; v++) {
     const uint8_t *k = KNOBS[v];
     Register &r = reg[v];
-    r.length = Register::lengthOf(knob[k[1]]);
+    r.length = Register::lengthOf(value(k[1]));
     bool outside = plug(STEP[v]);
     bool go = outside ? rise >> STEP[v] & 1 : tick && (v == 0 || beat.count % 2 == 0);
     if (go) {
-      r.step(rng, knob[k[0]], locked, v == 1 && back);
+      r.step(rng, value(k[0]), locked, v == 1 && back);
       if (v == 1) back = in(J_DIR2);
       play[v] = r.at(0); // a one plays, a zero rests
       left[v] = TuringClock::gateLength(width, seconds * (v + 1));
-      if (v == 0) { moons = moonBits(r, knob[K_SPREAD], rng); moonLeft = left[0]; }
+      if (v == 0) { moons = moonBits(r, value(K_SPREAD), rng); moonLeft = left[0]; }
     }
     left[v] -= dt;
     bool level = plug(LEVEL[v]) ? in(LEVEL[v]) : play[v] && (outside ? in(STEP[v]) : left[v] > 0);
     if (testing()) level = true;
     // root 24-60, range up to four octaves; the pitch only changes when a note starts
     bool start = (go && play[v]) || (level && !lastLevel[v]);
-    if (start) note[v] = clamp(quantize(24 + 36 * knob[k[3]] + 48 * knob[k[2]] * r.value(), scaleNow()), 12, 108);
+    if (start) note[v] = clamp(quantize(24 + 36 * value(k[3]) + 48 * value(k[2]) * r.value(), scaleNow(value(K_SCALE))) + transpose, 12, 108);
     voice[v].mode = voiceSwitch(v);
-    voice[v].hz = noteHz(note[v]);
+    voice[v].hz = noteHz(note[v] + player.bend);
     modEnv[v] += (in(MOD[v]) - modEnv[v]) * fminf(1, dt * (in(MOD[v]) ? 60 : 8));
-    voice[v].timbre = clamp(knob[v ? K_VOICE2 : K_VOICE1] + 0.6f * modEnv[v], 0, 1);
+    voice[v].timbre = clamp(value(v ? K_VOICE2 : K_VOICE1) + 0.6f * modEnv[v], 0, 1);
     voice[v].gate = level;
-    if (level && start) { voice[v].trigs = voice[v].trigs + 1; midi(v, true); }
-    else if (!level && lastLevel[v]) midi(v, false);
+    if (level && start) { voice[v].trigs = voice[v].trigs + 1; send(v, true); }
+    else if (!level && lastLevel[v]) send(v, false);
     lastLevel[v] = level;
     cvOut(v, note[v]);
   }
@@ -104,11 +113,12 @@ static void instrument(float dt) {
   uint8_t show = (open ? moons & 15 : 0) | (clockLeft > 0) << 4;
   if (in(J_SHUFFLE)) show = (show << 1 | show >> 4) & 31;
 
-  fx.intensity = knob[K_INTENSITY];
-  fx.time = knob[K_TIME];
+  fx.intensity = value(K_INTENSITY);
+  fx.time = value(K_TIME);
+  fx.sixteenth = sixteenth();
   updateVolume();
 
-  uint32_t bits = (scaleNow() + 1) & 7;
+  uint32_t bits = (scaleNow(value(K_SCALE)) + 1) & 7;
   uint8_t lit[4];
   for (int i = 0; i < 5; i++) if (show >> i & 1) bits |= 1u << MOON_LED[i] | 1u << (16 + i);
   for (int i = 0; i < 4; i++) {
@@ -118,7 +128,7 @@ static void instrument(float dt) {
     if (reg[1].at(i)) bits |= 1u << SEQ2_LED[i];
   }
   padLeds(lit);
-  if (knob[K_TIME] < 0.48f) bits |= 1u << 3;     // TIME LED: reverb side
+  if (value(K_TIME) < 0.48f) bits |= 1u << 3;     // TIME LED: reverb side
   if (!(clockLeft > 0)) bits |= 1u << 21;        // STEP INVERT: inverted clock
   if (reg[0].value() > 0.5f) bits |= 1u << 22;   // THRESHOLD: register 1 in its upper half
   if (pads) bits |= 1u << 23;                    // TOUCH
@@ -145,7 +155,8 @@ static void status() {
                 reg[1].length, locked, note[0], note[1], beat.count, store.serial, dirty ? " (pending)" : "");
   Serial.printf("memories used %x:", memories.used);
   for (auto &s : memories.slot) Serial.printf(" %04x,%04x", s[0], s[1]);
-  Serial.println();
+  Serial.printf("\ntranspose %d keys %d bend %.2f\n", transpose, keys.count, player.bend);
+  linkStatus();
 }
 
 void setup() {
@@ -162,6 +173,7 @@ void setup() {
     memories.used = p[20] & 15;
     locked = p[21];
   }
+  Serial8.begin(31250); // MIDI jacks
   beginAudio();
 }
 
@@ -172,6 +184,5 @@ void loop() {
   instrument((now - last) * 1e-6f);
   last = now;
   save();
-  while (usbMIDI.read()) {}
   serialCommands("TURING", status);
 }

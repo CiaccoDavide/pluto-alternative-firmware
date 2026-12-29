@@ -5,6 +5,7 @@
 #include "pluto.h"
 #include "select.h"
 #include "frame.h"
+#include "playing.h"
 #include "../plus/plus.h"
 #include "../drone/drone.h"
 #include "fastscan.h"

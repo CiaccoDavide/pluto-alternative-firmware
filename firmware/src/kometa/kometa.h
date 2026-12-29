@@ -74,6 +74,7 @@ struct Play { // set by the control loop, 0..1 unless noted
   volatile float attack = 0, decay = 0.5f, sustain = 0.6f, release = 0.3f;
   volatile float shape = 0.25f, detune = 0.55f, cross = 0;                     // detune: 0.5 is none
   volatile float bend = 0, pressure = 0, octave = 0;                           // bend and octave in semitones
+  volatile float sixteenth = 0; // seconds; with an outside clock the echoes keep to note values
   volatile float time = 0.5f, intensity = 0, swell = 1, balance = 0;             // balance: -1 first voice, 1 second
   volatile int mode = LOW_PASS;
   volatile bool loop = false, hold = false, scream = false, attackEach = false, drop = false;
@@ -230,6 +231,7 @@ struct Instrument {
   // Two delays that feed each other. What comes out changes their length, and distortion ends the chain.
   void echo(float *left, float *right, int n) {
     float k = clamp(play.intensity, 0, 1), t = SR * 0.012f * powf(50, clamp(play.time, 0, 1)); // 12 ms to 0.6 s
+    if (play.sixteenth > 0) t = midi::snapTime(t / SR, play.sixteenth, 0.6f) * SR;
     float wetTo = clamp(k * 2.2f, 0, 1) * 0.75f, feedTo = clamp(k * 1.25f, 0, 1.06f), bendTo = clamp((k - 0.4f) / 0.6f, 0, 1);
     static const float RATIO[2] = {1, 0.7236f};
     float gain = 0.9f + 5 * drive * drive, level = 0.5f / soft(gain * 0.75f);

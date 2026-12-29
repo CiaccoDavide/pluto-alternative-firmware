@@ -55,5 +55,7 @@ export class Sim {
   midi(status, a = 0, b = 0) { this.x.sim_midi(status, a, b); } // as from a computer
   jack(bytes) { for (const b of bytes) this.x.sim_jack(b); } // MIDI IN jack
   text() { const p = this.x.sim_text(), b = new Uint8Array(this.x.memory.buffer); let s = "", i = p; while (b[i]) s += String.fromCharCode(b[i++]); return s; }
-  notes() { const n = this.x.sim_note_bytes(); return this.bytes(this.x.sim_notes(), n).slice(); }
+  sent() { const n = this.x.sim_note_bytes(); return this.bytes(this.x.sim_notes(), n).slice(); } // over USB: three bytes for every message, clock included
+  notes() { return this.sent().filter((_, i, all) => all[i - i % 3] < 0xf0); }
+  jackOut() { const n = this.x.sim_jack_out_bytes(); return this.bytes(this.x.sim_jack_out(), n).slice(); } // MIDI OUT jack
 }

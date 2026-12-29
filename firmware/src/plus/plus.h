@@ -177,6 +177,33 @@ struct Plus {
   }
 };
 
+// A keyboard plays the voices whose sequencer is not in use: one key plays both, a second key takes one of them.
+struct Duo {
+  int key[2] = {-1, -1}; // what each voice holds, -1 = nothing
+  uint8_t velocity[2] = {};
+  uint32_t starts[2] = {}, at[2] = {}, clock = 0;
+  bool open[2] = {true, true};
+  void put(int v, int n, int vel) { key[v] = n; velocity[v] = vel; starts[v]++; at[v] = ++clock; }
+  void press(int n, int vel) {
+    int only = open[0] == open[1] ? -1 : open[1];
+    if (!open[0] && !open[1]) return;
+    if (only >= 0) put(only, n, vel);
+    else if ((key[0] < 0 && key[1] < 0) || (key[0] == n && key[1] == n)) { put(0, n, vel); put(1, n, vel); }
+    else if (key[0] == n || key[1] == n) put(key[1] == n, n, vel);
+    else if (key[0] < 0 || key[1] < 0) put(key[1] < 0, n, vel);
+    else if (key[0] == key[1]) put(1, n, vel);
+    else put(at[1] < at[0], n, vel);
+  }
+  // Ends every note that is neither held nor kept by the pedal. A single voice returns to the key that is still down.
+  template <class Held> void release(Held held, int latest, int vel) {
+    for (int v = 0; v < 2; v++) {
+      if (key[v] < 0 || held(key[v])) continue;
+      if (open[v] && !open[1 - v] && latest >= 0) put(v, latest, vel); else key[v] = -1;
+    }
+  }
+  void use(int v, bool on) { if (!on) key[v] = -1; open[v] = on; }
+};
+
 // Saved state. Two slots are written alternately, so losing power while saving keeps the older one.
 struct Save {
   static constexpr int SIZE = 116;

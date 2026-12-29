@@ -32,8 +32,8 @@ static float centred(const ModInput &m) { return m.lfo ? 2 * m.out - 1 : m.out; 
 static void instrument(float dt) {
   uint32_t now = millis();
   readMods(dt);
-  moons.tick(dt, value(K_CLOCK), value(K_SPREAD), value(K_WIDTH), 0);
-  readMidi(player, 12);
+  moons.tick(dt, value(K_CLOCK), value(K_SPREAD), value(K_WIDTH), 0, cycleGrid());
+  readMidi(player, 12, dt);
 
   bool step = (patched >> J_STEP1 & 1) || mods[J_STEP1].lfo;
   noInterrupts();
@@ -109,6 +109,7 @@ static void status() {
   Serial.print(" cables");
   for (auto &s : finder.source) Serial.printf(" %d", s);
   Serial.println();
+  linkStatus();
 }
 
 void setup() {
@@ -119,7 +120,7 @@ void setup() {
   streams.rng.s ^= seed * 31;
   inst.tape.rng.s ^= seed * 7;
   inst.bank.data = saudade_bank;
-  Serial8.begin(31250); // MIDI IN jack
+  Serial8.begin(31250); // MIDI jacks
   beginAudio();
   scanTimer.begin(scanTick, 31.25f);
 }
