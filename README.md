@@ -89,7 +89,7 @@ If all four lights flicker quickly, no firmware uses those pads. Let go, and the
 Use Chrome or Edge on a computer.
 
 1. Turn Pluto's volume down, connect it by USB and switch it on.
-2. Open any [simulator](https://ciaccodavide.github.io/pluto-alternative-firmware/) and press **Install on Pluto**. Each one installs the same file, with all ten firmwares.
+2. Open the [website](https://ciaccodavide.github.io/pluto-alternative-firmware/) and press **Install on Pluto**. The button is on every page and always installs the same file, with all ten firmwares.
 3. Follow the two steps in the window.
 4. [Choose a firmware](#choose-a-firmware) with the pads.
 

@@ -89,5 +89,5 @@ $("audio-choose").onclick = () => $("audio-file").click();
 $("audio-file").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) plug(f.name, () => audioFile(f)); };
 $("audio-stop").onclick = () => plug();
 $("audio-level").oninput = (e) => send({ audioLevel: +e.target.value / 100 });
-flashDialog(fw, me.title, me.pads ? `pads ${me.pads.join(" and ")}` : `pad ${me.pad}`, () => node && stop());
+flashDialog({ up: "../", fw, title: me.title, pad: me.pads ? `pads ${me.pads.join(" and ")}` : `pad ${me.pad}`, before: () => node && stop() });
 document.body.dataset.ready = "1";
